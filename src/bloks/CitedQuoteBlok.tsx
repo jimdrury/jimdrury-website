@@ -9,7 +9,7 @@ import {
 } from "@/storyblok/lib";
 
 type CitedQuoteBlokData = SbBlokData & {
-  quote?: StoryblokRichTextNode<ReactElement>;
+  quote?: StoryblokRichTextNode;
   citation?: string;
   citation_context?: string;
 };
@@ -19,7 +19,7 @@ type CitedQuoteBlokProps = StoryRenderProps & {
 };
 
 const getCachedQuote = async (
-  quote: StoryblokRichTextNode<ReactElement>,
+  quote: StoryblokRichTextNode,
   pathname: string,
   story: CitedQuoteBlokProps["story"],
 ): Promise<ReactElement> => {

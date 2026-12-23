@@ -67,18 +67,19 @@ describe("article markdown route", () => {
     getDefaultStoryCategoryMock.mockReturnValue("ai");
   });
 
-  it.each(
-    FUTURE_SLUGS,
-  )("returns 404 for unreleased %s before the markdown redirect", async (slug) => {
-    getArticleBySlugMock.mockResolvedValue(
-      article(slug, "2099-01-01T00:00:00.000Z"),
-    );
+  it.each(FUTURE_SLUGS)(
+    "returns 404 for unreleased %s before the markdown redirect",
+    async (slug) => {
+      getArticleBySlugMock.mockResolvedValue(
+        article(slug, "2099-01-01T00:00:00.000Z"),
+      );
 
-    const response = await getMarkdown(slug, "general");
+      const response = await getMarkdown(slug, "general");
 
-    expect(response.status).toBe(404);
-    expect(response.headers.get("location")).toBeNull();
-  });
+      expect(response.status).toBe(404);
+      expect(response.headers.get("location")).toBeNull();
+    },
+  );
 
   it("redirects a released article only after the release gate passes", async () => {
     const slug = "mcp-tools-as-processes";

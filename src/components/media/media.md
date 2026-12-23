@@ -18,7 +18,7 @@ import { Media } from "@/components/media";
 
 ## Props
 
-| Prop       | Type        | Description                             |
-| ---------- | ----------- | --------------------------------------- |
+| Prop       | Type        | Description                              |
+| ---------- | ----------- | ---------------------------------------- |
 | `children` | `ReactNode` | Image/content rendered inside `<figure>` |
-| `caption`  | `string`    | Optional caption below the image        |
+| `caption`  | `string`    | Optional caption below the image         |

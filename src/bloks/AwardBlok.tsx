@@ -1,5 +1,5 @@
 import "server-only";
-import type { FC, ReactElement } from "react";
+import type { FC } from "react";
 import { Award, type AwardColour, type AwardIcon } from "@/components/award";
 import {
   type SbBlokData,
@@ -14,7 +14,7 @@ type AwardBlokData = SbBlokData & {
   title?: string;
   company?: string;
   colour?: AwardColour;
-  description?: StoryblokRichTextNode<ReactElement>;
+  description?: StoryblokRichTextNode;
 };
 
 type AwardBlokProps = StoryRenderProps & {

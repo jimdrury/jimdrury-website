@@ -1,20 +1,24 @@
 import {
-  BlockTypes,
-  ComponentBlok,
-  richTextResolver,
-  type StoryblokRichTextNode,
-} from "@storyblok/js";
+  renderRichText as renderStoryblokRichText,
+  type StoryblokRichTextDoc,
+} from "@storyblok/richtext";
+import parse, { type DOMNode } from "html-react-parser";
 import Link from "next/link";
 import type { FC, JSXElementConstructor, ReactElement, ReactNode } from "react";
-import { Children, createElement, Fragment, isValidElement } from "react";
+import { Children, createElement, isValidElement } from "react";
 import { getSafeHref } from "@/lib/assert-safe-href";
 import { normalizeEscapedNewlines } from "@/lib/normalize-escaped-newlines";
 import { getNextLinkHref, normalizeRichTextHref } from "./internal-href";
 import { normalizeRichTextLists } from "./normalize-richtext-lists";
-import type { BlokRendererProps, SbBlokData, StoryRenderProps } from "./types";
+import type {
+  BlokRendererProps,
+  SbBlokData,
+  StoryblokRichTextNode,
+  StoryRenderProps,
+} from "./types";
 
 type RichTextProps = {
-  doc: StoryblokRichTextNode<ReactElement>;
+  doc: StoryblokRichTextNode;
 } & StoryRenderProps;
 
 type ReactElementWithProps = ReactElement<{
@@ -26,33 +30,32 @@ type RichTextElementType = string | JSXElementConstructor<object>;
 
 const NON_BREAKING_SPACE_REGEX = /\u00a0/g;
 const CODE_BLOCK_TYPES = new Set(["code_block", "codeBlock"]);
+const RICHTEXT_BLOK_ATTR = "data-richtext-blok";
 
 const normalizeRichTextText = (text: string): string => {
   return text.replace(NON_BREAKING_SPACE_REGEX, " ");
 };
 
-// Storyblok's richTextResolver registers its list extensions under snake_case
-// node names (bullet_list, ordered_list, list_item). Content authored or
-// converted with TipTap uses camelCase names (bulletList, orderedList,
-// listItem). Without this mapping the resolver finds no matching extension and
-// silently drops the whole list, so list content vanishes from the page.
-type RichTextNodeType = StoryblokRichTextNode<ReactElement>["type"];
-
-const NODE_TYPE_ALIASES: Record<string, RichTextNodeType> = {
-  bulletList: BlockTypes.UL_LIST,
-  orderedList: BlockTypes.OL_LIST,
-  listItem: BlockTypes.LIST_ITEM,
+// Storyblok's renderer registers list nodes under snake_case names
+// (bullet_list, ordered_list, list_item). Content authored or converted with
+// TipTap uses camelCase names (bulletList, orderedList, listItem). Without
+// this mapping the renderer finds no matching node and silently drops the
+// whole list, so list content vanishes from the page.
+const NODE_TYPE_ALIASES: Record<string, string> = {
+  bulletList: "bullet_list",
+  orderedList: "ordered_list",
+  listItem: "list_item",
 };
 
 const normalizeRichTextNode = (
-  node: StoryblokRichTextNode<ReactElement>,
+  node: StoryblokRichTextNode,
   inCodeBlock = false,
-): StoryblokRichTextNode<ReactElement> => {
+): StoryblokRichTextNode => {
   if (!node || typeof node !== "object") {
     return node;
   }
 
-  const normalizedNode: StoryblokRichTextNode<ReactElement> = {
+  const normalizedNode: StoryblokRichTextNode = {
     ...node,
   };
 
@@ -61,7 +64,9 @@ const normalizeRichTextNode = (
     typeof normalizedNode.type === "string" &&
     normalizedNode.type in NODE_TYPE_ALIASES
   ) {
-    normalizedNode.type = NODE_TYPE_ALIASES[normalizedNode.type];
+    normalizedNode.type = NODE_TYPE_ALIASES[
+      normalizedNode.type
+    ] as StoryblokRichTextNode["type"];
   }
 
   const isCodeBlock =
@@ -76,11 +81,8 @@ const normalizeRichTextNode = (
 
   if ("content" in normalizedNode && Array.isArray(normalizedNode.content)) {
     normalizedNode.content = normalizedNode.content.map((child) =>
-      normalizeRichTextNode(
-        child as StoryblokRichTextNode<ReactElement>,
-        isCodeBlock,
-      ),
-    );
+      normalizeRichTextNode(child as StoryblokRichTextNode, isCodeBlock),
+    ) as typeof normalizedNode.content;
   }
 
   return normalizedNode;
@@ -346,23 +348,6 @@ const sanitizeRenderProps = (
   return nextProps;
 };
 
-const renderRichTextElement = (
-  type: RichTextElementType,
-  props: Record<string, unknown> | null,
-  ...children: ReactNode[]
-) => {
-  if (type === "a") {
-    return createRichTextAnchor(props, children, getElementKey(props));
-  }
-
-  return createKeyedElement(
-    type,
-    sanitizeRenderProps(props),
-    children,
-    getElementKey(props),
-  );
-};
-
 const normalizeElementAttributes = (node: ReactNode): ReactNode => {
   if (Array.isArray(node)) {
     return node.map((child) => normalizeElementAttributes(child));
@@ -393,7 +378,12 @@ const normalizeElementAttributes = (node: ReactNode): ReactNode => {
       (normalizedKey === "href" || normalizedKey === "xlinkHref") &&
       typeof propValue === "string"
     ) {
-      const safeHref = getSafeHref(propValue);
+      const normalizedHref = normalizeRichTextHref(
+        propValue,
+        element.props.linktype ?? element.props["data-linktype"],
+        element.props.anchor ?? element.props["data-anchor"],
+      );
+      const safeHref = normalizedHref ? getSafeHref(normalizedHref) : undefined;
 
       if (!safeHref) {
         return result;
@@ -424,42 +414,73 @@ const normalizeElementAttributes = (node: ReactNode): ReactNode => {
   );
 };
 
+const isTagNode = (
+  node: DOMNode,
+): node is DOMNode & {
+  attribs?: Record<string, string>;
+  name?: string;
+} => {
+  return (
+    typeof node === "object" &&
+    node !== null &&
+    "type" in node &&
+    node.type === "tag"
+  );
+};
+
 export const createRichText = (
   BlokRenderer: FC<BlokRendererProps>,
 ): FC<RichTextProps> => {
   const RichText: FC<RichTextProps> = ({ doc, pathname, story }) => {
     const normalizedDoc = normalizeRichTextLists(normalizeRichTextNode(doc));
-    let textNodeIndex = 0;
-    const resolver = richTextResolver<ReactElement>({
-      renderFn: renderRichTextElement,
-      textFn: (text) => (
-        <Fragment key={`rt-${textNodeIndex++}`}>
-          {normalizeRichTextText(text)}
-        </Fragment>
-      ),
-      keyedResolvers: true,
-      tiptapExtensions: {
-        blok: ComponentBlok.configure({
-          renderComponent: (blok, key) => {
-            const resolvedKey =
-              key ??
-              `fallback-key-${typeof blok === "object" ? JSON.stringify(blok) : ""}`;
-            return (
-              <BlokRenderer
-                blok={blok as SbBlokData}
-                key={resolvedKey}
-                pathname={pathname}
-                story={story}
-              />
-            );
+    const embeddedBloks: SbBlokData[] = [];
+    const html = renderStoryblokRichText(
+      normalizedDoc as StoryblokRichTextDoc,
+      {
+        renderers: {
+          blok: ({ attrs }) => {
+            const body = Array.isArray(attrs.body) ? attrs.body : [];
+
+            return body
+              .map((blok) => {
+                const index = embeddedBloks.length;
+                embeddedBloks.push(blok as SbBlokData);
+                return `<span ${RICHTEXT_BLOK_ATTR}="${index}"></span>`;
+              })
+              .join("");
           },
-        }),
+        },
+      },
+    );
+
+    const parsed = parse(html, {
+      replace: (domNode) => {
+        if (!isTagNode(domNode)) {
+          return undefined;
+        }
+
+        const blokIndex = domNode.attribs?.[RICHTEXT_BLOK_ATTR];
+        if (blokIndex === undefined) {
+          return undefined;
+        }
+
+        const blok = embeddedBloks[Number(blokIndex)];
+        if (!blok) {
+          return null;
+        }
+
+        return (
+          <BlokRenderer
+            blok={blok}
+            key={blok._uid ?? blokIndex}
+            pathname={pathname}
+            story={story}
+          />
+        );
       },
     });
 
-    const rendered = resolver.render(normalizedDoc);
-
-    return <>{normalizeElementAttributes(rendered)}</>;
+    return <>{normalizeElementAttributes(parsed)}</>;
   };
 
   RichText.displayName = "RichText";

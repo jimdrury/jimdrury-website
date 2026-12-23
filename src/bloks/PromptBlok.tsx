@@ -1,5 +1,5 @@
 import "server-only";
-import type { FC, ReactElement } from "react";
+import type { FC } from "react";
 import { Prompt } from "@/components/prompt";
 import {
   type SbBlokData,
@@ -12,7 +12,7 @@ import { richTextToPlainText } from "@/storyblok/richtext-to-plain-text";
 
 type PromptBlokData = SbBlokData & {
   title?: string;
-  content?: StoryblokRichTextNode<ReactElement>;
+  content?: StoryblokRichTextNode;
   enable_copy_to_clipboard?: boolean;
 };
 

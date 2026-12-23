@@ -1,4 +1,4 @@
-import type { StoryblokRichTextNode } from "@storyblok/js";
+import type { StoryblokRichTextNode } from "./types";
 
 const UNORDERED_MARKER_PATTERN = /^[•·●]\s*/u;
 const ORDERED_MARKER_PATTERN = /^\d+[.)]\s+/u;
@@ -120,9 +120,9 @@ const groupListParagraphs = (nodes: RichTextNode[]): RichTextNode[] => {
   return grouped;
 };
 
-export const normalizeRichTextLists = <T>(
-  node: StoryblokRichTextNode<T>,
-): StoryblokRichTextNode<T> => {
+export const normalizeRichTextLists = (
+  node: StoryblokRichTextNode,
+): StoryblokRichTextNode => {
   if (!node || typeof node !== "object") {
     return node;
   }
@@ -132,16 +132,16 @@ export const normalizeRichTextLists = <T>(
   };
 
   if (!Array.isArray(normalizedNode.content)) {
-    return normalizedNode as StoryblokRichTextNode<T>;
+    return normalizedNode as StoryblokRichTextNode;
   }
 
   const normalizedChildren = normalizedNode.content.map((child) =>
-    normalizeRichTextLists(child as StoryblokRichTextNode<T>),
+    normalizeRichTextLists(child as StoryblokRichTextNode),
   );
 
   normalizedNode.content = groupListParagraphs(
     normalizedChildren as RichTextNode[],
   );
 
-  return normalizedNode as StoryblokRichTextNode<T>;
+  return normalizedNode as StoryblokRichTextNode;
 };

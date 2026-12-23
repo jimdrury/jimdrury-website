@@ -1,4 +1,5 @@
 ---
+
 name: storyblok-components
 description: Keeps Storyblok schema definitions in `schema/` aligned with rendering bloks in `src/bloks/` and component registration in `src/storyblok/index.ts`. Use when creating, refactoring, or reviewing Storyblok components, schema fields, blok props, or schema-to-blok mappings.
 ---
@@ -40,7 +41,8 @@ Keep Storyblok component schema and runtime blok rendering aligned.
 - Use tabs for grouped configuration (for example `tab({ name: "metadata", fields: [...] })`).
 
 For schema DSL details, follow:
-- `node_modules/@jimdrury/storyblok-component-schema/skills/create-component/SKILL.md`
+
+- `node_modules/@jimdrury/storyblok-component-schema/skills/storyblok-schema/SKILL.md`
 
 ## Blok authoring style
 

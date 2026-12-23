@@ -1,5 +1,5 @@
-import type { StoryblokRichTextNode } from "@storyblok/js";
 import { describe, expect, it } from "vitest";
+import type { StoryblokRichTextNode } from "@/storyblok/lib";
 import { richTextToPlainText } from "./richtext-to-plain-text";
 
 describe("richTextToPlainText", () => {
@@ -17,7 +17,7 @@ describe("richTextToPlainText", () => {
           ],
         },
       ],
-    } as StoryblokRichTextNode<unknown>);
+    } as StoryblokRichTextNode);
 
     expect(text).toBe(
       'import { z } from "zod";\n\nexport const listIssues = {};\n',

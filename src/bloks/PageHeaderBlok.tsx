@@ -1,5 +1,5 @@
 import "server-only";
-import type { FC, ReactElement } from "react";
+import type { FC } from "react";
 
 import { PageHeader } from "@/components/page-header";
 import {
@@ -13,7 +13,7 @@ import { BlokRenderer, RichText } from "@/storyblok/renderer";
 type PageHeaderBlokData = SbBlokData & {
   badge?: SbBlokData[];
   title?: string;
-  subtitle?: StoryblokRichTextNode<ReactElement>;
+  subtitle?: StoryblokRichTextNode;
 };
 
 type PageHeaderBlokProps = StoryRenderProps & {
@@ -21,18 +21,23 @@ type PageHeaderBlokProps = StoryRenderProps & {
 };
 
 const hasRichTextContent = (
-  doc: StoryblokRichTextNode<ReactElement> | undefined,
-): doc is StoryblokRichTextNode<ReactElement> => {
-  if (!doc || doc.type !== "doc") return false;
+  doc: StoryblokRichTextNode | undefined,
+): doc is StoryblokRichTextNode => {
+  if (doc?.type !== "doc") return false;
   const content = doc.content;
   if (!Array.isArray(content) || content.length === 0) return false;
-  return content.some(
-    (node) =>
-      Array.isArray(node.content) &&
-      node.content.some(
-        (child) => typeof child.text === "string" && child.text.length > 0,
-      ),
-  );
+  return content.some((node) => {
+    if (!("content" in node) || !Array.isArray(node.content)) {
+      return false;
+    }
+
+    return node.content.some(
+      (child) =>
+        "text" in child &&
+        typeof child.text === "string" &&
+        child.text.length > 0,
+    );
+  });
 };
 
 export const PageHeaderBlok: FC<PageHeaderBlokProps> = ({

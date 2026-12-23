@@ -5,9 +5,7 @@ import type { StoryblokRichTextNode } from "@/storyblok/lib";
  * Recursively extracts plain text from a Storyblok richtext document,
  * separating block-level nodes with newlines.
  */
-export const richTextToPlainText = (
-  node: StoryblokRichTextNode<unknown>,
-): string => {
+export const richTextToPlainText = (node: StoryblokRichTextNode): string => {
   if (typeof node === "string") {
     return node;
   }
@@ -22,7 +20,7 @@ export const richTextToPlainText = (
 
   if ("content" in node && Array.isArray(node.content)) {
     const parts = node.content.map((child) =>
-      richTextToPlainText(child as StoryblokRichTextNode<unknown>),
+      richTextToPlainText(child as StoryblokRichTextNode),
     );
 
     const blockTypes = new Set([

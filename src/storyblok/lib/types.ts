@@ -1,4 +1,7 @@
-import type { StoryblokRichTextNode } from "@storyblok/js";
+import type {
+  StoryblokRichTextDoc,
+  StoryblokRichTextNode as StoryblokRichTextElement,
+} from "@storyblok/richtext";
 import type { FC } from "react";
 
 export type SbBlokData = {
@@ -36,4 +39,5 @@ export type BlokComponent<T extends SbBlokData = SbBlokData> = FC<
 
 export type BlokComponentMap = Record<string, BlokComponent>;
 
-export type { StoryblokRichTextNode };
+export type StoryblokRichTextNode =
+  StoryblokRichTextDoc | StoryblokRichTextElement;

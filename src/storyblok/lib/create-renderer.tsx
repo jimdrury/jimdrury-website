@@ -4,6 +4,9 @@ import type { BlokComponentMap, BlokRendererProps } from "./types";
 export const createBlokRenderer = (
   components: BlokComponentMap,
 ): FC<BlokRendererProps> => {
+  // The factory runs once at module load in renderer.tsx, so the returned
+  // component identity stays stable and closes over this map.
+  // biome-ignore lint/correctness/noComponentHookFactories: closed-over map, created once
   const BlokRenderer: FC<BlokRendererProps> = ({ blok, pathname, story }) => {
     const component = components[blok.component];
 

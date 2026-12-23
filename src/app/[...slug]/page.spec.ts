@@ -75,18 +75,21 @@ describe("bare /blog/[slug] route", () => {
     draftModeMock.mockResolvedValue({ isEnabled: false });
   });
 
-  it.each(
-    FUTURE_SLUGS,
-  )("returns not found for unreleased %s before rendering", async (slug) => {
-    fetchStoryBySlugMock.mockResolvedValue(futureArticle(slug));
+  it.each(FUTURE_SLUGS)(
+    "returns not found for unreleased %s before rendering",
+    async (slug) => {
+      fetchStoryBySlugMock.mockResolvedValue(futureArticle(slug));
 
-    await expect(Page(pageProps(["blog", slug]))).rejects.toThrow("NOT_FOUND");
-    expect(notFoundMock).toHaveBeenCalledOnce();
-    expect(fetchStoryBySlugMock).toHaveBeenCalledWith({
-      slug: `blog/${slug}`,
-      version: "published",
-    });
-  });
+      await expect(Page(pageProps(["blog", slug]))).rejects.toThrow(
+        "NOT_FOUND",
+      );
+      expect(notFoundMock).toHaveBeenCalledOnce();
+      expect(fetchStoryBySlugMock).toHaveBeenCalledWith({
+        slug: `blog/${slug}`,
+        version: "published",
+      });
+    },
+  );
 
   it.each(FUTURE_SLUGS)("noindexes unreleased %s", async (slug) => {
     fetchStoryBySlugMock.mockResolvedValue(futureArticle(slug));

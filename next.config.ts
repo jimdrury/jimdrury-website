@@ -9,6 +9,7 @@ const contentSecurityPolicy = buildContentSecurityPolicy({
 const nextConfig: NextConfig = {
   reactCompiler: true,
   cacheComponents: true,
+  partialPrefetching: false,
   cacheLife: {
     ultraLong: {
       stale: 60 * 60 * 24,

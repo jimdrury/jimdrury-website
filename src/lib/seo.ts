@@ -565,8 +565,7 @@ export const validateBlogPostingJsonLd = (
 
   const author = isRecordValue(jsonLd.author) ? jsonLd.author : null;
   if (
-    !author ||
-    author["@type"] !== "Person" ||
+    author?.["@type"] !== "Person" ||
     author.name !== SITE_NAME ||
     author.url !== AUTHOR_ABOUT_URL
   ) {
@@ -579,8 +578,7 @@ export const validateBlogPostingJsonLd = (
   const logo =
     publisher && isRecordValue(publisher.logo) ? publisher.logo : null;
   if (
-    !publisher ||
-    publisher["@type"] !== "Organization" ||
+    publisher?.["@type"] !== "Organization" ||
     typeof publisher.name !== "string" ||
     publisher.name.trim() === "" ||
     !isAbsoluteHttpUrl(publisher.url) ||
@@ -592,11 +590,7 @@ export const validateBlogPostingJsonLd = (
   }
 
   const image = isRecordValue(jsonLd.image) ? jsonLd.image : null;
-  if (
-    !image ||
-    image["@type"] !== "ImageObject" ||
-    !isAbsoluteHttpUrl(image.url)
-  ) {
+  if (image?.["@type"] !== "ImageObject" || !isAbsoluteHttpUrl(image.url)) {
     errors.push("image must be an ImageObject with an absolute url");
   }
 
@@ -604,8 +598,7 @@ export const validateBlogPostingJsonLd = (
     ? jsonLd.mainEntityOfPage
     : null;
   if (
-    !mainEntity ||
-    mainEntity["@type"] !== "WebPage" ||
+    mainEntity?.["@type"] !== "WebPage" ||
     !isAbsoluteHttpUrl(mainEntity["@id"])
   ) {
     errors.push("mainEntityOfPage must be a WebPage with an absolute @id");

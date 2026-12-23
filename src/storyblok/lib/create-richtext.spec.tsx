@@ -1,7 +1,7 @@
-import type { StoryblokRichTextNode } from "@storyblok/js";
 import { render, screen } from "@testing-library/react";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import type { StoryblokRichTextNode } from "@/storyblok/lib";
 
 import { createRichText, parseStyle } from "./create-richtext";
 
@@ -29,7 +29,7 @@ const storyRenderProps = {
 const linkDoc = (
   text: string,
   attrs: Record<string, unknown>,
-): StoryblokRichTextNode<ReactElement> => {
+): StoryblokRichTextNode => {
   return {
     type: "doc",
     content: [
@@ -49,7 +49,7 @@ const linkDoc = (
         ],
       },
     ],
-  } as unknown as StoryblokRichTextNode<ReactElement>;
+  } as unknown as StoryblokRichTextNode;
 };
 
 describe("createRichText", () => {
@@ -68,7 +68,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as StoryblokRichTextNode<ReactElement>;
+    } as StoryblokRichTextNode;
 
     render(<RichText doc={doc} {...storyRenderProps} />);
 
@@ -91,7 +91,7 @@ describe("createRichText", () => {
           content: [{ type: "text", text: "• Chatbots" }],
         },
       ],
-    } as StoryblokRichTextNode<ReactElement>;
+    } as StoryblokRichTextNode;
 
     const { container } = render(<RichText doc={doc} {...storyRenderProps} />);
     const items = container.querySelectorAll("ul > li");
@@ -143,7 +143,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as StoryblokRichTextNode<ReactElement>;
+    } as StoryblokRichTextNode;
 
     const { container } = render(<RichText doc={doc} {...storyRenderProps} />);
 
@@ -343,7 +343,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as unknown as StoryblokRichTextNode<ReactElement>;
+    } as unknown as StoryblokRichTextNode;
 
     const { container } = render(<RichText doc={doc} {...storyRenderProps} />);
 
@@ -374,7 +374,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as unknown as StoryblokRichTextNode<ReactElement>;
+    } as unknown as StoryblokRichTextNode;
 
     const { container } = render(<RichText doc={doc} {...storyRenderProps} />);
 
@@ -404,7 +404,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as unknown as StoryblokRichTextNode<ReactElement>;
+    } as unknown as StoryblokRichTextNode;
 
     const { container } = render(<RichText doc={doc} {...storyRenderProps} />);
 
@@ -430,7 +430,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as StoryblokRichTextNode<ReactElement>;
+    } as StoryblokRichTextNode;
 
     const { container } = render(<RichText doc={doc} {...storyRenderProps} />);
     const code = container.querySelector("pre, code");
@@ -475,7 +475,7 @@ describe("createRichText", () => {
           ],
         },
       ],
-    } as unknown as StoryblokRichTextNode<ReactElement>;
+    } as unknown as StoryblokRichTextNode;
 
     render(<RichText doc={doc} {...storyRenderProps} />);
 

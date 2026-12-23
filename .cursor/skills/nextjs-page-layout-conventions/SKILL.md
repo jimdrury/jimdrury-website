@@ -1,4 +1,5 @@
 ---
+
 name: nextjs-page-layout-conventions
 description: Defines Next.js App Router entry-file conventions for this repository, including FC typing with generated route props, arrow-function component style, default exports, and Cache Components ISR via generateStaticParams instead of page-level Suspense. Use when creating, refactoring, or reviewing route files in `src/app`.
 ---

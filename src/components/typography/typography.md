@@ -17,29 +17,29 @@ import {
 ## Usage
 
 ```tsx
-<Typography>Readable paragraph text</Typography>
+<Typography>Readable paragraph text</Typography>;
 ```
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `asChild` | `boolean` | `false` | Merge typography classes onto the single child (`Slot`). |
-| `size` | `"xs"` … `"8xl"` | `"md"` | Type scale step; **weight is determined by this step only**. |
-| `uppercase` | `boolean` | `false` | Applies `uppercase` (all-caps styling). |
-| `children` | `ReactNode` | — | Content. |
-| *…rest* | `ComponentProps<"p">` (no `className`) | — | Props forwarded to the rendered element. **`className` is not supported** — wrap with a parent or put layout classes on the child when using `asChild`. |
+| Prop        | Type                                   | Default | Description                                                                                                                                             |
+| ----------- | -------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `asChild`   | `boolean`                              | `false` | Merge typography classes onto the single child (`Slot`).                                                                                                |
+| `size`      | `"xs"` … `"8xl"`                       | `"md"`  | Type scale step; **weight is determined by this step only**.                                                                                            |
+| `uppercase` | `boolean`                              | `false` | Applies `uppercase` (all-caps styling).                                                                                                                 |
+| `children`  | `ReactNode`                            | —       | Content.                                                                                                                                                |
+| _…rest_     | `ComponentProps<"p">` (no `className`) | —       | Props forwarded to the rendered element. **`className` is not supported** — wrap with a parent or put layout classes on the child when using `asChild`. |
 
 ## Weight per size (Pencil `typo-weight`)
 
-| Sizes | Weight |
-|-------|--------|
-| `xs`, `sm`, `md` | normal |
-| `lg` | medium |
-| `xl` | semibold |
-| `2xl`–`4xl` | bold |
-| `5xl`–`6xl` | extrabold |
-| `7xl`–`8xl` | black |
+| Sizes            | Weight    |
+| ---------------- | --------- |
+| `xs`, `sm`, `md` | normal    |
+| `lg`             | medium    |
+| `xl`             | semibold  |
+| `2xl`–`4xl`      | bold      |
+| `5xl`–`6xl`      | extrabold |
+| `7xl`–`8xl`      | black     |
 
 ## `TYPOGRAPHY_HEADING_PRESETS` (semantic tag → size)
 
@@ -63,7 +63,7 @@ import { Typography } from "@/components/typography";
   <div className="mt-2 text-zinc-700">
     <Typography size="sm">Build 2025.03 — polish and fixes.</Typography>
   </div>
-</Surface>
+</Surface>;
 ```
 
 **List item with `Link`**
@@ -79,7 +79,7 @@ import { Typography } from "@/components/typography";
       getting started
     </Link>
   </Typography>
-</li>
+</li>;
 ```
 
 **Semantic heading stack**
@@ -96,7 +96,7 @@ import { Typography } from "@/components/typography";
       <h2>Primitives that slap.</h2>
     </Typography>
   </div>
-</section>
+</section>;
 ```
 
 **`asChild` with a link**
@@ -107,5 +107,5 @@ import { Typography } from "@/components/typography";
 
 <Typography asChild size="lg">
   <Link href="/blog">Blog</Link>
-</Typography>
+</Typography>;
 ```

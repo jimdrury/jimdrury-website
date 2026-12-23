@@ -15,17 +15,17 @@ import { FaHeart } from "react-icons/fa";
 
 <Icon size="md">
   <FaHeart />
-</Icon>
+</Icon>;
 ```
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | Wrapper box: `size-4` / `size-5` / `size-6`. |
-| `className` | `string` | — | Merged with icon variants. |
-| `children` | `ReactNode` | — | Icon element(s) to size and align. |
-| *…rest* | `ComponentProps<"span">` | — | Additional span props (avoid overriding `aria-hidden` without an alternative for a11y). |
+| Prop        | Type                     | Default | Description                                                                             |
+| ----------- | ------------------------ | ------- | --------------------------------------------------------------------------------------- |
+| `size`      | `"sm" \| "md" \| "lg"`   | `"md"`  | Wrapper box: `size-4` / `size-5` / `size-6`.                                            |
+| `className` | `string`                 | —       | Merged with icon variants.                                                              |
+| `children`  | `ReactNode`              | —       | Icon element(s) to size and align.                                                      |
+| _…rest_     | `ComponentProps<"span">` | —       | Additional span props (avoid overriding `aria-hidden` without an alternative for a11y). |
 
 ## Variants
 
@@ -51,7 +51,7 @@ import { FaCheck } from "react-icons/fa";
     <FaCheck />
   </Icon>
   Confirm
-</Button>
+</Button>;
 ```
 
 **`Link` with trailing icon**
@@ -61,12 +61,16 @@ import { Icon } from "@/components/icon";
 import { Link } from "@/components/link";
 import { FaExternalLinkAlt } from "react-icons/fa";
 
-<Link href="https://example.com" variant="default" className="inline-flex items-center gap-1">
+<Link
+  href="https://example.com"
+  variant="default"
+  className="inline-flex items-center gap-1"
+>
   Open site
   <Icon size="sm">
     <FaExternalLinkAlt />
   </Icon>
-</Link>
+</Link>;
 ```
 
 **Inline with `Typography`**
@@ -81,5 +85,5 @@ import { FaStar } from "react-icons/fa";
     <FaStar />
   </Icon>
   Featured pick
-</Typography>
+</Typography>;
 ```

@@ -3,23 +3,10 @@ import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 
 export type SectionMaxWidth =
-  | "sm"
-  | "md"
-  | "lg"
-  | "xl"
-  | "2xl"
-  | "3xl"
-  | "5xl"
-  | "7xl"
-  | "full";
+  "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "5xl" | "7xl" | "full";
 
 export type SectionBackground =
-  | "none"
-  | "white"
-  | "light_grey"
-  | "dark"
-  | "black"
-  | "yellow";
+  "none" | "white" | "light_grey" | "dark" | "black" | "yellow";
 
 export type SectionPadding = "none" | "sm" | "md" | "lg" | "xl";
 

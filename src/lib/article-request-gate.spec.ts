@@ -133,17 +133,18 @@ describe("isPublicArticleStory", () => {
 });
 
 describe("resolveArticleProxyAction", () => {
-  it.each(
-    FUTURE_SLUGS,
-  )("blocks unreleased %s before any route can redirect or render", (slug) => {
-    const story = futureStory(slug);
+  it.each(FUTURE_SLUGS)(
+    "blocks unreleased %s before any route can redirect or render",
+    (slug) => {
+      const story = futureStory(slug);
 
-    for (const pathname of articlePaths(slug)) {
-      expect(resolveArticleProxyAction({ pathname, story, today: TODAY })).toBe(
-        "block",
-      );
-    }
-  });
+      for (const pathname of articlePaths(slug)) {
+        expect(
+          resolveArticleProxyAction({ pathname, story, today: TODAY }),
+        ).toBe("block");
+      }
+    },
+  );
 
   it("lets a released article through on every article route", () => {
     const slug = "mcp-tools-as-processes";

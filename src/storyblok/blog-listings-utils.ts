@@ -153,7 +153,7 @@ export const getFeaturedImageAsset = (
   featuredImageBloks: ImageBlok[] | undefined,
 ): StoryblokAsset | undefined => {
   const featuredImageBlok = featuredImageBloks?.[0];
-  if (!featuredImageBlok || featuredImageBlok.component !== "image") {
+  if (featuredImageBlok?.component !== "image") {
     return undefined;
   }
 

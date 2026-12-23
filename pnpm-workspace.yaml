@@ -1,3 +1,8 @@
 allowBuilds:
   esbuild: true
   lefthook: true
+minimumReleaseAgeExclude:
+  - "@biomejs/cli-darwin-arm64@2.6.12"
+  - "@jimdrury/storyblok-component-schema@0.7.1"
+  - "@storyblok/richtext@5.5.3"
+nodeLinker: hoisted

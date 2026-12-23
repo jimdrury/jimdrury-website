@@ -23,15 +23,15 @@ import { Button } from "@/components/button";
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `"primary" \| "secondary" \| "tertiary" \| "highlight" \| "dark" \| "ghost"` | `"primary"` | Visual style (see Variants). |
-| `asChild` | `boolean` | `false` | Merge props onto the child element via `@radix-ui/react-slot` instead of rendering a `<button>`. |
-| `icon` | `ReactNode` | — | Decorative icon (`aria-hidden` wrapper). Ignored when `asChild` — put the icon inside your child. |
-| `iconPosition` | `"start" \| "end"` | `"start"` | Only used with `icon` and without `asChild`. |
-| `className` | `string` | — | Merged with `buttonVariants` via `cn()`. |
-| `children` | `ReactNode` | — | Button content. |
-| *…rest* | `ComponentProps<"button">` | — | Native button attributes (`type`, `disabled`, `onClick`, etc.). |
+| Prop           | Type                                                                         | Default     | Description                                                                                       |
+| -------------- | ---------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------- |
+| `variant`      | `"primary" \| "secondary" \| "tertiary" \| "highlight" \| "dark" \| "ghost"` | `"primary"` | Visual style (see Variants).                                                                      |
+| `asChild`      | `boolean`                                                                    | `false`     | Merge props onto the child element via `@radix-ui/react-slot` instead of rendering a `<button>`.  |
+| `icon`         | `ReactNode`                                                                  | —           | Decorative icon (`aria-hidden` wrapper). Ignored when `asChild` — put the icon inside your child. |
+| `iconPosition` | `"start" \| "end"`                                                           | `"start"`   | Only used with `icon` and without `asChild`.                                                      |
+| `className`    | `string`                                                                     | —           | Merged with `buttonVariants` via `cn()`.                                                          |
+| `children`     | `ReactNode`                                                                  | —           | Button content.                                                                                   |
+| _…rest_        | `ComponentProps<"button">`                                                   | —           | Native button attributes (`type`, `disabled`, `onClick`, etc.).                                   |
 
 ## Variants
 
@@ -65,7 +65,7 @@ import { Typography } from "@/components/typography";
     </Button>
     <Button type="submit">Subscribe</Button>
   </div>
-</Surface>
+</Surface>;
 ```
 
 **Styled anchor with `asChild`**
@@ -77,15 +77,17 @@ import { Button } from "@/components/button";
 
 <Button asChild variant="primary">
   <NextLink href="/pricing">View pricing</NextLink>
-</Button>
+</Button>;
 
-{/* Icon with asChild: single child — icon lives inside; merged styles include gap-2 */}
+{
+  /* Icon with asChild: single child — icon lives inside; merged styles include gap-2 */
+}
 <Button asChild variant="primary">
   <NextLink href="/next">
     Continue
     <FaArrowRight aria-hidden className="size-[1em] shrink-0" />
   </NextLink>
-</Button>
+</Button>;
 ```
 
 **Reusing styles without the component**
@@ -96,11 +98,8 @@ import { cn } from "@/lib/utils";
 
 <button
   type="button"
-  className={cn(
-    buttonVariants({ variant: "ghost" }),
-    "w-full",
-  )}
+  className={cn(buttonVariants({ variant: "ghost" }), "w-full")}
 >
   Full width ghost
-</button>
+</button>;
 ```
