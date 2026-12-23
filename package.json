@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "dev": "next dev --webpack --experimental-https --port 3000",
-    "proxy": "NODE_TLS_REJECT_UNAUTHORIZED=0 microfrontends proxy microfrontends.json --local-apps jimdrury-website",
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
