@@ -11,18 +11,18 @@ import { Surface, surfaceVariants } from "@/components/surface";
 ## Usage
 
 ```tsx
-<Surface>Panel content</Surface>
+<Surface>Panel content</Surface>;
 ```
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `"default" \| "raised" \| "flat"` | `"default"` | Shadow depth (see Variants). |
-| `padding` | `"none" \| "sm" \| "md" \| "lg"` | `"md"` | Inner spacing. |
-| `asChild` | `boolean` | `false` | Render as Radix `Slot` wrapping one child. |
-| `className` | `string` | — | Merged with surface variants. |
-| *…rest* | `ComponentProps<"div">` | — | Native div attributes. |
+| Prop        | Type                              | Default     | Description                                |
+| ----------- | --------------------------------- | ----------- | ------------------------------------------ |
+| `variant`   | `"default" \| "raised" \| "flat"` | `"default"` | Shadow depth (see Variants).               |
+| `padding`   | `"none" \| "sm" \| "md" \| "lg"`  | `"md"`      | Inner spacing.                             |
+| `asChild`   | `boolean`                         | `false`     | Render as Radix `Slot` wrapping one child. |
+| `className` | `string`                          | —           | Merged with surface variants.              |
+| _…rest_     | `ComponentProps<"div">`           | —           | Native div attributes.                     |
 
 ## Variants
 
@@ -60,7 +60,7 @@ import { Typography } from "@/components/typography";
   <Button className="mt-4 w-full" type="button">
     Sign up
   </Button>
-</Surface>
+</Surface>;
 ```
 
 **Form field group with `Label`**
@@ -79,10 +79,13 @@ import { Typography } from "@/components/typography";
       <Label htmlFor="email" tone="muted">
         Email
       </Label>
-      <input id="email" className="mt-1 w-full border-2 border-black px-3 py-2" />
+      <input
+        id="email"
+        className="mt-1 w-full border-2 border-black px-3 py-2"
+      />
     </div>
   </div>
-</Surface>
+</Surface>;
 ```
 
 **Semantic wrapper with `asChild`**
@@ -94,5 +97,5 @@ import { Surface } from "@/components/surface";
   <section className="overflow-hidden">
     {/* padding applied via nested layout if needed */}
   </section>
-</Surface>
+</Surface>;
 ```

@@ -1,13 +1,13 @@
-import type { StoryblokRichTextNode } from "@storyblok/js";
 import { describe, expect, it } from "vitest";
+import type { StoryblokRichTextNode } from "@/storyblok/lib";
 
 import { normalizeRichTextLists } from "./normalize-richtext-lists";
 
-const paragraph = (text: string): StoryblokRichTextNode<unknown> => {
+const paragraph = (text: string): StoryblokRichTextNode => {
   return {
     type: "paragraph",
     content: [{ type: "text", text }],
-  } as StoryblokRichTextNode<unknown>;
+  } as StoryblokRichTextNode;
 };
 
 describe("normalizeRichTextLists", () => {
@@ -23,7 +23,7 @@ describe("normalizeRichTextLists", () => {
         paragraph("• Agents"),
         paragraph("4,000+ is my cleared claim for that footprint."),
       ],
-    } as StoryblokRichTextNode<unknown>;
+    } as StoryblokRichTextNode;
 
     expect(normalizeRichTextLists(doc)).toEqual({
       type: "doc",
@@ -64,7 +64,7 @@ describe("normalizeRichTextLists", () => {
         paragraph("2. open_preview_and_screenshot"),
         paragraph("3) search_design_tokens"),
       ],
-    } as StoryblokRichTextNode<unknown>;
+    } as StoryblokRichTextNode;
 
     expect(normalizeRichTextLists(doc)).toEqual({
       type: "doc",
@@ -107,7 +107,7 @@ describe("normalizeRichTextLists", () => {
           ],
         },
       ],
-    } as StoryblokRichTextNode<unknown>;
+    } as StoryblokRichTextNode;
 
     expect(normalizeRichTextLists(doc)).toEqual(doc);
   });

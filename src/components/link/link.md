@@ -23,15 +23,15 @@ import { Link } from "@/components/link";
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `variant` | `"default" \| "subtle"` | `"default"` | Underline and color behavior (see Variants). |
-| `asChild` | `boolean` | `false` | Merge onto child via `Slot` instead of rendering `<a>`. |
-| `icon` | `ReactNode` | — | Decorative icon before/after the label (`aria-hidden` wrapper). Ignored when `asChild` is true — put the icon inside your child. |
-| `iconPosition` | `"start" \| "end"` | `"start"` | Only used with `icon` and without `asChild`. |
-| `className` | `string` | — | Merged with link variants. |
-| `children` | `ReactNode` | — | Link text or content. |
-| *…rest* | `ComponentProps<"a">` | — | Native anchor attributes (`href`, `target`, `rel`, etc.). |
+| Prop           | Type                    | Default     | Description                                                                                                                      |
+| -------------- | ----------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `variant`      | `"default" \| "subtle"` | `"default"` | Underline and color behavior (see Variants).                                                                                     |
+| `asChild`      | `boolean`               | `false`     | Merge onto child via `Slot` instead of rendering `<a>`.                                                                          |
+| `icon`         | `ReactNode`             | —           | Decorative icon before/after the label (`aria-hidden` wrapper). Ignored when `asChild` is true — put the icon inside your child. |
+| `iconPosition` | `"start" \| "end"`      | `"start"`   | Only used with `icon` and without `asChild`.                                                                                     |
+| `className`    | `string`                | —           | Merged with link variants.                                                                                                       |
+| `children`     | `ReactNode`             | —           | Link text or content.                                                                                                            |
+| _…rest_        | `ComponentProps<"a">`   | —           | Native anchor attributes (`href`, `target`, `rel`, etc.).                                                                        |
 
 ## Variants
 
@@ -51,15 +51,17 @@ import { Link } from "@/components/link";
 
 <Link asChild variant="default">
   <NextLink href="/blog">Blog</NextLink>
-</Link>
+</Link>;
 
-{/* Icon with asChild: keep a single child; put the icon inside NextLink */}
+{
+  /* Icon with asChild: keep a single child; put the icon inside NextLink */
+}
 <Link asChild variant="default">
   <NextLink href="/next" className="inline-flex items-center gap-2">
     Next
     <FaArrowRight aria-hidden className="size-[1em] shrink-0" />
   </NextLink>
-</Link>
+</Link>;
 ```
 
 **Inside a `Surface` promo**
@@ -76,7 +78,7 @@ import { Typography } from "@/components/typography";
       Designing with hard shadows
     </Link>
   </Typography>
-</Surface>
+</Surface>;
 ```
 
 **Footer row with `Typography`**
@@ -94,5 +96,5 @@ import { Typography } from "@/components/typography";
       Terms
     </Link>
   </Typography>
-</nav>
+</nav>;
 ```

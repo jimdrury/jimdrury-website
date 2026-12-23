@@ -26,14 +26,6 @@ This repository is intentionally public so people can learn from the implementat
 - Node.js (current LTS recommended)
 - Corepack enabled (`corepack enable`)
 - pnpm (managed via `packageManager` in `package.json`)
-- `GITHUB_TOKEN` with `read:packages` for `@jimdrury/*` on GitHub Packages
-
-Add the GitHub Packages token to your user `~/.npmrc` (pnpm does not expand auth tokens from the committed project `.npmrc`):
-
-```bash
-echo '//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}' >> ~/.npmrc
-export GITHUB_TOKEN=ghp_your_token
-```
 
 ### Setup
 

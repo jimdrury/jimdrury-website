@@ -49,7 +49,6 @@ const loadMermaid = (): Promise<Mermaid> => {
         theme: "base",
         themeVariables: MERMAID_THEME_VARIABLES,
         flowchart: {
-          htmlLabels: false,
           curve: "linear",
         },
       });

@@ -26,7 +26,7 @@ const getPromptText = (button: HTMLButtonElement): string | null => {
   const content = figure?.querySelector<HTMLElement>(
     "[data-prompt-copy-content]",
   );
-  const body = content?.innerText?.trimEnd();
+  const body = content?.textContent?.trimEnd();
 
   if (!body) {
     return null;

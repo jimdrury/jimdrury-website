@@ -4,28 +4,36 @@ A compound site header with brutalist styling. Light background, bold border-bot
 
 ## Sub-components
 
-| Component       | Element        | Description                                                          |
-| --------------- | -------------- | -------------------------------------------------------------------- |
-| `Header`        | `<header>`     | Outer sticky container with border-bottom                            |
+| Component       | Element        | Description                                                                |
+| --------------- | -------------- | -------------------------------------------------------------------------- |
+| `Header`        | `<header>`     | Outer sticky container with border-bottom                                  |
 | `HeaderLogo`    | `<a>`/`<span>` | Logo in Anton font; renders as a link when `href` or `asChild` is provided |
-| `HeaderNav`     | `<nav>`        | Navigation wrapper with a `<ul>`                                     |
-| `HeaderNavLink` | `<a>`/`<li>`   | Individual nav link — uppercase, bold, with opacity active state     |
-| `HeaderCta`     | `<a>`/`<li>`   | Yellow CTA button with brutalist border and offset shadow            |
+| `HeaderNav`     | `<nav>`        | Navigation wrapper with a `<ul>`                                           |
+| `HeaderNavLink` | `<a>`/`<li>`   | Individual nav link — uppercase, bold, with opacity active state           |
+| `HeaderCta`     | `<a>`/`<li>`   | Yellow CTA button with brutalist border and offset shadow                  |
 
 ## Usage
 
 ```tsx
-import { Header, HeaderLogo, HeaderNav, HeaderNavLink, HeaderCta } from "@/components/header";
+import {
+  Header,
+  HeaderLogo,
+  HeaderNav,
+  HeaderNavLink,
+  HeaderCta,
+} from "@/components/header";
 
 <Header>
   <HeaderLogo href="/">JIMDRURY.</HeaderLogo>
   <HeaderNav>
-    <HeaderNavLink href="/projects" active>Work</HeaderNavLink>
+    <HeaderNavLink href="/projects" active>
+      Work
+    </HeaderNavLink>
     <HeaderNavLink href="/about">About</HeaderNavLink>
     <HeaderNavLink href="/blog">Blog</HeaderNavLink>
     <HeaderCta href="/contact">Get in Touch</HeaderCta>
   </HeaderNav>
-</Header>
+</Header>;
 ```
 
 ## With Next.js Link
@@ -47,5 +55,5 @@ All sub-components accept a `className` prop for overrides:
 ```tsx
 <Header className="px-6">
   <HeaderLogo className="text-2xl">JIMDRURY.</HeaderLogo>
-</Header>
+</Header>;
 ```

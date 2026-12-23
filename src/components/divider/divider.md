@@ -13,8 +13,8 @@ import { Divider } from "@/components/divider";
 
 ## Props
 
-| Prop    | Type     | Default | Description                |
-| ------- | -------- | ------- | -------------------------- |
-| `label` | `string` | —       | Centered text on the rule  |
+| Prop    | Type     | Default | Description               |
+| ------- | -------- | ------- | ------------------------- |
+| `label` | `string` | —       | Centered text on the rule |
 
 Extends `ComponentProps<"hr">`.

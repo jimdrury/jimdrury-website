@@ -1,5 +1,5 @@
 {
-  "installCommand": "corepack enable && echo \"//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}\" >> ~/.npmrc && corepack pnpm install --frozen-lockfile",
+  "installCommand": "corepack enable && corepack pnpm install --frozen-lockfile",
   "headers": [
     {
       "source": "/(.*)",

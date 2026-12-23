@@ -6,12 +6,7 @@ import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 
 export type CareerHistoryColour =
-  | "yellow"
-  | "blue"
-  | "green"
-  | "pink"
-  | "orange"
-  | "purple";
+  "yellow" | "blue" | "green" | "pink" | "orange" | "purple";
 
 export interface CareerHistoryItemProps
   extends ComponentPropsWithoutChildren<"div"> {

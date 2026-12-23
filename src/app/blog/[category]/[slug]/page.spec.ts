@@ -86,16 +86,19 @@ describe("category article route", () => {
     getDefaultStoryCategoryMock.mockReturnValue("ai");
   });
 
-  it.each(
-    FUTURE_SLUGS,
-  )("returns not found for unreleased %s before a category redirect", async (slug) => {
-    getArticleBySlugMock.mockResolvedValue(
-      article(slug, "2099-01-01T00:00:00.000Z"),
-    );
+  it.each(FUTURE_SLUGS)(
+    "returns not found for unreleased %s before a category redirect",
+    async (slug) => {
+      getArticleBySlugMock.mockResolvedValue(
+        article(slug, "2099-01-01T00:00:00.000Z"),
+      );
 
-    await expect(Page(pageProps("general", slug))).rejects.toThrow("NOT_FOUND");
-    expect(redirectMock).not.toHaveBeenCalled();
-  });
+      await expect(Page(pageProps("general", slug))).rejects.toThrow(
+        "NOT_FOUND",
+      );
+      expect(redirectMock).not.toHaveBeenCalled();
+    },
+  );
 
   it.each(FUTURE_SLUGS)("noindexes unreleased %s", async (slug) => {
     getArticleBySlugMock.mockResolvedValue(

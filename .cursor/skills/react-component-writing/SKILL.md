@@ -1,4 +1,5 @@
 ---
+
 name: react-component-writing
 description: Enforces strict React component authoring conventions for this repository, including named exports, FC-typed components, explicit React type imports, deterministic use-client boundaries, and Storyblok blok-to-UI composition rules. Use when creating, refactoring, or reviewing any React component in src/components, src/bloks, or src/app composition layers.
 ---

@@ -9,7 +9,7 @@ import {
 import { RichText } from "@/storyblok/renderer";
 
 type RichTextBlokData = SbBlokData & {
-  content?: StoryblokRichTextNode<ReactElement>;
+  content?: StoryblokRichTextNode;
 };
 
 type RichTextBlokProps = StoryRenderProps & {
@@ -17,7 +17,7 @@ type RichTextBlokProps = StoryRenderProps & {
 };
 
 const getCachedRichText = async (
-  doc: StoryblokRichTextNode<ReactElement>,
+  doc: StoryblokRichTextNode,
   pathname: string,
   story: RichTextBlokProps["story"],
 ): Promise<ReactElement> => {

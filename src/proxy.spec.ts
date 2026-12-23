@@ -75,24 +75,25 @@ describe("proxy article release gate", () => {
     );
   };
 
-  it.each(
-    FUTURE_SLUGS,
-  )("rewrites unreleased %s to a real 404 before any route runs", async (slug) => {
-    stubStory(FUTURE);
+  it.each(FUTURE_SLUGS)(
+    "rewrites unreleased %s to a real 404 before any route runs",
+    async (slug) => {
+      stubStory(FUTURE);
 
-    for (const pathname of articlePaths(slug)) {
-      const response = await proxy(requestFor(pathname));
+      for (const pathname of articlePaths(slug)) {
+        const response = await proxy(requestFor(pathname));
 
-      expect(response.headers.get("x-middleware-next")).toBeNull();
-      expect(response.headers.get("x-middleware-rewrite")).toContain(
-        "/article-not-found",
+        expect(response.headers.get("x-middleware-next")).toBeNull();
+        expect(response.headers.get("x-middleware-rewrite")).toContain(
+          "/article-not-found",
+        );
+      }
+
+      expect(requestedPaths).toEqual(
+        articlePaths(slug).map(() => `/v2/cdn/stories/blog/${slug}`),
       );
-    }
-
-    expect(requestedPaths).toEqual(
-      articlePaths(slug).map(() => `/v2/cdn/stories/blog/${slug}`),
-    );
-  });
+    },
+  );
 
   it("lets a released article through on the bare slug and its aliases", async () => {
     const slug = "mcp-tools-as-processes";

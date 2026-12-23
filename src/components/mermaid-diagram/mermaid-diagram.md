@@ -35,16 +35,16 @@ import { MermaidDiagram } from "@/components/mermaid-diagram";
   title="Request flow"
   caption="Happy path from start to end."
   alt="Flowchart from start to end"
-/>
+/>;
 ```
 
 ## Props
 
-| Prop | Type | Default | Description |
-|------|------|---------|-------------|
-| `source` | `string` | — | Mermaid diagram source. Required. Empty or whitespace-only source renders nothing. |
-| `title` | `string` | — | Optional heading above the viewport. |
-| `caption` | `string` | — | Optional caption below the viewport. |
-| `alt` | `string` | title, or `"Mermaid diagram"` | Accessible name for the figure and viewport. |
-| `className` | `string` | — | Merged onto the wrapping `<figure>`. |
-| *…rest* | `ComponentProps<"figure">` | — | Native figure attributes. |
+| Prop        | Type                       | Default                       | Description                                                                        |
+| ----------- | -------------------------- | ----------------------------- | ---------------------------------------------------------------------------------- |
+| `source`    | `string`                   | —                             | Mermaid diagram source. Required. Empty or whitespace-only source renders nothing. |
+| `title`     | `string`                   | —                             | Optional heading above the viewport.                                               |
+| `caption`   | `string`                   | —                             | Optional caption below the viewport.                                               |
+| `alt`       | `string`                   | title, or `"Mermaid diagram"` | Accessible name for the figure and viewport.                                       |
+| `className` | `string`                   | —                             | Merged onto the wrapping `<figure>`.                                               |
+| _…rest_     | `ComponentProps<"figure">` | —                             | Native figure attributes.                                                          |

@@ -1,5 +1,5 @@
 import "server-only";
-import type { FC, ReactElement } from "react";
+import type { FC } from "react";
 import type { CareerHistoryColour } from "@/components/career-history";
 import { CareerHistoryItem } from "@/components/career-history";
 import {
@@ -17,7 +17,7 @@ type CareerHistoryItemBlokData = SbBlokData & {
   company?: string;
   website_url?: string;
   colour?: CareerHistoryColour;
-  description?: StoryblokRichTextNode<ReactElement>;
+  description?: StoryblokRichTextNode;
 };
 
 type CareerHistoryItemBlokProps = StoryRenderProps & {

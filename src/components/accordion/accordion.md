@@ -19,7 +19,7 @@ import { Accordion, AccordionItem } from "@/components/accordion";
   <AccordionItem title="How do I get started?" icon={FaQuestionCircle}>
     <p>More content...</p>
   </AccordionItem>
-</Accordion>
+</Accordion>;
 ```
 
 ### Grouped (single frame)
@@ -28,7 +28,7 @@ import { Accordion, AccordionItem } from "@/components/accordion";
 <Accordion grouped>
   <AccordionItem title="First question">…</AccordionItem>
   <AccordionItem title="Second question">…</AccordionItem>
-</Accordion>
+</Accordion>;
 ```
 
 ## Sub-components
@@ -37,23 +37,23 @@ import { Accordion, AccordionItem } from "@/components/accordion";
 
 Container that spaces items vertically.
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `children` | `ReactNode` | `AccordionItem` elements |
-| `grouped` | `boolean` | Optional. One outer border and dividers between items instead of spaced cards |
-| `className` | `string` | Additional classes |
+| Prop        | Type        | Description                                                                   |
+| ----------- | ----------- | ----------------------------------------------------------------------------- |
+| `children`  | `ReactNode` | `AccordionItem` elements                                                      |
+| `grouped`   | `boolean`   | Optional. One outer border and dividers between items instead of spaced cards |
+| `className` | `string`    | Additional classes                                                            |
 
 ### AccordionItem
 
 Individual collapsible panel using native `<details>`.
 
-| Prop | Type | Description |
-|------|------|-------------|
-| `title` | `string` | Summary text shown in the trigger |
-| `open` | `boolean` | Whether the item starts expanded |
-| `icon` | `IconType` | Optional. Leading icon **component** before the title (e.g. `FaQuestionCircle`); chevron on the right still shows open/closed |
-| `children` | `ReactNode` | Content revealed when expanded |
-| `className` | `string` | Additional classes |
+| Prop        | Type        | Description                                                                                                                   |
+| ----------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `title`     | `string`    | Summary text shown in the trigger                                                                                             |
+| `open`      | `boolean`   | Whether the item starts expanded                                                                                              |
+| `icon`      | `IconType`  | Optional. Leading icon **component** before the title (e.g. `FaQuestionCircle`); chevron on the right still shows open/closed |
+| `children`  | `ReactNode` | Content revealed when expanded                                                                                                |
+| `className` | `string`    | Additional classes                                                                                                            |
 
 ## Composable examples
 
@@ -64,7 +64,7 @@ Individual collapsible panel using native `<details>`.
   <AccordionItem title="Open by default" open>
     <p>This content is visible on load.</p>
   </AccordionItem>
-</Accordion>
+</Accordion>;
 ```
 
 ### With rich content
@@ -78,7 +78,7 @@ Individual collapsible panel using native `<details>`.
       <li>Enterprise: Unlimited</li>
     </ul>
   </AccordionItem>
-</Accordion>
+</Accordion>;
 ```
 
 ### Inside a regular section
@@ -96,5 +96,5 @@ Individual collapsible panel using native `<details>`.
       <p>Yes, 14 days free with no credit card required.</p>
     </AccordionItem>
   </Accordion>
-</section>
+</section>;
 ```

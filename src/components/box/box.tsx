@@ -4,13 +4,7 @@ import { cn } from "@/lib/utils";
 
 export type BoxSpacing = "none" | "xs" | "sm" | "md" | "lg" | "xl";
 export type BoxBackgroundColour =
-  | "none"
-  | "white"
-  | "light_grey"
-  | "dark"
-  | "black"
-  | "yellow"
-  | "blue";
+  "none" | "white" | "light_grey" | "dark" | "black" | "yellow" | "blue";
 export type BoxTextColour = "default" | "black" | "white";
 
 export interface BoxProps extends ComponentPropsWithoutChildren<"div"> {
