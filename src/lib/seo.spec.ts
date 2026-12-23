@@ -76,6 +76,13 @@ describe("buildPersonJsonLd", () => {
       image:
         "https://a.storyblok.com/f/291093583118629/1463x3182/3fe55ff77b/profile-picture-full.jpg?cv=1774741806321",
     });
+    expect(jsonLd.award).toEqual([
+      "Storyblok Most Valued Professional 2027, Changemaker",
+      "Virgin Media O2 Innovation Trailblazer 2026",
+      "Storyblok Most Valued Professional 2026, Changemaker",
+      "Storyblok Most Valued Professional 2025",
+      "Innovation of the Year 2025 — Storyblok React Native Live",
+    ]);
   });
 });
 
@@ -413,5 +420,44 @@ describe("static page descriptions", () => {
         slug: "projects",
       }).description,
     ).toBe("Projects by Jim Drury.");
+  });
+
+  it("builds article metadata for article stories instead of an empty object", async () => {
+    vi.mocked(getDefaultStoryCategory).mockReturnValue("ai");
+    const { buildStaticPageMetadata } = await import("@/lib/seo");
+    const story = makeStory({
+      tag_list: ["ai"],
+      first_published_at: "2026-01-01T00:00:00.000Z",
+    });
+
+    expect(
+      buildStaticPageMetadata({
+        story,
+        slug: `blog/${story.slug}`,
+      }),
+    ).toMatchObject({
+      title: story.name,
+      alternates: {
+        canonical: `/blog/ai/${story.slug}`,
+      },
+    });
+  });
+});
+
+describe("buildBlogCategoryMetadata", () => {
+  it("uses a formatted category label in the document title", async () => {
+    const { buildBlogCategoryMetadata } = await import("@/lib/seo");
+
+    expect(buildBlogCategoryMetadata({ category: "ai", page: 1 }).title).toBe(
+      "Blog category: AI",
+    );
+    expect(
+      buildBlogCategoryMetadata({ category: "nextjs", page: 2 }).title,
+    ).toBe("Blog category: Next.js - Page 2");
+    expect(
+      buildBlogCategoryMetadata({ category: "ai", page: 2 }).alternates,
+    ).toEqual({
+      canonical: "/blog/ai/page/2",
+    });
   });
 });

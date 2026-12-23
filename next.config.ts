@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
       expire: 60 * 60 * 24 * 365 * 5,
     },
   },
-  productionBrowserSourceMaps: true,
+  productionBrowserSourceMaps: false,
   experimental: {
     serverComponentsHmrCache: false,
   },
@@ -62,6 +62,10 @@ const nextConfig: NextConfig = {
           has: [{ type: "query", key: "page", value: "(?<page>\\d+)" }],
           destination: "/blog/page/:page",
         },
+        {
+          source: "/blog/:category/:slug.md",
+          destination: "/blog/:category/:slug/markdown",
+        },
       ],
     };
   },
@@ -70,10 +74,6 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "a.storyblok.com",
-      },
-      {
-        protocol: "https",
-        hostname: "picsum.photos",
       },
     ],
   },

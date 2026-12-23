@@ -31,8 +31,8 @@ describe("Typography", () => {
 
     const heading = screen.getByRole("heading", { level: 1 });
 
-    expect(heading).toHaveClass("text-[30px]");
-    expect(heading).toHaveClass("font-bold");
+    expect(heading).toHaveClass("text-[32px]");
+    expect(heading).toHaveClass("font-extrabold");
   });
 
   it("derives weight from size (sm → normal)", () => {
@@ -44,7 +44,7 @@ describe("Typography", () => {
 
     const heading = screen.getByRole("heading", { level: 2 });
 
-    expect(heading).toHaveClass("text-[14px]");
+    expect(heading).toHaveClass("text-[15px]");
     expect(heading).toHaveClass("font-normal");
   });
 
@@ -81,7 +81,7 @@ describe("Typography", () => {
     );
 
     const heading = screen.getByRole("heading", { level: 1 });
-    expect(heading).toHaveClass("text-[14px]");
+    expect(heading).toHaveClass("text-[15px]");
   });
 
   it("applies uppercase when textTransform is uppercase", () => {

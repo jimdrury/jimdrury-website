@@ -1,66 +1,23 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Footer, FooterColumn } from "./footer";
 import { SiteFooter } from "./site-footer";
 
-describe("Footer", () => {
-  it("renders as a footer element", () => {
-    render(<Footer>Content</Footer>);
-
-    expect(screen.getByRole("contentinfo")).toBeInTheDocument();
-  });
-
-  it("applies custom className", () => {
-    render(
-      <Footer className="custom-class" data-testid="footer">
-        Content
-      </Footer>,
-    );
-
-    expect(screen.getByTestId("footer")).toHaveClass("custom-class");
-  });
-
-  it("renders composed footer with columns", () => {
-    render(
-      <Footer>
-        <FooterColumn title="Product">
-          <li>
-            <a href="/features">Features</a>
-          </li>
-        </FooterColumn>
-        <FooterColumn title="Company">
-          <li>
-            <a href="/about">About</a>
-          </li>
-        </FooterColumn>
-      </Footer>,
-    );
-
-    expect(screen.getByText("Product")).toBeInTheDocument();
-    expect(screen.getByText("Company")).toBeInTheDocument();
-    expect(screen.getByText("Features")).toBeInTheDocument();
-  });
-
-  it("passes through additional props", () => {
-    render(<Footer data-testid="my-footer">Content</Footer>);
-
-    expect(screen.getByTestId("my-footer")).toBeInTheDocument();
-  });
-
+describe("SiteFooter", () => {
   it("renders site footer with social and legal links", () => {
     render(<SiteFooter currentYear={2026} />);
 
-    expect(screen.getByText("Jim Drury © 2026")).toBeInTheDocument();
-    expect(screen.getByText("Built with boldness.")).toBeInTheDocument();
+    expect(screen.getByText("© 2026 Jim Drury")).toBeInTheDocument();
+    expect(
+      screen.getByText("Speaker, Creator, Strategist & Technologist."),
+    ).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: "LinkedIn" })).toHaveAttribute(
       "href",
-      "https://linked.in/jimdrury",
+      "https://www.linkedin.com/in/jimdrury",
     );
-    expect(screen.getByRole("link", { name: "X" })).toHaveAttribute(
-      "href",
-      "https://x.com/jim_drury",
-    );
+    expect(
+      screen.getByRole("link", { name: "X (@jim_drury)" }),
+    ).toHaveAttribute("href", "https://x.com/jim_drury");
     expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
       "https://github.com/jimdrury",
@@ -68,5 +25,14 @@ describe("Footer", () => {
     expect(
       screen.getByRole("link", { name: "Privacy Policy" }),
     ).toHaveAttribute("href", "/legal/privacy-policy");
+  });
+
+  it("constrains footer content to the standard max container", () => {
+    const { container } = render(<SiteFooter currentYear={2026} />);
+    const footer = container.querySelector("footer");
+
+    expect(footer).not.toHaveClass("max-w-[1440px]");
+    expect(footer?.querySelector(".max-w-\\[1440px\\]")).not.toBeNull();
+    expect(footer?.querySelector(".mx-auto")).not.toBeNull();
   });
 });

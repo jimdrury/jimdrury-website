@@ -14,7 +14,7 @@ describe("PublicEvent", () => {
       />,
     );
 
-    expect(screen.getByRole("link", { name: "Tickets" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Talk" })).toHaveAttribute(
       "href",
       "https://example.com/event",
     );

@@ -95,6 +95,16 @@ export const proxy = async (request: NextRequest) => {
     return rewriteNotFound(request);
   }
 
+  if (
+    route.kind === "alias" &&
+    route.alias === "markdown" &&
+    request.nextUrl.pathname.endsWith(".md")
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/blog/${route.category}/${route.slug}/markdown`;
+    return NextResponse.rewrite(url);
+  }
+
   return NextResponse.next();
 };
 

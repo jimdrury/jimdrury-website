@@ -1,6 +1,7 @@
 import "server-only";
 import type { Metadata } from "next";
 import { getDefaultStoryCategory } from "@/lib/blog";
+import { formatCategoryLabel } from "@/lib/format-category-label";
 import { estimateWordCount } from "@/lib/read-time";
 import {
   type BlogStory,
@@ -74,12 +75,6 @@ const BLOG_INDEX_KEYWORDS = [
   "next.js",
   "typescript",
 ] as const;
-const KNOWN_ACRONYMS: Readonly<Record<string, string>> = {
-  ai: "AI",
-  api: "API",
-  cms: "CMS",
-  css: "CSS",
-};
 
 const normalizeText = (value: string | undefined): string | undefined => {
   const trimmed = value?.trim();
@@ -118,27 +113,6 @@ const isRecordValue = (value: unknown): value is Record<string, unknown> => {
 
 const isAbsoluteHttpUrl = (value: unknown): value is string => {
   return typeof value === "string" && /^https?:\/\//.test(value);
-};
-
-const formatCategoryLabel = (category: string): string => {
-  const trimmed = category.trim();
-  if (!trimmed) {
-    return "General";
-  }
-
-  return trimmed
-    .split(/[\s-]+/g)
-    .filter((segment) => segment.length > 0)
-    .map((segment) => {
-      const normalizedSegment = segment.toLowerCase();
-      const knownAcronym = KNOWN_ACRONYMS[normalizedSegment];
-      if (knownAcronym) {
-        return knownAcronym;
-      }
-      const [first = "", ...rest] = segment;
-      return first.toUpperCase() + rest.join("");
-    })
-    .join(" ");
 };
 
 const isRecord = (value: unknown): value is Record<string, unknown> => {
@@ -207,7 +181,7 @@ export const getBlogCategoryPath = (category: string, page: number): string => {
   const encodedCategory = encodeURIComponent(normalizedCategory);
 
   if (page > 1) {
-    return `/blog/${encodedCategory}?page=${page}`;
+    return `/blog/${encodedCategory}/page/${page}`;
   }
 
   return `/blog/${encodedCategory}`;
@@ -320,8 +294,8 @@ export const buildBlogCategoryMetadata = ({
   const canonicalPath = getBlogCategoryPath(normalizedCategory, normalizedPage);
   const title =
     normalizedPage > 1
-      ? `Blog category: ${normalizedCategory} - Page ${normalizedPage}`
-      : `Blog category: ${normalizedCategory}`;
+      ? `Blog category: ${categoryLabel} - Page ${normalizedPage}`
+      : `Blog category: ${categoryLabel}`;
   const description =
     normalizedPage > 1
       ? `Page ${normalizedPage} of ${SITE_NAME} posts in the ${categoryLabel} category.`
@@ -381,8 +355,8 @@ export const buildBlogCategoryJsonLd = ({
   const canonicalUrl = toAbsoluteUrl(canonicalPath);
   const pageName =
     normalizedPage > 1
-      ? `Blog category: ${normalizedCategory} - Page ${normalizedPage}`
-      : `Blog category: ${normalizedCategory}`;
+      ? `Blog category: ${categoryLabel} - Page ${normalizedPage}`
+      : `Blog category: ${categoryLabel}`;
   const listedArticles = getArticlesWithPath(stories);
 
   return {
@@ -402,7 +376,7 @@ export const buildBlogCategoryJsonLd = ({
     },
     about: {
       "@type": "Thing",
-      name: normalizedCategory,
+      name: categoryLabel,
     },
     mainEntity: {
       "@type": "ItemList",
@@ -820,7 +794,7 @@ export const buildStaticPageMetadata = ({
   slug: string;
 }): Metadata => {
   if (isArticleStoryData(story)) {
-    return {};
+    return buildArticleMetadata(story as BlogStory);
   }
 
   const title = normalizeText(story.name ?? undefined) ?? "Page";
@@ -1023,6 +997,13 @@ export const buildPersonJsonLd = (): Record<string, unknown> => {
     worksFor: AUTHOR_WORKS_FOR,
     sameAs: [...AUTHOR_PROFILE_URLS],
     knowsAbout: [...AUTHOR_KNOWS_ABOUT],
+    award: [
+      "Storyblok Most Valued Professional 2027, Changemaker",
+      "Virgin Media O2 Innovation Trailblazer 2026",
+      "Storyblok Most Valued Professional 2026, Changemaker",
+      "Storyblok Most Valued Professional 2025",
+      "Innovation of the Year 2025 — Storyblok React Native Live",
+    ],
   };
 };
 

@@ -19,6 +19,7 @@ export interface PublicEventProps
   badge?: ReactNode;
   linkText?: string;
   linkUrl?: string;
+  variant?: "ledger" | "full";
 }
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})/;
@@ -76,6 +77,7 @@ export const PublicEvent: FC<PublicEventProps> = ({
   badge,
   linkText,
   linkUrl,
+  variant = "ledger",
   className,
   ...props
 }) => {
@@ -96,7 +98,7 @@ export const PublicEvent: FC<PublicEventProps> = ({
   const safeEndDate = hasDistinctEndDate ? endDate?.trim() : undefined;
 
   const dateClassName =
-    "shrink-0 font-[family-name:var(--font-geist-mono)] text-base font-bold tracking-[2px] text-[var(--bg-accent-pink)]";
+    "shrink-0 font-[family-name:var(--font-jetbrains)] text-[14px] font-semibold text-[var(--text-headline)]";
 
   const header = (
     <div className="flex w-full flex-col gap-2">
@@ -104,11 +106,11 @@ export const PublicEvent: FC<PublicEventProps> = ({
         <span className={dateClassName}>{dateLabel}</span>
         {badge}
       </div>
-      <span className="font-[family-name:var(--font-anton)] text-2xl font-normal leading-tight tracking-[1px] text-[var(--fg-primary)]">
+      <span className="font-[family-name:var(--font-bricolage)] text-[22px] font-extrabold leading-tight text-[var(--text-primary)]">
         {title}
       </span>
       {safeOrganizer || safeAddress ? (
-        <span className="font-[family-name:var(--font-inter)] text-[13px] font-medium text-[var(--fg-secondary)]">
+        <span className="font-[family-name:var(--font-instrument)] text-[13px] font-medium text-[var(--text-secondary)]">
           {[safeOrganizer, safeAddress].filter(Boolean).join(" · ")}
         </span>
       ) : null}
@@ -118,7 +120,7 @@ export const PublicEvent: FC<PublicEventProps> = ({
   return (
     <article
       className={cn(
-        "w-full border-b-2 border-black pb-12 last:border-b-0 last:pb-0",
+        "w-full border-b border-[var(--border-subtle)] py-5 last:border-b-0",
         className,
       )}
       itemScope
@@ -171,28 +173,59 @@ export const PublicEvent: FC<PublicEventProps> = ({
         ) : null}
       </div>
 
-      <div className="flex flex-col gap-4">
-        {header}
-        <p
-          itemProp="description"
-          className="max-w-prose whitespace-pre-wrap text-pretty text-[17px] leading-[1.4] text-slate-700"
-        >
-          {description}
-        </p>
-        {safeLinkUrl ? (
-          <a
-            href={safeLinkUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-base leading-normal text-[var(--fg-primary)]"
+      {variant === "full" ? (
+        <div className="flex flex-col gap-4">
+          {header}
+          <p
+            itemProp="description"
+            className="max-w-prose whitespace-pre-wrap text-pretty text-[16px] leading-[1.5] text-[var(--text-secondary)]"
           >
-            <span className="underline decoration-[var(--fg-primary)] decoration-1 underline-offset-4">
-              {safeLinkText}
+            {description}
+          </p>
+          {safeLinkUrl ? (
+            <a
+              href={safeLinkUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-base leading-normal text-[var(--text-accent-aa)]"
+            >
+              <span className="underline decoration-[var(--text-accent-aa)] decoration-1 underline-offset-4">
+                {safeLinkText}
+              </span>
+              <LuArrowRight aria-hidden className="size-[18px] shrink-0" />
+            </a>
+          ) : null}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <div className="flex items-start justify-between gap-3">
+            <span className={dateClassName}>{dateLabel}</span>
+            {badge}
+          </div>
+          {safeLinkUrl ? (
+            <a
+              href={safeLinkUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="font-[family-name:var(--font-bricolage)] text-[22px] font-extrabold leading-tight text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
+            >
+              {title}
+            </a>
+          ) : (
+            <span className="font-[family-name:var(--font-bricolage)] text-[22px] font-extrabold leading-tight text-[var(--text-primary)]">
+              {title}
             </span>
-            <LuArrowRight aria-hidden className="size-[18px] shrink-0" />
-          </a>
-        ) : null}
-      </div>
+          )}
+          {safeOrganizer || safeAddress ? (
+            <span className="font-[family-name:var(--font-instrument)] text-[13px] font-medium text-[var(--text-secondary)]">
+              {[safeOrganizer, safeAddress].filter(Boolean).join(" · ")}
+            </span>
+          ) : null}
+          <p className="sr-only" itemProp="description">
+            {description}
+          </p>
+        </div>
+      )}
     </article>
   );
 };

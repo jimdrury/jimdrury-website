@@ -121,10 +121,10 @@ export const Snippet: FC<SnippetProps> = async ({
   return (
     <figure
       className={cn(
-        "overflow-hidden rounded-md border-2 shadow-[4px_4px_0_0]",
+        "overflow-hidden rounded-[8px] border border-[var(--border-subtle)]",
         isCommandLine
-          ? "border-emerald-500 bg-[#00150f] shadow-emerald-900/60"
-          : "border-black bg-[#24292e]",
+          ? "border-emerald-500 bg-[#00150f]"
+          : "border-[var(--border-subtle)] bg-[#24292e]",
         className,
       )}
       {...props}
@@ -132,10 +132,10 @@ export const Snippet: FC<SnippetProps> = async ({
       {(title || enableCopyToClipboard) && (
         <figcaption
           className={cn(
-            "flex items-center justify-between gap-3 border-b-2 px-4 py-2 font-mono text-sm font-semibold",
+            "flex items-center justify-between gap-3 border-b px-4 py-2 font-[family-name:var(--font-jetbrains)] text-sm font-semibold",
             isCommandLine
               ? "border-emerald-500 bg-[#002317] text-emerald-300"
-              : "border-black bg-zinc-800 text-zinc-300",
+              : "border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-secondary)]",
           )}
         >
           <div className="flex min-w-0 items-center gap-2">

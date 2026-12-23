@@ -200,7 +200,7 @@ describe("resolveArticleProxyAction", () => {
     ).toBe("next");
   });
 
-  it("blocks a missing canonical or alias story and fails open when lookup fails", () => {
+  it("blocks a missing canonical or alias story and fails closed when lookup fails", () => {
     expect(
       resolveArticleProxyAction({
         pathname: "/blog/ai/devin-dreaming-agent-memory-review-the-writes",
@@ -223,6 +223,20 @@ describe("resolveArticleProxyAction", () => {
         today: TODAY,
       }),
     ).toBe("next");
+    expect(
+      resolveArticleProxyAction({
+        pathname: "/blog/ai/agent-written-tests-marking-own-homework",
+        story: undefined,
+        today: TODAY,
+      }),
+    ).toBe("block");
+    expect(
+      resolveArticleProxyAction({
+        pathname: "/blog/ai/agent-written-tests-marking-own-homework/markdown",
+        story: undefined,
+        today: TODAY,
+      }),
+    ).toBe("block");
   });
 
   it("skips the gate for draft previews", () => {
@@ -244,6 +258,16 @@ describe("resolveArticleProxyAction", () => {
     expect(source).toContain('"/blog/:category/:slug/markdown"');
     expect(source).toContain('"/blog/:category/:slug/opengraph-image"');
     expect(source).toContain('"/blog/:category/:slug/twitter-image"');
+  });
+
+  it("rewrites advertised markdown URLs onto the markdown route", () => {
+    const source = readFileSync(
+      resolve(process.cwd(), "next.config.ts"),
+      "utf8",
+    );
+
+    expect(source).toContain('"/blog/:category/:slug.md"');
+    expect(source).toContain('"/blog/:category/:slug/markdown"');
   });
 });
 

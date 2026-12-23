@@ -1,14 +1,21 @@
 import "server-only";
+import Link from "next/link";
 import type { FC } from "react";
 
-import { Hero, type HeroDensity } from "@/components/hero";
+import { Button } from "@/components/button";
+import {
+  HERO_PORTRAIT_FRAME,
+  Hero,
+  type HeroDensity,
+  type HeroProofItem,
+} from "@/components/hero";
+import { getSafeHref } from "@/lib/assert-safe-href";
 import {
   sanitizeStoryblokFocusValue,
   storyblokFocusToObjectPositionPercent,
 } from "@/storyblok/asset-focus";
 import { parseStoryblokImageDimensions } from "@/storyblok/image-dimensions";
 import {
-  constrainStoryblokDimensions,
   isStoryblokImageServiceUrl,
   transformStoryblokImage,
 } from "@/storyblok/image-transform";
@@ -20,19 +27,28 @@ import {
 import { BlokRenderer } from "@/storyblok/renderer";
 import type { StoryblokAsset } from "@/storyblok/types";
 
-const HERO_PORTRAIT_MAX = 960;
-const COMPACT_PORTRAIT_SIZE = 720;
 const HERO_PORTRAIT_QUALITY = 80;
 
 const isHeroDensity = (value: unknown): value is HeroDensity =>
   value === "default" || value === "compact";
 
+type ProofItemBlokData = SbBlokData & {
+  label?: string;
+  value?: string;
+};
+
 type HeroBlokData = SbBlokData & {
+  eyebrow?: string;
   badge?: SbBlokData[];
   title?: SbBlokData[];
   blurb?: SbBlokData[];
   portrait?: StoryblokAsset;
   density?: string;
+  primary_label?: string;
+  primary_url?: string;
+  secondary_label?: string;
+  secondary_url?: string;
+  proof_items?: ProofItemBlokData[];
 };
 
 type HeroBlokProps = StoryRenderProps & {
@@ -48,7 +64,11 @@ export const HeroBlok: FC<HeroBlokProps> = ({ blok, pathname, story }) => {
 
   const density = isHeroDensity(blok.density) ? blok.density : "default";
   const isCompact = density === "compact";
-  const portraitMax = isCompact ? COMPACT_PORTRAIT_SIZE : HERO_PORTRAIT_MAX;
+  const portraitFrame = isCompact
+    ? HERO_PORTRAIT_FRAME.compact
+    : HERO_PORTRAIT_FRAME.default;
+  const portraitWidth = portraitFrame.width;
+  const portraitHeight = portraitFrame.height;
 
   const rawSrc = blok.portrait?.filename;
 
@@ -60,17 +80,14 @@ export const HeroBlok: FC<HeroBlokProps> = ({ blok, pathname, story }) => {
 
   if (rawSrc) {
     const imageDimensions = parseStoryblokImageDimensions(rawSrc);
-    const portraitDimensions = imageDimensions
-      ? constrainStoryblokDimensions(imageDimensions, portraitMax)
-      : null;
     const sanitizedFocus = sanitizeStoryblokFocusValue(blok.portrait?.focus);
     const focalAppliedByCdn = Boolean(
       sanitizedFocus && isStoryblokImageServiceUrl(rawSrc),
     );
 
     portraitSrc = transformStoryblokImage(rawSrc, {
-      width: portraitMax,
-      height: isCompact ? COMPACT_PORTRAIT_SIZE : undefined,
+      width: portraitWidth,
+      height: portraitHeight,
       quality: HERO_PORTRAIT_QUALITY,
       focus: sanitizedFocus,
     });
@@ -81,12 +98,8 @@ export const HeroBlok: FC<HeroBlokProps> = ({ blok, pathname, story }) => {
         : undefined;
 
     portraitAlt = blok.portrait?.alt || blok.portrait?.meta_data?.alt || "";
-    width = isCompact
-      ? COMPACT_PORTRAIT_SIZE
-      : (portraitDimensions?.width ?? HERO_PORTRAIT_MAX);
-    height = isCompact
-      ? COMPACT_PORTRAIT_SIZE
-      : (portraitDimensions?.height ?? HERO_PORTRAIT_MAX);
+    width = portraitWidth;
+    height = portraitHeight;
   }
 
   const badge = blok.badge?.map((nestedBlok) => (
@@ -116,9 +129,41 @@ export const HeroBlok: FC<HeroBlokProps> = ({ blok, pathname, story }) => {
     />
   ));
 
+  const primaryHref = getSafeHref(blok.primary_url);
+  const secondaryHref = getSafeHref(blok.secondary_url);
+  const actions =
+    (blok.primary_label && primaryHref) ||
+    (blok.secondary_label && secondaryHref) ? (
+      <>
+        {blok.primary_label && primaryHref ? (
+          <Button asChild>
+            <Link href={primaryHref}>{blok.primary_label}</Link>
+          </Button>
+        ) : null}
+        {blok.secondary_label && secondaryHref ? (
+          <Link
+            href={secondaryHref}
+            className="font-[family-name:var(--font-instrument)] text-[16px] font-semibold text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
+          >
+            {blok.secondary_label}
+          </Link>
+        ) : null}
+      </>
+    ) : null;
+
+  const proofItems: HeroProofItem[] = (blok.proof_items ?? []).flatMap(
+    (item) => {
+      if (!item.label || !item.value) {
+        return [];
+      }
+      return [{ label: item.label, value: item.value }];
+    },
+  );
+
   return (
     <Hero
       {...storyblokEditable(blok)}
+      eyebrow={blok.eyebrow}
       badge={badge}
       title={title}
       blurb={blurb}
@@ -128,6 +173,8 @@ export const HeroBlok: FC<HeroBlokProps> = ({ blok, pathname, story }) => {
       portraitHeight={height}
       portraitObjectPosition={portraitObjectPosition}
       density={density}
+      actions={actions}
+      proofItems={proofItems}
     />
   );
 };

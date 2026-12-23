@@ -19,6 +19,19 @@ describe("Header", () => {
     expect(screen.getByTestId("header")).toHaveClass("custom-class");
   });
 
+  it("constrains header content to the standard max container", () => {
+    render(
+      <Header data-testid="header">
+        <HeaderLogo>Acme</HeaderLogo>
+      </Header>,
+    );
+
+    const header = screen.getByTestId("header");
+    expect(header).not.toHaveClass("max-w-[1440px]");
+    expect(header.firstElementChild).toHaveClass("max-w-[1440px]");
+    expect(header.firstElementChild).toHaveClass("mx-auto");
+  });
+
   it("renders composed header with logo and nav", () => {
     render(
       <Header>

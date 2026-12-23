@@ -14,6 +14,7 @@ type PublicEventChildBlokData = SbBlokData & {
 
 type PublicEventsBlokData = SbBlokData & {
   events?: PublicEventChildBlokData[];
+  variant?: string;
 };
 
 type PublicEventsBlokProps = StoryRenderProps & {
@@ -46,21 +47,28 @@ export const PublicEventsBlok: FC<PublicEventsBlokProps> = ({
     return null;
   }
 
+  const variant = blok.variant === "full" ? "full" : "ledger";
+  const items = events.map((eventBlok) => (
+    <BlokRenderer
+      blok={eventBlok}
+      key={eventBlok._uid}
+      pathname={pathname}
+      story={story}
+    />
+  ));
+
   return (
     <section {...storyblokEditable(blok)}>
-      <PaginatedList
-        className="@container flex flex-col gap-12"
-        pageSize={EVENTS_PER_PAGE}
-      >
-        {events.map((eventBlok) => (
-          <BlokRenderer
-            blok={eventBlok}
-            key={eventBlok._uid}
-            pathname={pathname}
-            story={story}
-          />
-        ))}
-      </PaginatedList>
+      {variant === "full" ? (
+        <PaginatedList
+          className="@container flex flex-col gap-12"
+          pageSize={EVENTS_PER_PAGE}
+        >
+          {items}
+        </PaginatedList>
+      ) : (
+        <div className="flex flex-col">{items}</div>
+      )}
     </section>
   );
 };

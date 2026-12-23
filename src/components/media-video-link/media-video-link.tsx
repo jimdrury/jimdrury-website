@@ -55,7 +55,7 @@ export const MediaVideoLink: FC<MediaVideoLinkProps> = ({
 
   return (
     <figure className={cn("flex flex-col gap-4", className)} {...props}>
-      <div className="overflow-hidden rounded-xl border-[3px] border-[var(--fg-primary)] shadow-[6px_6px_0_0_var(--fg-primary)]">
+      <div className="overflow-hidden rounded-[12px] border border-[var(--border-subtle)]">
         <iframe
           src={`https://www.youtube-nocookie.com/embed/${videoId}`}
           title={title}
@@ -65,11 +65,11 @@ export const MediaVideoLink: FC<MediaVideoLinkProps> = ({
           loading="lazy"
         />
       </div>
-      <figcaption className="font-[family-name:var(--font-anton)] text-[22px] font-normal uppercase leading-tight tracking-[0.5px] text-[var(--fg-primary)]">
+      <figcaption className="font-[family-name:var(--font-bricolage)] text-[22px] font-extrabold leading-tight text-[var(--text-primary)]">
         {title}
       </figcaption>
       {description && (
-        <p className="font-[family-name:var(--font-inter)] text-sm leading-[1.5] text-[var(--fg-secondary)]">
+        <p className="font-[family-name:var(--font-instrument)] text-sm leading-[1.5] text-[var(--text-secondary)]">
           {description}
         </p>
       )}

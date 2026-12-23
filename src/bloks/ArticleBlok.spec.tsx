@@ -81,13 +81,30 @@ describe("ArticleBlok", () => {
     const post = screen.getAllByTestId("nested-similar_articles");
 
     expect(pre).toHaveLength(2);
-    expect(post).toHaveLength(2);
+    expect(post).toHaveLength(1);
     expect(pre[0]).toHaveTextContent("pre-1");
     expect(post[0]).toHaveTextContent("post-1");
     expect(screen.queryByTestId("fallback-toc")).toBeNull();
     expect(screen.queryByTestId("fallback-similar")).toBeNull();
     expect(mocks.getSimilarArticleItems).not.toHaveBeenCalled();
     expect(screen.getByTestId("nested-typography")).toHaveTextContent("body-1");
+  });
+
+  it("paints the article body band across the full width", async () => {
+    const { container } = await renderArticle({
+      _uid: "article-band",
+      component: "article",
+      story_name: "Full bleed body",
+      body: [{ _uid: "body-band", component: "typography" }],
+    });
+
+    const band = [...container.querySelectorAll("div")].find((element) =>
+      element.className.includes("bg-[var(--bg-deep)]"),
+    );
+
+    expect(band).toHaveClass("w-full", "bg-[var(--bg-deep)]");
+    expect(band).not.toHaveClass("max-w-[1440px]");
+    expect(band?.firstElementChild).toHaveClass("max-w-[1440px]");
   });
 
   it("falls back to template TOC and similar articles when sidebar fields are empty", async () => {
@@ -120,7 +137,9 @@ describe("ArticleBlok", () => {
     );
 
     expect(screen.getAllByTestId("fallback-toc")).toHaveLength(2);
-    expect(screen.getAllByTestId("fallback-similar")).toHaveLength(2);
+    expect(screen.getAllByText("Jim Drury").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("SHARE POST").length).toBeGreaterThan(0);
+    expect(screen.getAllByTestId("fallback-similar")).toHaveLength(1);
     expect(screen.getByRole("heading", { name: "No sidebar" })).toHaveAttribute(
       "itemProp",
       "headline",

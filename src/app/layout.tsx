@@ -6,11 +6,9 @@ import {
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import {
-  Anton,
-  Geist,
-  Geist_Mono,
-  Inter,
-  Patrick_Hand,
+  Bricolage_Grotesque,
+  Instrument_Sans,
+  JetBrains_Mono,
 } from "next/font/google";
 import { draftMode } from "next/headers";
 import Link from "next/link";
@@ -28,33 +26,22 @@ import { HeaderHeight } from "./_components/header-height/header-height";
 import { getCurrentYear } from "./_helpers/get-current-year";
 import "./globals.css";
 
-const inter = Inter({
+const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-bricolage",
   display: "swap",
 });
 
-const anton = Anton({
+const instrument = Instrument_Sans({
   subsets: ["latin"],
-  weight: "400",
-  variable: "--font-anton",
+  variable: "--font-instrument",
   display: "swap",
 });
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const patrickHand = Patrick_Hand({
-  variable: "--font-patrick-hand",
-  weight: "400",
-  subsets: ["latin"],
+  variable: "--font-jetbrains",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -90,14 +77,17 @@ const Layout: FC<RootLayoutProps> = async ({ children, jsonLd }) => {
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${anton.variable} ${geistSans.variable} ${geistMono.variable} ${patrickHand.variable} h-full antialiased`}
+      className={`${bricolage.variable} ${instrument.variable} ${jetbrains.variable} h-full antialiased`}
     >
       <head>{jsonLd}</head>
-      <body className="flex min-h-screen flex-col">
+      <body className="flex min-h-screen flex-col bg-[var(--bg-void)] text-[var(--text-primary)]">
         <PrefetchCrossZoneLinksProvider>
           <Header data-site-header="">
             <HeaderLogo asChild>
-              <Link href="/">JIMDRURY.</Link>
+              <Link href="/">
+                JIMDRURY
+                <span className="text-[var(--text-headline)]">.</span>
+              </Link>
             </HeaderLogo>
             <HeaderNav>
               <Suspense>
@@ -106,7 +96,7 @@ const Layout: FC<RootLayoutProps> = async ({ children, jsonLd }) => {
             </HeaderNav>
           </Header>
           <HeaderHeight />
-          <main className="flex-1">{children}</main>
+          <div className="flex-1">{children}</div>
           <SiteFooter currentYear={currentYear} />
           <DraftModeRefresh isEnabled={isEnabled} />
           <Analytics />

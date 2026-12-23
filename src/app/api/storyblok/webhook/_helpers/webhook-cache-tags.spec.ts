@@ -4,7 +4,9 @@ import { getWebhookRevalidationTags } from "./webhook-cache-tags";
 
 const SHARED_TAGS = [
   "content:home-page",
+  "content:published-pages",
   "content:story-page:published:blog",
+  "content:story-page:draft:blog",
   "content:blog:articles-by-tag:published",
   "content:blog:all-articles:published",
   "content:blog:latest-seed:published",
@@ -12,6 +14,13 @@ const SHARED_TAGS = [
   "content:blog:date-archive:published",
   "content:blog:index:published",
   "content:blog:category:published",
+  "content:blog:articles-by-tag:draft",
+  "content:blog:all-articles:draft",
+  "content:blog:latest-seed:draft",
+  "content:blog:tags:draft",
+  "content:blog:date-archive:draft",
+  "content:blog:index:draft",
+  "content:blog:category:draft",
 ] as const;
 
 const expectSharedListingAndHomeTags = (tags: string[]) => {
@@ -22,7 +31,6 @@ const expectSharedListingAndHomeTags = (tags: string[]) => {
   expect(tags).not.toContain("content:story-page");
   expect(tags).not.toContain("content:story-page:published");
   expect(tags).not.toContain("content:blog:article:published");
-  expect(tags.every((tag) => !tag.includes(":draft"))).toBe(true);
 };
 
 describe("getWebhookRevalidationTags", () => {
@@ -30,7 +38,9 @@ describe("getWebhookRevalidationTags", () => {
     const tags = getWebhookRevalidationTags("blog/test-article");
 
     expect(tags).toContain("content:blog:article:published:test-article");
+    expect(tags).toContain("content:blog:article:draft:test-article");
     expect(tags).toContain("content:story-page:published:blog%2Ftest-article");
+    expect(tags).toContain("content:story-page:draft:blog%2Ftest-article");
     expectSharedListingAndHomeTags(tags);
   });
 
@@ -38,6 +48,8 @@ describe("getWebhookRevalidationTags", () => {
     const tags = getWebhookRevalidationTags("about");
 
     expect(tags).toContain("content:story-page:published:about");
+    expect(tags).toContain("content:story-page:draft:about");
+    expect(tags).toContain("content:published-pages");
     expect(tags).not.toContain("content:story-page:published:work");
     expectSharedListingAndHomeTags(tags);
   });
@@ -47,6 +59,7 @@ describe("getWebhookRevalidationTags", () => {
 
     expect(tags).toContain("content:home-page");
     expect(tags).toContain("content:story-page:published:home");
+    expect(tags).toContain("content:story-page:draft:home");
     expectSharedListingAndHomeTags(tags);
   });
 

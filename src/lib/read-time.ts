@@ -79,7 +79,7 @@ export const estimateWordCount = (body: unknown[] | undefined): number => {
   return text.split(/\s+/).filter((word) => word.length > 0).length;
 };
 
-export const estimateReadTime = (body: SbBlokData[] | undefined): number => {
+export const estimateReadTime = (body: unknown[] | undefined): number => {
   const words = estimateWordCount(body);
   return Math.max(1, Math.ceil(words / WORDS_PER_MINUTE));
 };

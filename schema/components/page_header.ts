@@ -1,5 +1,6 @@
 import {
   blocks,
+  boolean,
   nestable,
   richtext,
   text,
@@ -12,6 +13,11 @@ export default nestable({
   folder: "components",
   preview_field: "title",
   schema: [
+    text({
+      name: "eyebrow",
+      description:
+        "Mono label above the title, for example BLOG ARCHIVE / 31 POSTS.",
+    }),
     blocks({
       name: "badge",
       description: "Optional badge shown above the title",
@@ -26,6 +32,12 @@ export default nestable({
     richtext({
       name: "subtitle",
       description: "Optional supporting text below the title",
+    }),
+    boolean({
+      name: "show_filters",
+      description: "Show blog category filter pills under the heading.",
+      default_value: false,
+      inline_label: true,
     }),
   ],
 });

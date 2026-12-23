@@ -44,12 +44,10 @@ const article = (slug: string, firstPublishedAt: string) => ({
   content: { component: "article" },
 });
 
-const getMarkdown = (slug: string, category = "general") => {
+const getMarkdown = (slug: string, category = "ai") => {
   return GET(
-    new Request(
-      `https://www.jimdrury.co.uk/blog/ai/${slug}/markdown?category=${category}`,
-    ),
-    { params: Promise.resolve({ category: "ai", slug }) },
+    new Request(`https://www.jimdrury.co.uk/blog/${category}/${slug}/markdown`),
+    { params: Promise.resolve({ category, slug }) },
   );
 };
 
@@ -99,5 +97,19 @@ describe("article markdown route", () => {
     expect(rendered.status).toBe(200);
     expect(rendered.headers.get("content-type")).toContain("text/markdown");
     await expect(rendered.text()).resolves.toBe("# Released");
+  });
+
+  it("redirects a wrong path category even without a category query", async () => {
+    const slug = "mcp-tools-as-processes";
+    getArticleBySlugMock.mockResolvedValue(
+      article(slug, "2020-01-01T00:00:00.000Z"),
+    );
+
+    const redirected = await getMarkdown(slug, "nextjs");
+
+    expect(redirected.status).toBe(307);
+    expect(redirected.headers.get("location")).toBe(
+      `https://www.jimdrury.co.uk/blog/ai/${slug}.md`,
+    );
   });
 });

@@ -1,9 +1,6 @@
 import crypto from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import {
-  getSafeReturnTo,
-  isValidStoryblokToken,
-} from "./storyblok-preview-token";
+import { isValidStoryblokToken } from "./storyblok-preview-token";
 
 vi.mock("@/environment", () => ({
   environment: {
@@ -12,7 +9,6 @@ vi.mock("@/environment", () => ({
   },
 }));
 
-const REQUEST_ORIGIN = "https://www.jimdrury.co.uk";
 const SPACE_ID = "12345";
 const ACCESS_TOKEN = "test-preview-token";
 
@@ -26,45 +22,6 @@ const hashToken = (timestamp: string): string => {
 const currentTimestamp = (): string => {
   return String(Math.floor(Date.now() / 1000));
 };
-
-describe("getSafeReturnTo", () => {
-  it("returns same-origin paths unchanged", () => {
-    expect(getSafeReturnTo("/blog/ai/hello", REQUEST_ORIGIN)).toBe(
-      "/blog/ai/hello",
-    );
-  });
-
-  it("falls back to root when returnTo is missing", () => {
-    expect(getSafeReturnTo(null, REQUEST_ORIGIN)).toBe("/");
-    expect(getSafeReturnTo("", REQUEST_ORIGIN)).toBe("/");
-  });
-
-  it("rejects backslash protocol-relative open redirects", () => {
-    expect(getSafeReturnTo("/\\evil.com", REQUEST_ORIGIN)).toBe("/");
-  });
-
-  it("rejects protocol-relative open redirects", () => {
-    expect(getSafeReturnTo("//evil.com", REQUEST_ORIGIN)).toBe("/");
-  });
-
-  it("rejects tab-prefixed paths", () => {
-    expect(getSafeReturnTo("\t/blog", REQUEST_ORIGIN)).toBe("/");
-    expect(getSafeReturnTo("\t//evil.com", REQUEST_ORIGIN)).toBe("/");
-  });
-
-  it("rejects paths that contain @", () => {
-    expect(getSafeReturnTo("/foo@bar", REQUEST_ORIGIN)).toBe("/");
-  });
-
-  it("stays on origin when the sanitized path is used as a redirect base", () => {
-    const payloads = ["/\\evil.com", "//evil.com", "\t/blog", "/blog"];
-
-    for (const payload of payloads) {
-      const safePath = getSafeReturnTo(payload, REQUEST_ORIGIN);
-      expect(new URL(safePath, REQUEST_ORIGIN).origin).toBe(REQUEST_ORIGIN);
-    }
-  });
-});
 
 describe("isValidStoryblokToken", () => {
   it("accepts a current, correctly hashed token", () => {

@@ -99,7 +99,11 @@ export const StoryPreview: FC<StoryPreviewProps> = ({
     isUnmountedRef.current = false;
 
     const updatePreview = async (incomingStory: StoryData) => {
-      const nextRender = await renderStoryPreview(incomingStory, pathname);
+      const nextRender = await renderStoryPreview(
+        incomingStory,
+        pathname,
+        storyId,
+      );
 
       if (isUnmountedRef.current || !nextRender) {
         return;

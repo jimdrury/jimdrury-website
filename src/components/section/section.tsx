@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from "react";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
+import { ON_ACTION_PRIMARY_CLASSNAME } from "@/lib/on-action-primary";
 import { cn } from "@/lib/utils";
 
 export type SectionMaxWidth =
@@ -32,11 +33,11 @@ const maxWidthClasses: Record<SectionMaxWidth, string> = {
 
 const backgroundClasses: Record<SectionBackground, string> = {
   none: "",
-  white: "bg-white text-black",
-  light_grey: "bg-[#f4f4f5] text-black",
-  dark: "bg-[#27272a] text-white",
-  black: "bg-black text-[var(--fg-inverse)]",
-  yellow: "bg-[var(--bg-accent-yellow)] text-[var(--fg-primary)]",
+  white: "bg-[var(--bg-card)] text-[var(--text-primary)]",
+  light_grey: "bg-[var(--bg-deep)] text-[var(--text-primary)]",
+  dark: "bg-[var(--bg-canvas)] text-[var(--text-primary)]",
+  black: "bg-[var(--bg-void)] text-[var(--text-primary)]",
+  yellow: ON_ACTION_PRIMARY_CLASSNAME,
 };
 
 const paddingTopClasses: Record<SectionPadding, string> = {

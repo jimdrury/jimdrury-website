@@ -14,7 +14,7 @@ export const StaticPageJsonLd: FC<StaticPageJsonLdProps> = ({
   story,
   storySlug,
 }) => {
-  if (isArticleStory(story)) {
+  if (isArticleStory(story) || storySlug === "blog") {
     return null;
   }
 

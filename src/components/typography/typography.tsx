@@ -6,30 +6,29 @@ import type { FC, ReactNode } from "react";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import type { TypographySize } from "./typography-size";
 
-// font-[family-name:var(--…)] (not font-[var(--…)]) — Tailwind v4 emits font-family, not font-weight.
 const typographySizeVariants = {
-  xs: "font-[family-name:var(--font-inter)] text-[12px] leading-[1.5] tracking-[0em] font-normal",
-  sm: "font-[family-name:var(--font-inter)] text-[14px] leading-[1.5] tracking-[0em] font-normal",
-  base: "font-[family-name:var(--font-inter)] text-[16px] leading-[1.5] tracking-[0em] font-normal",
-  lg: "font-[family-name:var(--font-inter)] text-[18px] leading-[1.5] tracking-[0em] font-medium",
-  xl: "font-[family-name:var(--font-inter)] text-[20px] leading-[1.375] tracking-[-0.5px] font-semibold",
+  xs: "font-[family-name:var(--font-instrument)] text-[14px] leading-[1.5] tracking-[0em] font-normal",
+  sm: "font-[family-name:var(--font-instrument)] text-[15px] leading-[1.5] tracking-[0em] font-normal",
+  base: "font-[family-name:var(--font-instrument)] text-[16px] leading-[1.55] tracking-[0em] font-normal",
+  lg: "font-[family-name:var(--font-instrument)] text-[18px] leading-[1.55] tracking-[0em] font-medium",
+  xl: "font-[family-name:var(--font-instrument)] text-[20px] leading-[1.5] tracking-[-0.2px] font-medium",
   "2xl":
-    "font-[family-name:var(--font-inter)] text-[24px] leading-[1.375] tracking-[-0.5px] font-bold",
+    "font-[family-name:var(--font-bricolage)] text-[24px] leading-[1.2] tracking-[-0.4px] font-extrabold",
   "3xl":
-    "font-[family-name:var(--font-anton)] text-[30px] leading-[1.25] tracking-[1.5px] font-bold",
+    "font-[family-name:var(--font-bricolage)] text-[32px] leading-[1.12] tracking-[-0.8px] font-extrabold",
   "4xl":
-    "font-[family-name:var(--font-anton)] text-[36px] leading-[1.25] tracking-[2px] font-bold",
+    "font-[family-name:var(--font-bricolage)] text-[36px] leading-[1.08] tracking-[-1.2px] font-extrabold",
   "5xl":
-    "font-[family-name:var(--font-anton)] text-[48px] leading-[1.1] tracking-[2.5px] font-extrabold",
+    "font-[family-name:var(--font-bricolage)] text-[40px] leading-[1.08] tracking-[-1.2px] font-extrabold",
   "6xl":
-    "font-[family-name:var(--font-anton)] text-[60px] leading-[1.1] tracking-[3px] font-extrabold",
+    "font-[family-name:var(--font-bricolage)] text-[52px] leading-[1.02] tracking-[-1.9px] font-extrabold",
   "7xl":
-    "font-[family-name:var(--font-anton)] text-[72px] leading-[1] tracking-[3.5px] font-black",
+    "font-[family-name:var(--font-bricolage)] text-[58px] leading-[1] tracking-[-2px] font-extrabold",
   "8xl":
-    "font-[family-name:var(--font-anton)] text-[96px] leading-[1] tracking-[5px] font-black",
+    "font-[family-name:var(--font-bricolage)] text-[64px] leading-[0.99] tracking-[-2.2px] font-extrabold",
 } satisfies Record<TypographySize, string>;
 
-export const typographyVariants = cva("text-[var(--fg-primary)]", {
+export const typographyVariants = cva("text-[var(--text-primary)]", {
   variants: {
     size: typographySizeVariants,
     textTransform: {
@@ -50,10 +49,10 @@ export const TYPOGRAPHY_HEADING_PRESETS: Record<
   "h1" | "h2" | "h3" | "h4",
   { size: TypographySize }
 > = {
-  h1: { size: "3xl" },
-  h2: { size: "2xl" },
-  h3: { size: "xl" },
-  h4: { size: "lg" },
+  h1: { size: "7xl" },
+  h2: { size: "5xl" },
+  h3: { size: "3xl" },
+  h4: { size: "2xl" },
 };
 
 export interface TypographyProps

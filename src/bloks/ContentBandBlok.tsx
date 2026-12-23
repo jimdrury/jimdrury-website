@@ -111,6 +111,26 @@ export const ContentBandBlok: FC<ContentBandBlokProps> = ({
     return null;
   }
 
+  const isFullBleedBlogGrid =
+    !hasHeader &&
+    bodyItems.length > 0 &&
+    bodyItems.every((item) => item.component === "blog_grid");
+
+  if (isFullBleedBlogGrid) {
+    return (
+      <div {...storyblokEditable(blok)}>
+        {bodyItems.map((nestedBlok) => (
+          <BlokRenderer
+            blok={nestedBlok}
+            key={nestedBlok._uid}
+            pathname={pathname}
+            story={story}
+          />
+        ))}
+      </div>
+    );
+  }
+
   const background = blok.background ?? "none";
   const contentLayout = blok.content_layout ?? "stack";
 

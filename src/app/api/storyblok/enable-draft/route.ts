@@ -1,7 +1,7 @@
 import { cookies, draftMode } from "next/headers";
 import { NextResponse } from "next/server";
+import { getSafeReturnTo } from "@/lib/safe-return-to";
 import {
-  getSafeReturnTo,
   getStoryblokToken,
   isValidStoryblokToken,
   stripStoryblokParams,

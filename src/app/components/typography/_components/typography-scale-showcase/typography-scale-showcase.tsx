@@ -36,7 +36,7 @@ const Divider: FC = () => (
 
 const ScaleRowView: FC<ScaleRow> = ({ label, size, text }) => (
   <div className="flex items-center gap-5">
-    <span className="w-12 shrink-0 font-bold font-[family-name:var(--font-inter)] text-[11px] text-[var(--fg-secondary)] tracking-[2px]">
+    <span className="w-12 shrink-0 font-bold font-[family-name:var(--font-jetbrains)] text-[11px] text-[var(--text-muted)] tracking-[2px]">
       {label}
     </span>
     <Typography size={size}>{text}</Typography>
@@ -45,11 +45,11 @@ const ScaleRowView: FC<ScaleRow> = ({ label, size, text }) => (
 
 export const TypographyScaleShowcase: FC = () => {
   return (
-    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-7 rounded-xl border-[3px] border-[var(--fg-primary)] bg-[var(--bg-secondary)] p-12">
-      <h1 className="font-[family-name:var(--font-anton)] text-[28px] leading-none tracking-[2px] text-[var(--fg-primary)] uppercase">
+    <div className="mx-auto flex w-full max-w-[900px] flex-col gap-7 rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-12">
+      <h1 className="font-[family-name:var(--font-bricolage)] text-[28px] font-extrabold leading-none text-[var(--text-headline)]">
         Typography scale
       </h1>
-      <p className="font-[family-name:var(--font-inter)] text-[13px] font-medium leading-normal text-[var(--fg-secondary)]">
+      <p className="font-[family-name:var(--font-instrument)] text-[13px] font-medium leading-normal text-[var(--text-secondary)]">
         Single component · theme axis &apos;size&apos; · auto font, tracking,
         and leading (weight follows size)
       </p>

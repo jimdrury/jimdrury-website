@@ -3,42 +3,71 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
+  --breakpoint-duo: 951px;
+}
+
+@theme inline {
   --max-width-prose: 80ch;
+  --color-bg-void: var(--bg-void);
+  --color-bg-deep: var(--bg-deep);
+  --color-bg-card: var(--bg-card);
+  --color-bg-canvas: var(--bg-canvas);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-accent: var(--text-accent-aa);
+  --color-text-headline: var(--text-headline);
+  --color-border-subtle: var(--border-subtle);
+  --color-action-primary: var(--action-primary);
+  --font-display: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
+  --font-body: var(--font-instrument), "Instrument Sans", sans-serif;
+  --font-mono: var(--font-jetbrains), "JetBrains Mono", monospace;
 }
 
 :root {
-  /* Matches the compact header (py-3 + CTA/logo) before JS measures it. */
-  --header-height: 4.25rem;
+  --header-height: 3.5rem;
 
-  /* Surfaces (Pencil neo_pencil.pen) */
-  --bg-primary: #fffdf5;
-  --bg-secondary: #f5f0e1;
+  --bg-void: #000f1b;
+  --bg-deep: #001d29;
+  --bg-card: #002934;
+  --bg-canvas: #003740;
+  --bg-subtle: #004b57;
+  --text-primary: #fffaf3;
+  --text-secondary: #cdeff5;
+  --text-muted: #91ced9;
+  --text-accent-aa: #ffbd78;
+  --text-headline: #fe6700;
+  --border-subtle: #16616e;
+  --border-strong: #fe6700;
+  --border-info: #5295a1;
+  --action-primary: #fe6700;
+  --action-primary-hover: #ff8d43;
+  --action-primary-active: #eb5a00;
+  --action-primary-text: #000000;
+  --action-secondary: #fffaf3;
+  --action-secondary-text: #000f1b;
+  --focus-ring: #ffbd78;
+  --radius-8: 8px;
+  --radius-12: 12px;
+  --radius-full: 999px;
 
-  /* Accent tints (Pencil neo_pencil.pen) */
-  --bg-accent-yellow: #ffe156;
-  --bg-accent-orange: #ff9f43;
-  --bg-accent-pink: #ff6b6b;
-  --bg-accent-purple: #c4b5fd;
-  --bg-accent-blue: #a8d8ea;
-  --bg-accent-green: #7ed957;
-
-  /* Foregrounds (Pencil neo_pencil.pen) */
-  --fg-primary: #1a1a1a;
-  --fg-secondary: #3d3d3d;
-  --fg-inverse: #fffdf5;
-
-  /* Borders */
-  --color-border-strong: #1a1a1a;
-
-  /* Focus rings (derived from tokens) */
-  --focus-ring-inner: var(--bg-primary);
-  --focus-ring-outer: var(--fg-primary);
-  --focus-stack-sm:
-    2px 2px 0 0 var(--focus-ring-outer), 0 0 0 2px var(--focus-ring-inner),
-    0 0 0 4px var(--focus-ring-outer);
-  --focus-stack-md:
-    6px 6px 0 0 var(--focus-ring-outer), 0 0 0 2px var(--focus-ring-inner),
-    0 0 0 4px var(--focus-ring-outer);
+  /* Compatibility aliases while remaining components migrate. */
+  --bg-primary: var(--bg-void);
+  --bg-secondary: var(--bg-deep);
+  --fg-primary: var(--text-primary);
+  --fg-secondary: var(--text-secondary);
+  --fg-inverse: var(--bg-void);
+  --bg-accent-yellow: var(--action-primary);
+  --bg-accent-orange: var(--action-primary);
+  --bg-accent-pink: var(--action-primary);
+  --bg-accent-purple: var(--bg-canvas);
+  --bg-accent-blue: var(--bg-subtle);
+  --bg-accent-green: var(--bg-canvas);
+  --color-border-strong: var(--border-subtle);
+  --focus-ring-inner: var(--bg-void);
+  --focus-ring-outer: var(--focus-ring);
+  --focus-stack-sm: 0 0 0 2px var(--bg-void), 0 0 0 4px var(--focus-ring);
+  --focus-stack-md: 0 0 0 2px var(--bg-void), 0 0 0 4px var(--focus-ring);
 }
 
 @utility focus-ring {
@@ -70,7 +99,7 @@
 }
 
 .richtext-external-link-indicator :is(ul, ol) > li + li {
-  margin-top: 8px;
+  margin-top: 12px;
 }
 
 .prose :not(pre) > code strong,
@@ -79,60 +108,27 @@
   color: inherit;
 }
 
-/* Ticker: desktop edge fade so words never clip mid-glyph. Hidden below lg. */
-@media (min-width: 1024px) {
-  .ticker-fade {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 32px,
-      #000 calc(100% - 32px),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      #000 32px,
-      #000 calc(100% - 32px),
-      transparent 100%
-    );
-  }
-}
-
-/* Transform is driven in JS so the loop can wrap by the measured strip width. */
-.ticker-track {
-  will-change: transform;
-}
-
-@media (min-width: 640px) {
+@media (min-width: 768px) {
   :root {
-    /* Matches sm+ header (py-5 + taller CTA) before JS measures it. */
-    --header-height: 5.75rem;
+    --header-height: 4.75rem;
   }
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: var(--header-height);
+  background-color: var(--bg-void);
+  color: var(--text-primary);
 }
 
 body {
-  background-color: var(--bg-primary);
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-instrument), "Instrument Sans", sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  /* Static, non-clipped row: no animation and no edge mask. */
-  .ticker-track {
-    transform: none;
-    will-change: auto;
-  }
-
-  .ticker-fade {
-    -webkit-mask-image: none;
-    mask-image: none;
   }
 }

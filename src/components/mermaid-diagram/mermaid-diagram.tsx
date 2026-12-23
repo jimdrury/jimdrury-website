@@ -155,7 +155,7 @@ const DiagramControls: FC<DiagramControlsProps> = ({
       </Button>
       <p
         aria-live="polite"
-        className="rounded-md border-2 border-black bg-white px-1 py-0.5 text-center font-mono text-[10px] font-bold"
+        className="rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-card)] px-1 py-0.5 text-center font-[family-name:var(--font-jetbrains)] text-[10px] font-bold text-[var(--text-primary)]"
       >
         {zoomPercent}%
       </p>
@@ -418,7 +418,7 @@ export const MermaidDiagram: FC<MermaidDiagramProps> = ({
           <p className="m-0 font-mono text-sm font-bold text-red-700">
             {status.message}
           </p>
-          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md border-2 border-black bg-white p-3 font-mono text-xs">
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-deep)] p-3 font-[family-name:var(--font-jetbrains)] text-xs text-[var(--text-primary)]">
             {normalizedSource}
           </pre>
         </div>
@@ -444,14 +444,14 @@ export const MermaidDiagram: FC<MermaidDiagramProps> = ({
   return (
     <figure
       className={cn(
-        "overflow-hidden rounded-md border-2 border-black bg-[var(--bg-primary)] shadow-[4px_4px_0_0]",
+        "overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-card)]",
         className,
       )}
       aria-label={accessibleName}
       {...props}
     >
       {title ? (
-        <div className="border-b-2 border-black bg-yellow-300 px-4 py-2 font-mono text-sm font-semibold">
+        <div className="border-b border-[var(--border-subtle)] bg-[var(--bg-deep)] px-4 py-2 font-[family-name:var(--font-jetbrains)] text-sm font-semibold text-[var(--text-primary)]">
           {title}
         </div>
       ) : null}
@@ -500,7 +500,7 @@ export const MermaidDiagram: FC<MermaidDiagramProps> = ({
       {caption ? (
         <figcaption
           id={captionId}
-          className="border-t-2 border-black bg-white px-4 py-2 text-sm font-semibold"
+          className="border-t border-[var(--border-subtle)] bg-[var(--bg-deep)] px-4 py-2 text-sm font-semibold text-[var(--text-secondary)]"
         >
           {caption}
         </figcaption>

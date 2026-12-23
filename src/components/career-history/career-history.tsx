@@ -19,6 +19,7 @@ export interface CareerHistoryItemProps
   companyWebsiteUrl?: string;
   colour?: CareerHistoryColour;
   description: ReactNode;
+  variant?: "ledger" | "full";
 }
 
 const formatDateLabel = (value: string): string => {
@@ -32,16 +33,7 @@ const formatDateLabel = (value: string): string => {
     return normalized;
   }
 
-  return format(parsed, "MMM yyyy");
-};
-
-const colourClasses: Record<CareerHistoryColour, string> = {
-  yellow: "bg-[var(--bg-accent-yellow)]",
-  blue: "bg-[var(--bg-accent-blue)]",
-  green: "bg-[var(--bg-accent-green)]",
-  pink: "bg-[var(--bg-accent-pink)]",
-  orange: "bg-[var(--bg-accent-orange)]",
-  purple: "bg-[var(--bg-accent-purple)]",
+  return format(parsed, "yyyy");
 };
 
 export const CareerHistoryItem: FC<CareerHistoryItemProps> = ({
@@ -50,47 +42,59 @@ export const CareerHistoryItem: FC<CareerHistoryItemProps> = ({
   role,
   company,
   companyWebsiteUrl,
-  colour = "yellow",
   description,
+  variant = "ledger",
   className,
   ...props
 }) => {
   const fromLabel = formatDateLabel(from);
-  const toLabel = to?.trim() ? formatDateLabel(to) : "Present";
+  const toLabel = to?.trim() ? formatDateLabel(to) : "present";
   const safeCompanyWebsiteUrl = getSafeHref(companyWebsiteUrl);
 
   return (
     <div
       className={cn(
-        "flex flex-col gap-8 rounded-xl border-[3px] border-[var(--fg-primary)] p-6 shadow-[6px_6px_0_0_var(--fg-primary)] md:flex-row md:gap-8 md:p-8",
-        colourClasses[colour],
+        "flex flex-col gap-3 border-b border-[var(--border-subtle)] py-5",
         className,
       )}
+      itemScope
+      itemType="https://schema.org/OrganizationRole"
       {...props}
     >
-      <div className="flex shrink-0 flex-col gap-1 md:w-52">
-        <p className="font-[family-name:var(--font-geist-mono)] text-[14px] font-bold uppercase leading-tight tracking-[1.5px] text-[var(--fg-primary)]">
-          {fromLabel} &mdash; {toLabel}
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3
+            itemProp="roleName"
+            className="font-[family-name:var(--font-bricolage)] text-[22px] font-extrabold text-[var(--text-primary)]"
+          >
+            {role}
+          </h3>
+          <p className="mt-1 font-[family-name:var(--font-instrument)] text-[15px] text-[var(--text-headline)]">
+            {safeCompanyWebsiteUrl ? (
+              <Link
+                href={safeCompanyWebsiteUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[var(--text-headline)] no-underline hover:text-[var(--text-accent-aa)]"
+              >
+                {company}
+              </Link>
+            ) : (
+              company
+            )}
+          </p>
+        </div>
+        <p className="shrink-0 font-[family-name:var(--font-jetbrains)] text-[14px] text-[var(--text-muted)]">
+          {fromLabel} – {toLabel}
         </p>
       </div>
-
-      <div className="flex flex-col gap-2 mt-[-4px]">
-        <h3 className="font-[family-name:var(--font-anton)] text-2xl font-normal uppercase leading-tight tracking-[1px] text-[var(--fg-primary)] md:text-[32px]">
-          {role}
-        </h3>
-        <p className="richtext-external-link-indicator font-[family-name:var(--font-inter)] text-sm font-extrabold uppercase tracking-[1.5px] text-[var(--fg-primary)]">
-          {safeCompanyWebsiteUrl ? (
-            <Link href={safeCompanyWebsiteUrl} target="_blank" rel="noreferrer">
-              {company}
-            </Link>
-          ) : (
-            company
-          )}
-        </p>
-        <div className="richtext-external-link-indicator mt-2 max-w-[70ch] text-pretty font-[family-name:var(--font-inter)] text-base font-normal leading-relaxed [&_a]:font-semibold [&_a]:underline [&_a]:underline-offset-2 [&_p]:m-0 [&_p+p]:mt-2">
+      {variant === "full" ? (
+        <div className="richtext-external-link-indicator max-w-[70ch] text-pretty font-[family-name:var(--font-instrument)] text-[15px] leading-relaxed text-[var(--text-secondary)] [&_p]:m-0 [&_p+p]:mt-2">
           {description}
         </div>
-      </div>
+      ) : (
+        <div className="sr-only">{description}</div>
+      )}
     </div>
   );
 };

@@ -29,9 +29,7 @@ describe("AccoladesBlok", () => {
       ],
     });
 
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Accolades" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Accolades")).toBeInTheDocument();
     expect(screen.getAllByTestId("nested-award")).toHaveLength(2);
     expect(screen.getAllByTestId("nested-award")[0]).toHaveTextContent(
       "award-1",

@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from "react";
-import { SectionTitle } from "@/components/section-title";
+import { AuroraBackground } from "@/components/aurora-background";
+import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ export interface AccoladesProps
 }
 
 export const Accolades: FC<AccoladesProps> = ({
-  title = "Accolades",
+  title = "RECOGNITION / AWARDS",
   children,
   className,
   ...props
@@ -18,14 +19,24 @@ export const Accolades: FC<AccoladesProps> = ({
   return (
     <section
       className={cn(
-        "w-full bg-[var(--bg-secondary)] py-10 lg:py-14",
+        "relative w-full overflow-hidden bg-[var(--action-primary-active)] py-14 text-black",
         className,
       )}
       {...props}
     >
-      <div className="mx-auto w-full max-w-[1400px] px-5 lg:px-12">
-        <SectionTitle className="mb-6">{title}</SectionTitle>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">{children}</div>
+      <AuroraBackground variant="orange" />
+      <div
+        className={cn(
+          "relative z-10 flex flex-col gap-7",
+          HERO_CONTENT_INNER_CLASS,
+        )}
+      >
+        <p className="font-[family-name:var(--font-jetbrains)] text-[14px] font-bold tracking-[1.4px] text-black">
+          {title}
+        </p>
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-4">
+          {children}
+        </div>
       </div>
     </section>
   );

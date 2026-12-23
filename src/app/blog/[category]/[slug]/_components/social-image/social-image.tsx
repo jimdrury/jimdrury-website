@@ -118,11 +118,11 @@ export const SocialImage: FC<SocialImagePayload> = ({
         display: "flex",
         flexDirection: "column",
         justifyContent: "center",
-        background: "#fefefe",
-        color: "#1e1e1e",
+        background: "#000f1b",
+        color: "#fffaf3",
         position: "relative",
         overflow: "hidden",
-        fontFamily: "Geist, sans-serif",
+        fontFamily: "sans-serif",
       }}
     >
       {featuredImageUrl && (
@@ -144,7 +144,7 @@ export const SocialImage: FC<SocialImagePayload> = ({
           position: "absolute",
           inset: 0,
           background:
-            "linear-gradient(180deg, rgba(254, 254, 254, 0.15), rgba(254, 254, 254, 0.82))",
+            "linear-gradient(180deg, rgba(0, 15, 27, 0.25), rgba(0, 15, 27, 0.88))",
         }}
       />
       <div
@@ -154,15 +154,15 @@ export const SocialImage: FC<SocialImagePayload> = ({
           left: 32,
           display: "flex",
           padding: "10px 16px",
-          background: "#f386a1",
-          border: "1px solid #1e1e1e",
-          color: "#1e1e1e",
+          background: "#000f1b",
+          border: "1px solid #16616e",
+          color: "#fe6700",
           fontSize: 20,
           fontWeight: 500,
           letterSpacing: "-0.02em",
         }}
       >
-        Jim Drury
+        JIMDRURY.
       </div>
       <div
         style={{
@@ -176,9 +176,9 @@ export const SocialImage: FC<SocialImagePayload> = ({
           flexDirection: "column",
           gap: "20px",
           padding: "34px 38px",
-          background: "#fefefe",
-          border: "1px solid #1e1e1edb",
-          color: "#1e1e1e",
+          background: "#001d29",
+          border: "1px solid #16616e",
+          color: "#fffaf3",
         }}
       >
         <div
@@ -198,7 +198,7 @@ export const SocialImage: FC<SocialImagePayload> = ({
             fontSize: 30,
             fontWeight: 600,
             lineHeight: 1.2,
-            color: "#374151",
+            color: "#cdeff5",
           }}
         >
           {excerpt}
@@ -211,9 +211,9 @@ export const SocialImage: FC<SocialImagePayload> = ({
           bottom: 28,
           display: "flex",
           padding: "8px 14px",
-          background: "#1e1e1e",
-          border: "1px solid #1e1e1e",
-          color: "#fefefe",
+          background: "#fe6700",
+          border: "1px solid #fe6700",
+          color: "#000000",
           fontSize: 16,
           fontWeight: 500,
           letterSpacing: "0.08em",
