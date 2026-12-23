@@ -1,5 +1,7 @@
 import "server-only";
-import { format, isValid, parseISO } from "date-fns";
+import { format } from "date-fns/format";
+import { isValid } from "date-fns/isValid";
+import { parseISO } from "date-fns/parseISO";
 import { cacheTag } from "next/cache";
 import {
   BLOG_SCOPES,
