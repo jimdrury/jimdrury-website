@@ -29,12 +29,13 @@ Next.js 16 personal website with Storyblok CMS. Single-package repo using pnpm (
 
 See `package.json` scripts. Key ones:
 
-| Task       | Command                                |
-| ---------- | -------------------------------------- |
-| Dev server | `pnpm dev` (HTTPS on `localhost:3000`) |
-| Lint       | `pnpm lint` (Biome)                    |
-| Tests      | `pnpm test` (Vitest)                   |
-| Format     | `pnpm format`                          |
+| Task       | Command                                    |
+| ---------- | ------------------------------------------ |
+| Dev server | `pnpm dev` (HTTPS on `localhost:3000`)     |
+| Lint       | `pnpm lint` (Biome)                        |
+| Tests      | `pnpm test` (Vitest)                       |
+| Format     | `pnpm format`                              |
+| CI         | Vercel CI (`turbo.json` tasks tagged `ci`) |
 
 ### Gotchas
 
