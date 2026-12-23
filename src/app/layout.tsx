@@ -1,4 +1,8 @@
 import { Analytics } from "@vercel/analytics/next";
+import {
+  PrefetchCrossZoneLinks,
+  PrefetchCrossZoneLinksProvider,
+} from "@vercel/microfrontends/next/client";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import {
@@ -90,22 +94,25 @@ const Layout: FC<RootLayoutProps> = async ({ children, jsonLd }) => {
     >
       <head>{jsonLd}</head>
       <body className="flex min-h-screen flex-col">
-        <Header data-site-header="">
-          <HeaderLogo asChild>
-            <Link href="/">JIMDRURY.</Link>
-          </HeaderLogo>
-          <HeaderNav>
-            <Suspense>
-              <HeaderNavLinks />
-            </Suspense>
-          </HeaderNav>
-        </Header>
-        <HeaderHeight />
-        <main className="flex-1">{children}</main>
-        <SiteFooter currentYear={currentYear} />
-        <DraftModeRefresh isEnabled={isEnabled} />
-        <Analytics />
-        <SpeedInsights />
+        <PrefetchCrossZoneLinksProvider>
+          <Header data-site-header="">
+            <HeaderLogo asChild>
+              <Link href="/">JIMDRURY.</Link>
+            </HeaderLogo>
+            <HeaderNav>
+              <Suspense>
+                <HeaderNavLinks />
+              </Suspense>
+            </HeaderNav>
+          </Header>
+          <HeaderHeight />
+          <main className="flex-1">{children}</main>
+          <SiteFooter currentYear={currentYear} />
+          <DraftModeRefresh isEnabled={isEnabled} />
+          <Analytics />
+          <SpeedInsights />
+        </PrefetchCrossZoneLinksProvider>
+        <PrefetchCrossZoneLinks />
       </body>
     </html>
   );

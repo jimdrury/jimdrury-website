@@ -37,6 +37,10 @@ pnpm dev
 
 App runs at `https://localhost:3000` (HTTPS is enabled in dev).
 
+This site is the default application in the `jimdrury.co.uk` Vercel Microfrontends group. `/docs/storyblok-component-schema` is served by the `storyblok-component-schema-docs` project.
+
+To exercise that split locally, start this app, start the docs app on port `3001`, then run `pnpm proxy` and open `http://localhost:3024`.
+
 ## Environment Variables
 
 Copy `.env.example` to `.env.local` and set:
@@ -49,6 +53,7 @@ Copy `.env.example` to `.env.local` and set:
 ## Available Scripts
 
 - `pnpm dev` - start local dev server
+- `pnpm proxy` - start the local microfrontends proxy
 - `pnpm build` - create production build
 - `pnpm start` - run production server
 - `pnpm lint` - run Biome checks

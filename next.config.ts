@@ -1,3 +1,4 @@
+import { withMicrofrontends } from "@vercel/microfrontends/next/config";
 import type { NextConfig } from "next";
 import { buildContentSecurityPolicy } from "./src/lib/content-security-policy";
 import { getStoryblokDraftEnableRedirects } from "./src/lib/storyblok-preview-redirects";
@@ -78,4 +79,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withMicrofrontends(nextConfig);

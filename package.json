@@ -4,7 +4,8 @@
   "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack --experimental-https",
+    "dev": "next dev --webpack --experimental-https --port 3000",
+    "proxy": "NODE_TLS_REJECT_UNAUTHORIZED=0 microfrontends proxy microfrontends.json --local-apps jimdrury-website",
     "build": "next build",
     "start": "next start",
     "lint": "biome check",
@@ -24,6 +25,7 @@
     "@storyblok/js": "^6.6.0",
     "@storyblok/richtext": "^5.5.3",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/microfrontends": "^2.4.2",
     "@vercel/speed-insights": "^2.1.1",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
