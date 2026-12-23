@@ -454,5 +454,10 @@ describe("buildBlogCategoryMetadata", () => {
     expect(
       buildBlogCategoryMetadata({ category: "nextjs", page: 2 }).title,
     ).toBe("Blog category: Next.js - Page 2");
+    expect(
+      buildBlogCategoryMetadata({ category: "ai", page: 2 }).alternates,
+    ).toEqual({
+      canonical: "/blog/ai/page/2",
+    });
   });
 });

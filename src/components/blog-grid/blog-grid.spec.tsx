@@ -40,4 +40,39 @@ describe("BlogGrid", () => {
     expect(band?.firstElementChild).toHaveClass("max-w-[1440px]");
     expect(screen.getByText("No posts found.")).toBeInTheDocument();
   });
+
+  it("links later category pages through the archive path", () => {
+    render(
+      <BlogGrid
+        stories={[
+          {
+            id: 1,
+            name: "first-post",
+            slug: "first-post",
+            full_slug: "blog/first-post",
+            content: { component: "article" },
+          } as never,
+        ]}
+        pagination={{
+          page: 1,
+          pageSize: 9,
+          total: 20,
+          totalPages: 3,
+          hasPrevious: false,
+          hasNext: true,
+        }}
+        pathname="/blog/ai"
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "2" })).toHaveAttribute(
+      "href",
+      "/blog/ai/page/2",
+    );
+    expect(screen.getByRole("link", { name: /Older posts/ })).toHaveAttribute(
+      "href",
+      "/blog/ai/page/2",
+    );
+    expect(screen.getByText(/Showing 1 of 20 posts/)).toBeInTheDocument();
+  });
 });

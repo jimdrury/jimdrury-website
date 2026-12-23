@@ -16,13 +16,14 @@ import { buildBlogCategoryJsonLd, serializeJsonLd } from "@/lib/seo";
 
 type RenderProps = {
   category: string;
+  page?: number;
 };
 
-export const Render: FC<RenderProps> = async ({ category }) => {
+export const Render: FC<RenderProps> = async ({ category, page = 1 }) => {
   const { isEnabled } = await draftMode();
   const version = isEnabled ? "draft" : "published";
   const [archive, index, tags] = await Promise.all([
-    getBlogCategoryArchive({ category, page: 1, version }),
+    getBlogCategoryArchive({ category, page, version }),
     getBlogIndexArchive({ page: 1, version }),
     getBlogTags(version),
   ]);
@@ -30,7 +31,7 @@ export const Render: FC<RenderProps> = async ({ category }) => {
   const jsonLd = serializeJsonLd(
     buildBlogCategoryJsonLd({
       category,
-      page: 1,
+      page: archive.pagination.page,
       stories: archive.stories,
     }),
   );

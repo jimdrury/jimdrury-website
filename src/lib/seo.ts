@@ -181,7 +181,7 @@ export const getBlogCategoryPath = (category: string, page: number): string => {
   const encodedCategory = encodeURIComponent(normalizedCategory);
 
   if (page > 1) {
-    return `/blog/${encodedCategory}?page=${page}`;
+    return `/blog/${encodedCategory}/page/${page}`;
   }
 
   return `/blog/${encodedCategory}`;

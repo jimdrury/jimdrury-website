@@ -246,6 +246,26 @@ export const getBlogPaginationStaticParams = async (): Promise<
   return params;
 };
 
+export const getBlogCategoryPaginationStaticParams = async (): Promise<
+  { category: string; page: string }[]
+> => {
+  const tags = await getBlogTags("published");
+  const params: { category: string; page: string }[] = [];
+
+  for (const tag of tags) {
+    const totalPages = Math.ceil(tag.count / BLOG_ARCHIVE_PAGE_SIZE);
+    for (let page = 2; page <= totalPages; page += 1) {
+      params.push({ category: tag.slug, page: String(page) });
+    }
+  }
+
+  if (params.length === 0) {
+    return [{ category: "ai", page: "2" }];
+  }
+
+  return params;
+};
+
 export const getDateArchive = async ({
   year,
   month,
@@ -392,20 +412,20 @@ export const getBlogCategoryArchive = async ({
   applySnapshotCacheLife(snapshot);
 
   const normalizedCategory = category.trim();
-  const pageIndex = Number.isFinite(page)
-    ? Math.max(0, Math.trunc(page) - 1)
-    : 0;
-
-  const [stories, nextPageStories] = await Promise.all([
-    getArticlesByTag(normalizedCategory, pageIndex, version),
-    getArticlesByTag(normalizedCategory, pageIndex + 1, version),
-  ]);
-
-  const hasNext = nextPageStories.length > 0;
-  const boundedPage = Number.isFinite(page) ? Math.max(1, Math.trunc(page)) : 1;
-  const total = hasNext
-    ? boundedPage * BLOG_ARCHIVE_PAGE_SIZE + 1
-    : (boundedPage - 1) * BLOG_ARCHIVE_PAGE_SIZE + stories.length;
+  const taggedStories = snapshot.visibleStories.filter((story) => {
+    return (story.tag_list ?? []).some((storyTag) => {
+      return storyTag.trim() === normalizedCategory;
+    });
+  });
+  const total = taggedStories.length;
+  const totalPages = Math.max(1, Math.ceil(total / BLOG_ARCHIVE_PAGE_SIZE));
+  const currentPage = Number.isFinite(page) ? Math.max(1, Math.trunc(page)) : 1;
+  const boundedPage = Math.min(currentPage, totalPages);
+  const startIndex = (boundedPage - 1) * BLOG_ARCHIVE_PAGE_SIZE;
+  const stories = taggedStories.slice(
+    startIndex,
+    startIndex + BLOG_ARCHIVE_PAGE_SIZE,
+  );
 
   return {
     stories,
@@ -413,9 +433,9 @@ export const getBlogCategoryArchive = async ({
       page: boundedPage,
       pageSize: BLOG_ARCHIVE_PAGE_SIZE,
       total,
-      totalPages: hasNext ? boundedPage + 1 : boundedPage,
+      totalPages,
       hasPrevious: boundedPage > 1,
-      hasNext,
+      hasNext: boundedPage < totalPages,
     },
   };
 };
