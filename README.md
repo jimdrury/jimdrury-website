@@ -37,6 +37,8 @@ pnpm dev
 
 App runs at `https://localhost:3000` (HTTPS is enabled in dev).
 
+This site is the default application in the `jimdrury.co.uk` Vercel Microfrontends group. `/docs/storyblok-component-schema` is served by the `storyblok-component-schema-docs` project.
+
 ## Environment Variables
 
 Copy `.env.example` to `.env.local` and set:
