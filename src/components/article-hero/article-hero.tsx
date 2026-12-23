@@ -1,8 +1,12 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { FC } from "react";
-import { ArticleStats } from "@/components/article-stats";
+import { AuroraBackground } from "@/components/aurora-background";
 import { Badge } from "@/components/badge";
+import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { Typography } from "@/components/typography";
+import { formatCategoryLabel } from "@/lib/format-category-label";
+import { cn } from "@/lib/utils";
 
 export interface ArticleHeroProps {
   src: string;
@@ -13,6 +17,7 @@ export interface ArticleHeroProps {
   excerpt?: string;
   categories?: string[];
   publishedAt?: string;
+  publishedLabel?: string;
   readTime?: number;
   markExcerptAsDescription?: boolean;
 }
@@ -26,81 +31,84 @@ export const ArticleHero: FC<ArticleHeroProps> = ({
   excerpt,
   categories,
   publishedAt,
+  publishedLabel,
   readTime,
   markExcerptAsDescription = false,
 }) => {
   const primaryCategory = categories?.find((value) => value.trim().length > 0);
+  const readTimeLabel =
+    typeof readTime === "number" && Number.isFinite(readTime)
+      ? `${Math.max(1, Math.trunc(readTime))} MIN READ`
+      : null;
 
   return (
-    <header className="relative">
-      <div className="aspect-[16/9] overflow-hidden lg:aspect-[20/7]">
-        <Image
-          src={src}
-          alt={alt}
-          width={width ?? 1920}
-          height={height ?? 1080}
-          sizes="100vw"
-          className="h-full w-full object-cover"
-          itemProp="image"
-          loading="eager"
-        />
-      </div>
-      <div className="relative z-10 w-full lg:container lg:mx-auto lg:px-12 2xl:max-w-6xl">
-        <div className="border-b-[3px] border-black bg-[#ffe156] px-5 py-6 lg:hidden">
-          {primaryCategory ? (
-            <Badge variant="tertiary" className="mb-4">
-              {primaryCategory}
-            </Badge>
+    <header className="relative overflow-hidden bg-[var(--bg-void)]">
+      <AuroraBackground variant="hero" />
+      <div
+        className={cn(
+          "relative z-10 flex flex-col gap-5 py-10 md:py-14",
+          HERO_CONTENT_INNER_CLASS,
+        )}
+      >
+        <div className="flex flex-wrap items-center gap-3.5 font-[family-name:var(--font-jetbrains)] text-[14px]">
+          <Link
+            href="/blog"
+            className="font-semibold text-[var(--text-accent-aa)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
+          >
+            ← Back to Blog
+          </Link>
+          <span className="text-[var(--border-info)]">/</span>
+          {publishedLabel && publishedAt ? (
+            <time
+              dateTime={publishedAt}
+              itemProp="datePublished"
+              className="text-[var(--text-muted)]"
+            >
+              {publishedLabel}
+              {readTimeLabel ? `  ·  ${readTimeLabel}` : ""}
+            </time>
+          ) : readTimeLabel ? (
+            <span className="text-[var(--text-muted)]">{readTimeLabel}</span>
           ) : null}
-          <div className="text-balance">
-            <Typography asChild size="3xl">
-              <h1 className="article-headline" itemProp="headline">
-                {title}
-              </h1>
+          {primaryCategory ? (
+            <Badge>{formatCategoryLabel(primaryCategory)}</Badge>
+          ) : null}
+        </div>
+        <Typography asChild size="6xl">
+          <h1
+            className="article-headline max-w-[1120px] !text-[var(--text-headline)]"
+            itemProp="headline"
+          >
+            {title}
+          </h1>
+        </Typography>
+        {excerpt ? (
+          <div className="article-description max-w-[820px] text-balance">
+            <Typography asChild size="xl">
+              <p
+                {...(markExcerptAsDescription
+                  ? { itemProp: "description" }
+                  : {})}
+              >
+                {excerpt}
+              </p>
             </Typography>
           </div>
-          <ArticleStats
-            className="mt-4"
-            categories={categories}
-            includeDateMicrodata
-            publishedAt={publishedAt}
-            readTime={readTime}
-          />
-        </div>
-        <div className="absolute -bottom-32 -left-[3px] z-10 hidden w-full max-w-[860px] rounded-md border-[3px] border-black bg-[var(--bg-accent-yellow)] px-10 py-9 text-black shadow-[8px_8px_0_0_var(--fg-primary)] lg:block xl:-bottom-36">
-          {primaryCategory ? (
-            <Badge variant="tertiary" className="mb-5">
-              {primaryCategory}
-            </Badge>
-          ) : null}
-          <div className="text-balance">
-            <Typography asChild size="5xl">
-              <h1 className="article-headline" itemProp="headline">
-                {title}
-              </h1>
-            </Typography>
+        ) : null}
+        <div className="overflow-hidden rounded-[12px] bg-[var(--border-subtle)] p-px">
+          <div className="h-[240px] overflow-hidden rounded-[11px] md:h-[420px] lg:h-[560px]">
+            <Image
+              src={src}
+              alt={alt}
+              width={width ?? 2592}
+              height={height ?? 1120}
+              sizes="100vw"
+              priority
+              className="h-full w-full object-cover"
+            />
           </div>
-          {excerpt ? (
-            <div className="article-description mt-4 text-balance">
-              <Typography asChild size="base">
-                <p
-                  {...(markExcerptAsDescription
-                    ? { itemProp: "description" }
-                    : {})}
-                >
-                  {excerpt}
-                </p>
-              </Typography>
-            </div>
-          ) : null}
-          <ArticleStats
-            className={excerpt ? "mt-5" : "mt-6"}
-            categories={categories}
-            includeDateMicrodata
-            publishedAt={publishedAt}
-            readTime={readTime}
-          />
         </div>
+        <meta itemProp="image" content={src} />
       </div>
     </header>
   );

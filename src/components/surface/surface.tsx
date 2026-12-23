@@ -5,13 +5,13 @@ import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 
 export const surfaceVariants = cva(
-  "rounded-md border-2 border-black bg-white text-black",
+  "rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]",
   {
     variants: {
       variant: {
-        default: "shadow-[4px_4px_0_0_#000]",
-        raised: "shadow-[6px_6px_0_0_#000]",
-        flat: "shadow-none",
+        default: "",
+        raised: "",
+        flat: "",
       },
       padding: {
         none: "p-0",

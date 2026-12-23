@@ -5,15 +5,16 @@ import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 
 export const badgeVariants = cva(
-  "inline-flex max-w-full min-w-0 items-center justify-center rounded-full border-[3px] border-[var(--fg-primary)] px-4 py-1.5 font-[family-name:var(--font-inter)] text-[12px] font-bold uppercase leading-none tracking-[1.5px] text-[var(--fg-primary)] shadow-[4px_4px_0_0_var(--fg-primary)]",
+  "inline-flex max-w-full min-w-0 items-center justify-center rounded-[4px] bg-[color-mix(in_srgb,var(--action-primary)_12%,transparent)] px-[9px] py-[3px] font-[family-name:var(--font-jetbrains)] text-[14px] font-semibold uppercase leading-none tracking-[0.08em] text-[var(--text-accent-aa)]",
   {
     variants: {
       variant: {
-        primary: "bg-[var(--bg-accent-pink)]",
-        secondary: "bg-[var(--bg-primary)]",
-        tertiary: "bg-[var(--bg-accent-blue)]",
-        highlight: "bg-[var(--bg-accent-yellow)]",
-        dark: "bg-[var(--fg-primary)] text-[var(--fg-inverse)]",
+        primary: "",
+        secondary:
+          "bg-[var(--bg-card)] text-[var(--text-secondary)] outline outline-1 outline-[var(--border-subtle)]",
+        tertiary: "bg-[var(--bg-canvas)] text-[var(--text-secondary)]",
+        highlight: "",
+        dark: "bg-[var(--bg-void)] text-[var(--text-primary)]",
       },
     },
     defaultVariants: {

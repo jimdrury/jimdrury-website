@@ -53,3 +53,34 @@ describe("getDefaultStoryCategory", () => {
     ).toBe("ai");
   });
 });
+
+describe("getFeaturedBlogCategories", () => {
+  const categories = [
+    { slug: "ai", label: "AI", count: 10, href: "/blog/ai" },
+    { slug: "agents", label: "Agents", count: 8, href: "/blog/agents" },
+    { slug: "mcp", label: "MCP", count: 6, href: "/blog/mcp" },
+    {
+      slug: "typescript",
+      label: "TypeScript",
+      count: 5,
+      href: "/blog/typescript",
+    },
+    { slug: "nextjs", label: "Next.js", count: 3, href: "/blog/nextjs" },
+  ];
+
+  it("keeps the first four categories on the index", async () => {
+    const { getFeaturedBlogCategories } = await import("./blog");
+
+    expect(
+      getFeaturedBlogCategories(categories).map((item) => item.slug),
+    ).toEqual(["ai", "agents", "mcp", "typescript"]);
+  });
+
+  it("appends the active category when it is outside the featured set", async () => {
+    const { getFeaturedBlogCategories } = await import("./blog");
+
+    expect(
+      getFeaturedBlogCategories(categories, "nextjs").map((item) => item.slug),
+    ).toEqual(["ai", "agents", "mcp", "typescript", "nextjs"]);
+  });
+});

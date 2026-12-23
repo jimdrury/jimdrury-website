@@ -33,7 +33,7 @@ const portraitSrc =
   "https://a.storyblok.com/f/291093583118629/1348x1348/d76f7ae056/profile-picture.jpg";
 
 describe("HeroBlok", () => {
-  it("crops compact portraits to 720x720", () => {
+  it("crops compact portraits to the compact hero frame", () => {
     renderHero({
       component: "hero",
       density: "compact",
@@ -48,8 +48,27 @@ describe("HeroBlok", () => {
     const image = screen.getByRole("img", {
       name: "Jim Drury speaking into a microphone.",
     });
-    expect(image).toHaveAttribute("width", "720");
-    expect(image).toHaveAttribute("height", "720");
-    expect(image.getAttribute("src")).toContain("/m/720x720/");
+    expect(image.getAttribute("src")).toContain("/m/1280x840/");
+    expect(image).toHaveAttribute("width", "1280");
+    expect(image).toHaveAttribute("height", "840");
+  });
+
+  it("crops default portraits to the hero plate", () => {
+    renderHero({
+      component: "hero",
+      title: [{ _uid: "title-1", component: "typography" }],
+      blurb: [{ _uid: "blurb-1", component: "rich_text" }],
+      portrait: {
+        filename: portraitSrc,
+        alt: "Jim Drury speaking into a microphone.",
+      },
+    });
+
+    const image = screen.getByRole("img", {
+      name: "Jim Drury speaking into a microphone.",
+    });
+    expect(image.getAttribute("src")).toContain("/m/1280x1104/");
+    expect(image).toHaveAttribute("width", "1280");
+    expect(image).toHaveAttribute("height", "1104");
   });
 });

@@ -7,7 +7,7 @@ interface PersonJsonLdProps {
 }
 
 export const PersonJsonLd: FC<PersonJsonLdProps> = ({ storySlug }) => {
-  if (storySlug !== "about") {
+  if (storySlug !== "about" && storySlug !== "home") {
     return null;
   }
 

@@ -7,12 +7,11 @@ describe("BlogCard", () => {
     render(<BlogCard title="Test Post" href="/blog/test" />);
 
     const link = screen.getByRole("link", {
-      name: "Read more about Test Post",
+      name: /Test Post/,
     });
     expect(link).toBeInTheDocument();
     expect(link).toHaveAttribute("href", "/blog/test");
     expect(screen.getByText("Test Post")).toBeInTheDocument();
-    expect(screen.getByText("Read more")).toBeInTheDocument();
   });
 
   it("renders date when provided", () => {
@@ -28,14 +27,16 @@ describe("BlogCard", () => {
   it("renders excerpt when provided", () => {
     render(<BlogCard title="Post" excerpt="A short summary" />);
 
-    expect(screen.getByText("A short summary")).toBeInTheDocument();
+    expect(
+      document.querySelector('meta[itemProp="description"]'),
+    ).toHaveAttribute("content", "A short summary");
   });
 
   it("does not render date or excerpt when omitted", () => {
     const { container } = render(<BlogCard title="Post" />);
 
     expect(container.querySelector("time")).toBeNull();
-    expect(container.querySelectorAll("p")).toHaveLength(0);
+    expect(container.querySelector('meta[itemProp="description"]')).toBeNull();
   });
 
   it("renders as article when href is omitted", () => {
@@ -53,10 +54,13 @@ describe("BlogCard", () => {
     expect(screen.getByRole("article")).toHaveClass("custom-class");
   });
 
-  it("uses a white card background", () => {
+  it("renders as a blog posting article", () => {
     render(<BlogCard title="Post" />);
 
-    expect(screen.getByRole("article")).toHaveClass("bg-white");
+    expect(screen.getByRole("article")).toHaveAttribute(
+      "itemType",
+      "https://schema.org/BlogPosting",
+    );
   });
 
   it("renders custom children instead of default card content", () => {
@@ -104,13 +108,13 @@ describe("BlogCard", () => {
     expect(screen.getByText("Design")).toBeInTheDocument();
   });
 
-  it("does not render category when image is missing", () => {
+  it("renders category when provided", () => {
     render(<BlogCard title="No image" category="Design" />);
 
-    expect(screen.queryByText("Design")).toBeNull();
+    expect(screen.getByText("Design")).toBeInTheDocument();
   });
 
-  it("compact density drops the dek and read-more button", () => {
+  it("compact density keeps the excerpt in metadata", () => {
     render(
       <BlogCard
         title="Compact Post"
@@ -120,8 +124,9 @@ describe("BlogCard", () => {
       />,
     );
 
-    expect(screen.queryByText("A short summary")).toBeNull();
-    expect(screen.queryByRole("link", { name: /Read more about/i })).toBeNull();
+    expect(
+      document.querySelector('meta[itemProp="description"]'),
+    ).toHaveAttribute("content", "A short summary");
   });
 
   it("compact density makes the whole card a single title link", () => {
@@ -135,27 +140,15 @@ describe("BlogCard", () => {
     expect(links[0]).toHaveAccessibleName(/Compact Post/);
   });
 
-  it("uses a 28px title line-height on the default density", () => {
-    render(<BlogCard title="Line height post" />);
-
-    expect(
-      screen.getByRole("heading", { name: "Line height post" }),
-    ).toHaveClass("leading-[28px]");
-  });
-
-  it("clamps the default title to three lines and the excerpt to four", () => {
+  it("clamps the featured excerpt to four lines", () => {
     const { container } = render(
       <BlogCard
         title="A very long title that should clamp"
         excerpt="A longer excerpt that can wrap across four lines."
+        density="featured"
       />,
     );
 
-    expect(
-      screen.getByRole("heading", {
-        name: "A very long title that should clamp",
-      }),
-    ).toHaveClass("line-clamp-3");
     expect(container.querySelector(".line-clamp-4")).toBeInTheDocument();
   });
 });

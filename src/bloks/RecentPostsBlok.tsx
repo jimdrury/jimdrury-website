@@ -2,16 +2,18 @@ import "server-only";
 import { draftMode } from "next/headers";
 import Link from "next/link";
 import type { FC } from "react";
-import { BlogCardCompact } from "@/components/blog-card-compact";
-import { SectionTitle } from "@/components/section-title";
+import { BlogCard } from "@/components/blog-card";
+import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import {
   formatStoryDate,
   getBlogIndexArchive,
   getDefaultStoryCategory,
   getFeaturedImageAsset,
   getStoryDateTime,
-  parseStoryblokImageDimensions,
 } from "@/lib/blog";
+import { cropBlogCardImage } from "@/lib/blog-card-image";
+import { formatCategoryLabel } from "@/lib/format-category-label";
+import { estimateReadTime } from "@/lib/read-time";
 import { getArticlesWithPath } from "@/lib/seo";
 import { type SbBlokData, storyblokEditable } from "@/storyblok/lib";
 
@@ -31,11 +33,11 @@ const parseCount = (value: unknown): number => {
       : typeof value === "string"
         ? Number.parseInt(value, 10)
         : Number.NaN;
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 3;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 5;
 };
 
 export const RecentPostsBlok: FC<RecentPostsBlokProps> = async ({ blok }) => {
-  const title = blok.title?.trim() || "Recent Writing";
+  const title = blok.title?.trim() || "Recent posts";
   const count = parseCount(blok.count);
 
   const { isEnabled } = await draftMode();
@@ -50,48 +52,93 @@ export const RecentPostsBlok: FC<RecentPostsBlokProps> = async ({ blok }) => {
     return null;
   }
 
+  const [lead, ...rail] = recentStories;
+  const leadImage = getFeaturedImageAsset(lead.story.content?.featured_image);
+  const leadCrop = cropBlogCardImage(leadImage, "magazine");
+  const leadDate = formatStoryDate(lead.story);
+  const leadCategory = getDefaultStoryCategory(lead.story);
+  const leadRead = estimateReadTime(lead.story.content?.body);
+
   return (
     <section
       {...storyblokEditable(blok)}
-      className="w-full bg-[var(--bg-secondary)] py-8 md:py-12"
+      className="w-full bg-[var(--bg-deep)] py-16 md:py-[88px]"
     >
-      <div className="mx-auto w-full max-w-[1400px] px-5 lg:px-12">
-        <div className="mb-6 flex items-end justify-between">
-          <SectionTitle>{title}</SectionTitle>
+      <div
+        className={`flex flex-col gap-12 lg:flex-row lg:gap-[60px] ${HERO_CONTENT_INNER_CLASS}`}
+      >
+        <BlogCard
+          className="lg:w-[816px]"
+          density="magazine"
+          href={lead.path}
+          title={lead.story.name}
+          excerpt={lead.story.content.excerpt}
+          date={[
+            "LATEST BLOG",
+            leadDate,
+            `${Math.max(1, leadRead)} MIN READ`,
+            leadCategory ? formatCategoryLabel(leadCategory) : undefined,
+          ]
+            .filter(Boolean)
+            .join("  /  ")}
+          dateTime={getStoryDateTime(lead.story)}
+          imageSrc={leadCrop?.src}
+          imageAlt={leadImage?.alt || lead.story.name}
+          imageWidth={leadCrop?.width}
+          imageHeight={leadCrop?.height}
+          imageLoading="eager"
+          imageFetchPriority="high"
+          category={undefined}
+        />
+        <aside className="relative flex w-full flex-col lg:w-[420px] lg:pl-9">
+          <div
+            aria-hidden
+            className="absolute top-0 bottom-0 left-0 hidden w-px bg-[var(--border-subtle)] lg:block"
+          />
+          <div className="mb-3 flex items-center justify-between pb-3">
+            <p className="font-[family-name:var(--font-jetbrains)] text-[14px] font-semibold tracking-[1.4px] text-[var(--text-accent-aa)]">
+              {title}
+            </p>
+            <span className="rounded-full bg-[var(--bg-canvas)] px-2.5 py-1 font-[family-name:var(--font-jetbrains)] text-[12px] text-[var(--text-secondary)]">
+              {rail.length}
+            </span>
+          </div>
+          <ol className="flex flex-col">
+            {rail.map(({ story, path }, index) => {
+              const featuredImage = getFeaturedImageAsset(
+                story.content?.featured_image,
+              );
+              const imageCrop = cropBlogCardImage(featuredImage, "compact");
+              return (
+                <li
+                  key={story.uuid}
+                  className="border-t border-[var(--border-subtle)] py-3"
+                >
+                  <BlogCard
+                    density="compact"
+                    href={path}
+                    title={story.name}
+                    category={getDefaultStoryCategory(story) ?? undefined}
+                    date={formatStoryDate(story)}
+                    dateTime={getStoryDateTime(story)}
+                    imageSrc={imageCrop?.src}
+                    imageAlt={featuredImage?.alt || story.name}
+                    imageWidth={imageCrop?.width}
+                    imageHeight={imageCrop?.height}
+                    imageLoading={index < 2 ? "eager" : "lazy"}
+                    indexLabel={String(index + 2).padStart(2, "0")}
+                  />
+                </li>
+              );
+            })}
+          </ol>
           <Link
             href="/blog"
-            className="font-[family-name:var(--font-inter)] text-sm font-bold tracking-[0.5px] text-[var(--fg-primary)] underline underline-offset-2 hover:text-[var(--fg-secondary)]"
+            className="mt-4 inline-flex h-11 items-center justify-center rounded-[8px] outline outline-1 outline-[var(--border-subtle)] font-[family-name:var(--font-instrument)] text-[15px] font-semibold text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
           >
-            View all →
+            View all posts →
           </Link>
-        </div>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-8 lg:grid-cols-3 lg:gap-10">
-          {recentStories.map(({ story, path }, index) => {
-            const featuredImage = getFeaturedImageAsset(
-              story.content?.featured_image,
-            );
-            const imageSrc = featuredImage?.filename;
-            const imageDimensions = parseStoryblokImageDimensions(imageSrc);
-
-            return (
-              <BlogCardCompact
-                key={story.uuid}
-                href={path}
-                title={story.name}
-                category={getDefaultStoryCategory(story) ?? undefined}
-                excerpt={story.content?.excerpt}
-                date={formatStoryDate(story)}
-                dateTime={getStoryDateTime(story)}
-                imageSrc={imageSrc}
-                imageAlt={featuredImage?.alt || story.name}
-                imageWidth={imageDimensions?.width}
-                imageHeight={imageDimensions?.height}
-                imageLoading={index < 3 ? "eager" : "lazy"}
-                imageFetchPriority={index === 0 ? "high" : "auto"}
-              />
-            );
-          })}
-        </div>
+        </aside>
       </div>
     </section>
   );

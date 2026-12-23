@@ -199,7 +199,7 @@ export const shouldBlockArticleRequest = (
   today: string,
 ): boolean => {
   if (story === undefined) {
-    return false;
+    return route.kind !== "bare";
   }
 
   switch (route.kind) {
@@ -235,7 +235,7 @@ export const resolveArticleProxyAction = ({
   }
 
   const route = getArticleRoute(pathname);
-  if (!route || story === undefined) {
+  if (!route) {
     return "next";
   }
 

@@ -5,9 +5,10 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Typography } from "@/components/typography";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
+import { formatCategoryLabel } from "@/lib/format-category-label";
 import { cn } from "@/lib/utils";
 
-export type BlogCardDensity = "default" | "compact";
+export type BlogCardDensity = "default" | "compact" | "featured" | "magazine";
 
 export interface BlogCardProps
   extends ComponentPropsWithoutChildren<"article"> {
@@ -24,8 +25,8 @@ export interface BlogCardProps
   imageHeight?: number;
   imageLoading?: "eager" | "lazy";
   imageFetchPriority?: "high" | "low" | "auto";
-  /** `compact` shrinks the cover, drops the dek, and removes the read-more button. */
   density?: BlogCardDensity;
+  indexLabel?: string;
 }
 
 export const BlogCard: FC<BlogCardProps> = ({
@@ -43,109 +44,158 @@ export const BlogCard: FC<BlogCardProps> = ({
   imageLoading = "lazy",
   imageFetchPriority = "auto",
   density = "default",
+  indexLabel,
   children,
   ...props
 }) => {
+  const isFeatured = density === "featured";
   const isCompact = density === "compact";
+  const isMagazine = density === "magazine";
+  const showExcerpt = Boolean(excerpt) && (isFeatured || isMagazine);
+  const imageHeightClass = isMagazine
+    ? "h-[220px] w-full lg:h-[410px]"
+    : isFeatured
+      ? "h-[220px] w-full lg:h-[344px] lg:w-[632px]"
+      : isCompact
+        ? "h-[82px] w-full"
+        : "h-[200px] w-full md:h-[229px]";
+
+  const image = imageSrc ? (
+    <div
+      className={cn(
+        "overflow-hidden rounded-[12px] bg-[var(--border-subtle)] p-px",
+        imageHeightClass,
+      )}
+    >
+      <div className="h-full overflow-hidden rounded-[11px]">
+        <Image
+          src={imageSrc}
+          alt={imageAlt ?? title}
+          width={imageWidth ?? 1600}
+          height={imageHeight ?? 1000}
+          sizes={
+            isFeatured || isMagazine
+              ? "(min-width: 1024px) 632px, 100vw"
+              : isCompact
+                ? "(min-width: 1024px) 384px, 100vw"
+                : "(min-width: 768px) 33vw, 100vw"
+          }
+          priority={imageFetchPriority === "high" || imageLoading === "eager"}
+          loading={imageLoading}
+          fetchPriority={imageFetchPriority}
+          className="h-full w-full object-cover"
+        />
+      </div>
+    </div>
+  ) : null;
+
+  const meta = (
+    <div className="flex flex-wrap items-center gap-2.5">
+      {indexLabel ? (
+        <span className="font-[family-name:var(--font-jetbrains)] text-[14px] font-bold text-[var(--text-headline)]">
+          {indexLabel}
+        </span>
+      ) : null}
+      {category ? <Badge>{formatCategoryLabel(category)}</Badge> : null}
+      {date ? (
+        <time
+          dateTime={dateTime}
+          itemProp="datePublished"
+          className="font-[family-name:var(--font-jetbrains)] text-[14px] text-[var(--text-muted)]"
+        >
+          {date}
+        </time>
+      ) : null}
+    </div>
+  );
+
+  const heading = (
+    <h2
+      itemProp="headline"
+      className={cn(
+        "font-[family-name:var(--font-bricolage)] font-extrabold tracking-[-1.1px] text-[var(--text-primary)]",
+        isFeatured || isMagazine
+          ? "text-[32px] leading-[1.08] md:text-[38px]"
+          : isCompact
+            ? "text-[18px] leading-[1.2]"
+            : "text-[24px] leading-[1.15]",
+      )}
+    >
+      {href ? (
+        <Link
+          href={href}
+          itemProp="url"
+          className="focus-visible:focus-ring-sm before:absolute before:inset-0 before:z-10 before:block before:content-['']"
+        >
+          {title}
+          <span className="sr-only"> — read the article</span>
+        </Link>
+      ) : (
+        title
+      )}
+    </h2>
+  );
 
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-lg border-[3px] border-[var(--fg-primary)] bg-white text-[var(--fg-primary)] shadow-[8px_8px_0_0_var(--fg-primary)]",
+        "relative flex h-full flex-col text-[var(--text-primary)]",
+        isFeatured ? "gap-8 lg:flex-row lg:items-center lg:gap-12" : "gap-4",
         className,
       )}
+      itemScope
+      itemType="https://schema.org/BlogPosting"
       {...props}
     >
       {children ? (
         children
       ) : (
         <>
-          {imageSrc && (
-            <div className="relative w-full shrink-0">
-              <div
-                className={cn(
-                  "w-full overflow-hidden bg-zinc-100",
-                  isCompact ? "h-[140px]" : "h-[220px]",
-                )}
-              >
-                <Image
-                  src={imageSrc}
-                  alt={imageAlt ?? title}
-                  width={imageWidth ?? 1600}
-                  height={imageHeight ?? 1000}
-                  loading={imageLoading}
-                  fetchPriority={imageFetchPriority}
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              {category && (
-                <Badge
-                  variant="highlight"
-                  className="absolute bottom-[-10px] left-4 z-10"
-                >
-                  {category}
-                </Badge>
-              )}
-            </div>
-          )}
+          {isFeatured ? null : image}
           <div
             className={cn(
-              "flex flex-1 flex-col",
-              isCompact ? "gap-2 p-5" : "gap-3 p-6",
+              "flex min-w-0 flex-1 flex-col",
+              isFeatured ? "gap-4 lg:max-w-[616px]" : "gap-3",
             )}
           >
-            <div className="h-0.5 shrink-0" aria-hidden />
-            {date && (
-              <time
-                dateTime={dateTime}
-                className="font-[family-name:var(--font-inter)] text-[12px] font-bold tracking-[1.5px] text-[var(--fg-secondary)]"
-              >
-                {date}
-              </time>
-            )}
-            <h2
-              className={cn(
-                "font-[family-name:var(--font-anton)] font-bold tracking-[1px] text-[var(--fg-primary)]",
-                isCompact
-                  ? "text-[22px] leading-[1.15]"
-                  : "line-clamp-3 text-[28px] leading-[28px]",
-              )}
-            >
-              {isCompact && href ? (
-                <Link
-                  href={href}
-                  className="focus-visible:focus-ring-sm before:absolute before:inset-0 before:z-10 before:block before:content-['']"
-                >
-                  {title}
-                  <span className="sr-only"> — read the article</span>
-                </Link>
-              ) : (
-                title
-              )}
-            </h2>
-            {!isCompact && excerpt ? (
+            {meta}
+            {heading}
+            {showExcerpt ? (
               <div className="line-clamp-4 text-pretty">
-                <Typography size="sm" asChild>
-                  <p className="text-[var(--fg-secondary)]">{excerpt}</p>
+                <Typography size="base" asChild>
+                  <p
+                    itemProp="description"
+                    className="text-[var(--text-secondary)]"
+                  >
+                    {excerpt}
+                  </p>
                 </Typography>
               </div>
+            ) : excerpt ? (
+              <meta itemProp="description" content={excerpt} />
             ) : null}
-            {!isCompact && href ? (
-              <>
-                <div className="h-2 shrink-0" aria-hidden />
-                <div className="min-h-0 flex-1" aria-hidden />
-                <div className="flex shrink-0 justify-end">
-                  <Button asChild>
-                    <Link href={href}>
-                      Read more
-                      <span className="sr-only"> about {title}</span>
-                    </Link>
-                  </Button>
-                </div>
-              </>
+            {isFeatured && href ? (
+              <Button asChild className="relative z-20 w-fit">
+                <Link href={href}>Read featured post →</Link>
+              </Button>
+            ) : null}
+            {isMagazine && href ? (
+              <p className="font-[family-name:var(--font-instrument)] text-[16px] font-bold text-[var(--text-accent-aa)]">
+                Read the full post →
+              </p>
+            ) : null}
+            {!isFeatured && !isMagazine && !isCompact && href ? (
+              <div className="mt-auto flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
+                <span className="font-[family-name:var(--font-instrument)] text-[15px] font-semibold text-[var(--text-accent-aa)]">
+                  Read post
+                </span>
+                <span aria-hidden className="text-[var(--text-accent-aa)]">
+                  →
+                </span>
+              </div>
             ) : null}
           </div>
+          {isFeatured ? image : null}
         </>
       )}
     </article>

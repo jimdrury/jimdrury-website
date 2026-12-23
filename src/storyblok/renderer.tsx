@@ -10,18 +10,16 @@ import { CarouselBlok } from "@/bloks/CarouselBlok";
 import { CitedQuoteBlok } from "@/bloks/CitedQuoteBlok";
 import { ContentBandBlok } from "@/bloks/ContentBandBlok";
 import { DividerBlok } from "@/bloks/DividerBlok";
-import { FeatureBlok } from "@/bloks/FeatureBlok";
 import { GridBlok } from "@/bloks/GridBlok";
 import { GridItemBlok } from "@/bloks/GridItemBlok";
 import { HeroBlok } from "@/bloks/HeroBlok";
-import { HomeCTAsBlok } from "@/bloks/HomeCTAsBlok";
-import { HomeHeroBlok } from "@/bloks/HomeHeroBlok";
 import { ImageBlok } from "@/bloks/ImageBlok";
 import { MediaVideoLinkBlok } from "@/bloks/MediaVideoLinkBlok";
 import { MermaidBlok } from "@/bloks/MermaidBlok";
 import { PageBlok } from "@/bloks/PageBlok";
 import { PageHeaderBlok } from "@/bloks/PageHeaderBlok";
 import { PromptBlok } from "@/bloks/PromptBlok";
+import { ProofItemBlok } from "@/bloks/ProofItemBlok";
 import { PublicEventBlok } from "@/bloks/PublicEventBlok";
 import { PublicEventsBlok } from "@/bloks/PublicEventsBlok";
 import { RecentPostsBlok } from "@/bloks/RecentPostsBlok";
@@ -29,10 +27,11 @@ import { RichTextBlok } from "@/bloks/RichTextBlok";
 import { SectionBlok } from "@/bloks/SectionBlok";
 import { SimilarArticlesBlok } from "@/bloks/SimilarArticlesBlok";
 import { SnippetBlok } from "@/bloks/SnippetBlok";
-import { StatusBandBlok } from "@/bloks/StatusBandBlok";
+import { StatItemBlok } from "@/bloks/StatItemBlok";
+import { StatStripBlok } from "@/bloks/StatStripBlok";
+import { StreamBandBlok } from "@/bloks/StreamBandBlok";
+import { SummaryTrioBlok } from "@/bloks/SummaryTrioBlok";
 import { TableOfContentsBlok } from "@/bloks/TableOfContentsBlok";
-import { TickerBlok } from "@/bloks/TickerBlok";
-import { TickerWordBlok } from "@/bloks/TickerWordBlok";
 import { TypographyBlok } from "@/bloks/TypographyBlok";
 import { VerticalSpacingBlok } from "@/bloks/VerticalSpacingBlok";
 import {
@@ -41,7 +40,7 @@ import {
   createStoryContent,
 } from "@/storyblok/lib";
 
-export const BlokRenderer = createBlokRenderer({
+const blokComponents = {
   article: ArticleBlok,
   accolades: AccoladesBlok,
   award: AwardBlok,
@@ -53,12 +52,9 @@ export const BlokRenderer = createBlokRenderer({
   cited_quote: CitedQuoteBlok,
   content_band: ContentBandBlok,
   divider: DividerBlok,
-  feature: FeatureBlok,
   grid: GridBlok,
   grid_item: GridItemBlok,
   hero: HeroBlok,
-  home_ctas: HomeCTAsBlok,
-  home_hero: HomeHeroBlok,
   image: ImageBlok,
   media_video_link: MediaVideoLinkBlok,
   mermaid: MermaidBlok,
@@ -66,19 +62,25 @@ export const BlokRenderer = createBlokRenderer({
   page_header: PageHeaderBlok,
   recent_posts: RecentPostsBlok,
   prompt: PromptBlok,
+  proof_item: ProofItemBlok,
   public_event: PublicEventBlok,
   public_events: PublicEventsBlok,
   rich_text: RichTextBlok,
   section: SectionBlok,
   similar_articles: SimilarArticlesBlok,
   snippet: SnippetBlok,
-  status_band: StatusBandBlok,
+  stat_item: StatItemBlok,
+  stat_strip: StatStripBlok,
+  stream_band: StreamBandBlok,
+  summary_trio: SummaryTrioBlok,
   table_of_contents: TableOfContentsBlok,
-  ticker: TickerBlok,
-  ticker_word: TickerWordBlok,
   typography: TypographyBlok,
   vertical_spacing: VerticalSpacingBlok,
-});
+};
+
+export const REGISTERED_BLOK_COMPONENTS = new Set(Object.keys(blokComponents));
+
+export const BlokRenderer = createBlokRenderer(blokComponents);
 
 export const StoryContent = createStoryContent(BlokRenderer);
 export const RichText = createRichText(BlokRenderer);

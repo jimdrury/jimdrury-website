@@ -1,7 +1,10 @@
 import "server-only";
+import { draftMode } from "next/headers";
 import type { FC } from "react";
 
+import { BlogFilters } from "@/components/blog-filters";
 import { PageHeader } from "@/components/page-header";
+import { getBlogIndexArchive, getFeaturedBlogCategories } from "@/lib/blog";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
@@ -11,9 +14,11 @@ import {
 import { BlokRenderer, RichText } from "@/storyblok/renderer";
 
 type PageHeaderBlokData = SbBlokData & {
+  eyebrow?: string;
   badge?: SbBlokData[];
   title?: string;
   subtitle?: StoryblokRichTextNode;
+  show_filters?: boolean;
 };
 
 type PageHeaderBlokProps = StoryRenderProps & {
@@ -40,7 +45,7 @@ const hasRichTextContent = (
   });
 };
 
-export const PageHeaderBlok: FC<PageHeaderBlokProps> = ({
+export const PageHeaderBlok: FC<PageHeaderBlokProps> = async ({
   blok,
   pathname,
   story,
@@ -61,9 +66,30 @@ export const PageHeaderBlok: FC<PageHeaderBlokProps> = ({
     />
   ));
 
+  let filters = null;
+  if (blok.show_filters) {
+    const { isEnabled } = await draftMode();
+    const archive = await getBlogIndexArchive({
+      page: 1,
+      version: isEnabled ? "draft" : "published",
+    });
+    filters = (
+      <BlogFilters
+        categories={getFeaturedBlogCategories(archive.categories)}
+        total={archive.pagination.total}
+      />
+    );
+  }
+
   return (
     <div {...storyblokEditable(blok)}>
-      <PageHeader badge={badge} title={blok.title} subtitle={subtitle} />
+      <PageHeader
+        eyebrow={blok.eyebrow}
+        badge={badge}
+        title={blok.title}
+        subtitle={subtitle}
+        filters={filters}
+      />
     </div>
   );
 };

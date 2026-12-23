@@ -300,6 +300,7 @@ describe("createRichText", () => {
     const link = screen.getByRole("link", { name: "External" });
     expect(link).toHaveAttribute("href", "https://example.com/about");
     expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
     expect(link).not.toHaveAttribute("data-next-link");
   });
 

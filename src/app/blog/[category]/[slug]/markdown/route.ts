@@ -18,10 +18,14 @@ const GET = async (
   const slugValue = params.slug;
   const slug = typeof slugValue === "string" ? slugValue : "";
   const normalizedSlug = slug.trim();
+  const categoryValue = params.category;
+  const pathCategory =
+    typeof categoryValue === "string" ? categoryValue.trim() : "";
   const requestUrl = new URL(request.url);
-  const requestedCategory = requestUrl.searchParams.get("category")?.trim();
+  const queryCategory = requestUrl.searchParams.get("category")?.trim();
+  const requestedCategory = pathCategory || queryCategory;
 
-  if (!normalizedSlug) {
+  if (!normalizedSlug || !requestedCategory) {
     return new Response("Not Found", { status: 404 });
   }
 
@@ -41,7 +45,7 @@ const GET = async (
 
   const decision = decideMarkdownVisitorAccess({
     story,
-    requestedCategory: requestedCategory ?? null,
+    requestedCategory,
     slug: normalizedSlug,
     draft: isEnabled,
     canonicalCategory: story ? getDefaultStoryCategory(story) : null,

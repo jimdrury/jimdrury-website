@@ -9,12 +9,13 @@ export default nestable({
     text({
       name: "title",
       description: "Section heading (defaults to Recent Writing)",
-      default_value: "Recent Writing",
+      default_value: "Recent posts",
     }),
     number({
       name: "count",
-      description: "How many recent articles to show",
-      default_value: 3,
+      description:
+        "How many recent articles to show, including the featured lead post",
+      default_value: 5,
       min_value: 1,
       max_value: 12,
     }),

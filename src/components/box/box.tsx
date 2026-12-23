@@ -1,5 +1,6 @@
 import type { FC, ReactNode } from "react";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
+import { ON_ACTION_PRIMARY_CLASSNAME } from "@/lib/on-action-primary";
 import { cn } from "@/lib/utils";
 
 export type BoxSpacing = "none" | "xs" | "sm" | "md" | "lg" | "xl";
@@ -35,12 +36,12 @@ const marginClasses: Record<BoxSpacing, string> = {
 
 const backgroundColourClasses: Record<BoxBackgroundColour, string> = {
   none: "",
-  white: "bg-white",
-  light_grey: "bg-[var(--bg-secondary)]",
-  dark: "bg-zinc-800",
-  black: "bg-black",
-  yellow: "bg-[var(--bg-accent-yellow)]",
-  blue: "bg-[var(--bg-accent-blue)]",
+  white: "bg-[var(--bg-card)]",
+  light_grey: "bg-[var(--bg-deep)]",
+  dark: "bg-[var(--bg-canvas)]",
+  black: "bg-[var(--bg-void)]",
+  yellow: ON_ACTION_PRIMARY_CLASSNAME,
+  blue: "bg-[var(--bg-subtle)]",
 };
 
 const textColourClasses: Record<BoxTextColour, string> = {
@@ -58,14 +59,18 @@ export const Box: FC<BoxProps> = ({
   textColour = "default",
   ...props
 }) => {
+  const resolvedTextColour =
+    backgroundColour === "yellow" ? "default" : textColour;
+
   return (
     <div
       className={cn(
-        "rounded-md border-2 border-black shadow-[6px_6px_0_0_#000]",
+        "rounded-[12px] border border-[var(--border-subtle)]",
+        "[&_:is(h1,h2,h3,h4,h5,h6)]:mb-4 [&_:is(h1,h2,h3,h4,h5,h6)]:font-bold",
         paddingClasses[padding],
         marginClasses[margin],
         backgroundColourClasses[backgroundColour],
-        textColourClasses[textColour],
+        textColourClasses[resolvedTextColour],
         className,
       )}
       {...props}

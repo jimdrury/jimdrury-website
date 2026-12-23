@@ -10,6 +10,7 @@ import { StoryContent } from "@/storyblok/renderer";
 import { fetchStoryBySlug } from "../../_helpers/story";
 import { ArticleBreadcrumbJsonLd } from "../json-ld/article-breadcrumb-json-ld";
 import { ArticleJsonLd } from "../json-ld/article-json-ld";
+import { BlogIndexJsonLd } from "../json-ld/blog-index-json-ld";
 import { OrganizationJsonLd } from "../json-ld/organization-json-ld";
 import { PersonJsonLd } from "../json-ld/person-json-ld";
 import { StaticPageJsonLd } from "../json-ld/static-page-json-ld";
@@ -35,6 +36,7 @@ export const Render: FC<RenderProps> = async ({ storySlug, pathname }) => {
   const storyContent = (
     <>
       <StaticPageJsonLd story={story} storySlug={storySlug} />
+      <BlogIndexJsonLd storySlug={storySlug} pathname={pathname} />
       <ArticleJsonLd story={story} />
       <ArticleBreadcrumbJsonLd story={story} />
       <OrganizationJsonLd storySlug={storySlug} />

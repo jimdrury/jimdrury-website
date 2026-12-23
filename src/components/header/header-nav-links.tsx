@@ -3,9 +3,13 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { FC } from "react";
-import { HeaderCta, HeaderNavLink } from "./header";
+import { SiX } from "react-icons/si";
+import { HeaderNavLink } from "./header";
 
-const links = [{ href: "/blog", label: "Blog" }];
+const links = [
+  { href: "/blog", label: "Blog" },
+  { href: "/about", label: "About" },
+];
 
 const isActivePath = (pathname: string, href: string): boolean => {
   if (href === "/") {
@@ -25,11 +29,17 @@ export const HeaderNavLinks: FC = () => {
           <Link href={href}>{label}</Link>
         </HeaderNavLink>
       ))}
-      <HeaderCta asChild active={isActivePath(pathname, "/about")}>
-        <Link href="/about" prefetch={false}>
-          About
-        </Link>
-      </HeaderCta>
+      <li className="list-none">
+        <a
+          href="https://x.com/jim_drury"
+          target="_blank"
+          rel="noreferrer"
+          aria-label="X (@jim_drury)"
+          className="inline-flex items-center border-b-2 border-transparent pb-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
+        >
+          <SiX className="size-4" aria-hidden />
+        </a>
+      </li>
     </>
   );
 };

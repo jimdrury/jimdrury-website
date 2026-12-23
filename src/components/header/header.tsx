@@ -1,6 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import type { FC, ReactNode } from "react";
-import { Button } from "@/components/button";
+import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 
@@ -12,12 +12,19 @@ export const Header: FC<HeaderProps> = ({ className, children, ...props }) => {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 flex items-center justify-between gap-3 border-b-[3px] border-[var(--fg-primary)] bg-[var(--bg-primary)] px-3 py-3 sm:px-4 sm:py-5 lg:px-12",
+        "sticky top-0 z-50 bg-[var(--bg-void)]/90 backdrop-blur-md",
         className,
       )}
       {...props}
     >
-      {children}
+      <div
+        className={cn(
+          "flex h-14 items-center justify-between gap-3 md:h-[76px]",
+          HERO_CONTENT_INNER_CLASS,
+        )}
+      >
+        {children}
+      </div>
     </header>
   );
 };
@@ -39,7 +46,7 @@ export const HeaderLogo: FC<HeaderLogoProps> = ({
     <Comp
       href={asChild || !href ? undefined : href}
       className={cn(
-        "font-[family-name:var(--font-anton)] text-[1.65rem] leading-none tracking-tight text-[var(--fg-primary)] focus-visible:focus-ring sm:text-[2rem]",
+        "inline-flex items-baseline font-[family-name:var(--font-bricolage)] text-[16px] font-extrabold tracking-[-0.3px] text-[var(--text-primary)] focus-visible:focus-ring md:text-[22px] md:tracking-[-0.5px]",
         className,
       )}
       {...props}
@@ -60,7 +67,7 @@ export const HeaderNav: FC<HeaderNavProps> = ({
 }) => {
   return (
     <nav className={className} {...props}>
-      <ul className="flex items-center gap-3 sm:gap-8">{children}</ul>
+      <ul className="flex items-center gap-[18px] md:gap-8">{children}</ul>
     </nav>
   );
 };
@@ -83,10 +90,10 @@ export const HeaderNavLink: FC<HeaderNavLinkProps> = ({
     <li className="list-none">
       <Comp
         className={cn(
-          "text-xs font-bold uppercase tracking-[1px] text-[var(--fg-primary)] transition-opacity focus-visible:focus-ring-sm sm:text-sm",
+          "inline-flex items-center border-b-2 pb-1 font-[family-name:var(--font-instrument)] text-[15px] focus-visible:focus-ring-sm md:text-[16px]",
           active
-            ? "opacity-100 underline decoration-[3px] underline-offset-4"
-            : "opacity-70 hover:opacity-100",
+            ? "border-[var(--action-primary)] font-semibold text-[var(--text-primary)]"
+            : "border-transparent font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]",
           className,
         )}
         aria-current={active ? "page" : undefined}
@@ -111,24 +118,14 @@ export const HeaderCta: FC<HeaderCtaProps> = ({
   children,
   ...props
 }) => {
-  const Comp = asChild ? Slot : "a";
-
   return (
-    <li className="list-none">
-      <Button
-        asChild
-        variant="highlight"
-        className={cn(
-          "px-3 py-2 text-xs uppercase sm:px-6 sm:py-3 sm:text-sm",
-          active &&
-            "ring-2 ring-[var(--fg-primary)] ring-offset-2 ring-offset-[var(--bg-primary)]",
-          className,
-        )}
-      >
-        <Comp aria-current={active ? "page" : undefined} {...props}>
-          {children}
-        </Comp>
-      </Button>
-    </li>
+    <HeaderNavLink
+      asChild={asChild}
+      active={active}
+      className={className}
+      {...props}
+    >
+      {children}
+    </HeaderNavLink>
   );
 };

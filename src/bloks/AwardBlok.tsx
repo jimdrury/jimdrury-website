@@ -1,6 +1,6 @@
 import "server-only";
 import type { FC } from "react";
-import { Award, type AwardColour, type AwardIcon } from "@/components/award";
+import { Award } from "@/components/award";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
@@ -10,10 +10,9 @@ import {
 import { RichText } from "@/storyblok/renderer";
 
 type AwardBlokData = SbBlokData & {
-  icon?: AwardIcon;
+  year?: string;
   title?: string;
   company?: string;
-  colour?: AwardColour;
   description?: StoryblokRichTextNode;
 };
 
@@ -22,17 +21,16 @@ type AwardBlokProps = StoryRenderProps & {
 };
 
 export const AwardBlok: FC<AwardBlokProps> = ({ blok, pathname, story }) => {
-  if (!blok.icon || !blok.title) {
+  if (!blok.title) {
     return null;
   }
 
   return (
     <Award
       {...storyblokEditable(blok)}
-      icon={blok.icon}
+      year={blok.year}
       title={blok.title}
       company={blok.company}
-      colour={blok.colour}
     >
       {blok.description && (
         <RichText doc={blok.description} pathname={pathname} story={story} />

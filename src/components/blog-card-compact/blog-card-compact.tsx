@@ -4,6 +4,7 @@ import type { FC } from "react";
 import { Badge } from "@/components/badge";
 import { Typography } from "@/components/typography";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
+import { formatCategoryLabel } from "@/lib/format-category-label";
 import { cn } from "@/lib/utils";
 
 export interface BlogCardCompactProps
@@ -53,14 +54,14 @@ export const BlogCardCompact: FC<BlogCardCompactProps> = ({
   return (
     <article
       className={cn(
-        "relative flex h-full flex-col overflow-hidden rounded-lg border-[3px] border-[var(--fg-primary)] bg-white text-[var(--fg-primary)] shadow-[6px_6px_0_0_var(--fg-primary)]",
+        "relative flex h-full flex-col overflow-hidden rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)]",
         className,
       )}
       {...props}
     >
       {imageSrc ? (
         <div className="relative w-full shrink-0">
-          <div className="h-[140px] w-full overflow-hidden bg-zinc-100">
+          <div className="h-[140px] w-full overflow-hidden bg-[var(--bg-deep)]">
             <Image
               src={imageSrc}
               alt={imageAlt ?? title}
@@ -77,7 +78,7 @@ export const BlogCardCompact: FC<BlogCardCompactProps> = ({
               variant="highlight"
               className="absolute bottom-[-10px] left-4 z-10"
             >
-              {category}
+              {formatCategoryLabel(category)}
             </Badge>
           ) : null}
         </div>
@@ -87,23 +88,25 @@ export const BlogCardCompact: FC<BlogCardCompactProps> = ({
           <div className="h-0.5 shrink-0" aria-hidden />
         ) : category ? (
           <Badge variant="highlight" className="w-fit">
-            {category}
+            {formatCategoryLabel(category)}
           </Badge>
         ) : null}
         {date ? (
           <time
             dateTime={dateTime}
-            className="font-[family-name:var(--font-inter)] text-[12px] font-bold tracking-[1.5px] text-[var(--fg-secondary)]"
+            className="font-[family-name:var(--font-jetbrains)] text-[12px] font-bold tracking-[1.5px] text-[var(--text-muted)]"
           >
             {date}
           </time>
         ) : null}
-        <h3 className="line-clamp-2 font-[family-name:var(--font-anton)] text-[22px] font-bold leading-[30px] tracking-[0.5px] text-[var(--fg-primary)]">
+        <h3 className="line-clamp-2 font-[family-name:var(--font-bricolage)] text-[22px] font-extrabold leading-[30px] text-[var(--text-primary)]">
           {titleNode}
         </h3>
         {excerpt ? (
           <Typography size="sm" asChild>
-            <p className="line-clamp-3 text-[var(--fg-secondary)]">{excerpt}</p>
+            <p className="line-clamp-3 text-[var(--text-secondary)]">
+              {excerpt}
+            </p>
           </Typography>
         ) : null}
       </div>

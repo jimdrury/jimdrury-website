@@ -48,6 +48,10 @@ vi.mock("@/lib/blog", () => ({
   getStoryDateTime: mocks.getStoryDateTime,
 }));
 
+vi.mock("@/lib/read-time", () => ({
+  estimateReadTime: () => 5,
+}));
+
 vi.mock("@/lib/seo", () => ({
   getArticlesWithPath: mocks.getArticlesWithPath,
 }));
@@ -102,14 +106,16 @@ describe("RecentPostsBlok", () => {
     });
 
     expect(container.querySelector("section")).toHaveClass(
-      "bg-[var(--bg-secondary)]",
-      "py-8",
-      "md:py-12",
+      "bg-[var(--bg-deep)]",
     );
     expect(screen.getAllByRole("img", { name: "Cover" })).toHaveLength(2);
     expect(screen.getAllByRole("img", { name: "Cover" })[0]).toHaveAttribute(
       "src",
-      "https://a.storyblok.com/f/1/800x600/img.jpg",
+      "https://a.storyblok.com/f/1/800x600/img.jpg/m/1632x820/filters:quality(80)",
+    );
+    expect(screen.getAllByRole("img", { name: "Cover" })[1]).toHaveAttribute(
+      "src",
+      "https://a.storyblok.com/f/1/800x600/img.jpg/m/768x164/filters:quality(80)",
     );
     expect(screen.getAllByRole("img", { name: "Cover" })[0]).toHaveAttribute(
       "fetchpriority",
@@ -119,16 +125,10 @@ describe("RecentPostsBlok", () => {
       "href",
       "/blog/nextjs/first-post",
     );
-    expect(screen.getByRole("link", { name: "View all →" })).toHaveAttribute(
-      "href",
-      "/blog",
-    );
     expect(
-      screen.getByRole("heading", { level: 2, name: "Recent Writing" }),
-    ).toHaveClass("text-[36px]", "font-bold");
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Recent Writing" }),
-    ).not.toHaveClass("text-[48px]", "uppercase");
+      screen.getByRole("link", { name: "View all posts →" }),
+    ).toHaveAttribute("href", "/blog");
+    expect(screen.getByText("Recent Writing")).toBeInTheDocument();
     expect(mocks.getBlogIndexArchive).toHaveBeenCalledWith({
       page: 1,
       version: "published",

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { FC } from "react";
-import type { IconType } from "react-icons";
-import { FaGithub, FaLinkedinIn } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { FaLinkedinIn } from "react-icons/fa";
+import { SiGithub, SiX } from "react-icons/si";
+import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
+import type { IconReference } from "@/lib/icon-ref";
 import { cn } from "@/lib/utils";
 
 export interface SiteFooterProps
@@ -14,22 +15,22 @@ export interface SiteFooterProps
 const SOCIAL_LINKS: ReadonlyArray<{
   href: string;
   label: string;
-  IconComponent: IconType;
+  Icon: IconReference;
 }> = [
   {
-    href: "https://linked.in/jimdrury",
+    href: "https://www.linkedin.com/in/jimdrury",
     label: "LinkedIn",
-    IconComponent: FaLinkedinIn,
+    Icon: FaLinkedinIn,
   },
   {
     href: "https://x.com/jim_drury",
-    label: "X",
-    IconComponent: FaXTwitter,
+    label: "X (@jim_drury)",
+    Icon: SiX,
   },
   {
     href: "https://github.com/jimdrury",
     label: "GitHub",
-    IconComponent: FaGithub,
+    Icon: SiGithub,
   },
 ];
 
@@ -40,43 +41,58 @@ export const SiteFooter: FC<SiteFooterProps> = ({
 }) => {
   return (
     <footer
-      className={cn(
-        "flex flex-col items-center gap-4 bg-[var(--fg-primary)] px-5 py-5 text-[var(--fg-inverse)] lg:flex-row lg:justify-between lg:gap-6 lg:px-12 lg:py-6",
-        className,
-      )}
+      className={cn("relative bg-[var(--bg-void)] py-10 md:py-12", className)}
       {...props}
     >
-      <nav aria-label="Social links">
-        <ul className="flex items-center gap-4 sm:gap-5">
-          {SOCIAL_LINKS.map(({ href, label, IconComponent }) => (
-            <li key={href} className="list-none">
-              <a
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                className="inline-flex text-[var(--fg-inverse)] transition-opacity hover:opacity-80 focus-visible:focus-ring-sm"
-              >
-                <IconComponent className="size-[18px] sm:size-5" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
-      <div className="flex flex-col items-center gap-1 text-center lg:flex-1">
-        <p className="font-[family-name:var(--font-geist-mono)] text-xs font-semibold uppercase tracking-[2px] sm:text-sm">
-          Jim Drury &copy; {currentYear}
-        </p>
-        <p className="font-[family-name:var(--font-anton)] text-lg uppercase tracking-[2px] sm:text-xl">
-          Built with boldness.
-        </p>
-      </div>
-      <Link
-        href="/legal/privacy-policy"
-        className="font-[family-name:var(--font-geist-mono)] text-xs font-semibold tracking-[2px] text-[var(--fg-inverse)] transition-opacity hover:opacity-80 focus-visible:focus-ring-sm sm:text-sm"
+      <div
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-px bg-[var(--border-subtle)]"
+      />
+      <div
+        className={cn(
+          "flex flex-col gap-8 md:flex-row md:items-center md:justify-between",
+          HERO_CONTENT_INNER_CLASS,
+        )}
       >
-        Privacy Policy
-      </Link>
+        <div className="flex flex-col gap-2">
+          <p className="font-[family-name:var(--font-bricolage)] text-[20px] font-extrabold text-[var(--text-primary)]">
+            JIMDRURY
+            <span className="text-[22px] text-[var(--text-headline)]">.</span>
+          </p>
+          <p className="font-[family-name:var(--font-instrument)] text-sm text-[var(--text-secondary)]">
+            Speaker, Creator, Strategist & Technologist.
+          </p>
+          <p className="font-[family-name:var(--font-instrument)] text-sm text-[var(--text-muted)]">
+            © {currentYear} Jim Drury{" "}
+            <span aria-hidden className="px-1">
+              /
+            </span>{" "}
+            <Link
+              href="/legal/privacy-policy"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
+            >
+              Privacy Policy
+            </Link>
+          </p>
+        </div>
+        <nav aria-label="Social links">
+          <ul className="flex flex-wrap items-center gap-4">
+            {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+              <li key={href} className="list-none">
+                <a
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="inline-flex size-9 items-center justify-center text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
+                >
+                  <Icon className="size-5" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
     </footer>
   );
 };

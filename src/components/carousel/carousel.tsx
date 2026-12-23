@@ -54,21 +54,21 @@ export const Carousel: FC<CarouselProps> = ({
   return (
     <section
       className={cn(
-        "rounded-md border-2 border-black bg-lime-200 p-4 shadow-[6px_6px_0_0] sm:p-6",
+        "rounded-[12px] border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 sm:p-6",
         className,
       )}
       {...props}
     >
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-balance font-mono text-lg font-black uppercase tracking-wide sm:text-xl">
+        <h2 className="text-balance font-[family-name:var(--font-bricolage)] text-lg font-extrabold sm:text-xl">
           {title}
         </h2>
-        <p className="rounded-md border-2 border-black bg-yellow-300 px-2 py-1 font-mono text-xs font-bold uppercase tracking-wide">
+        <p className="rounded-[8px] bg-[var(--action-primary)] px-2 py-1 font-[family-name:var(--font-jetbrains)] text-xs font-bold uppercase tracking-wide text-black">
           Slide {activeIndex + 1} / {totalSlides}
         </p>
       </header>
 
-      <div className="overflow-hidden rounded-md border-2 border-black bg-white shadow-[4px_4px_0_0]">
+      <div className="overflow-hidden rounded-[8px] border border-[var(--border-subtle)] bg-[var(--bg-deep)]">
         <div
           className="flex transition-transform duration-300 ease-out"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
@@ -87,7 +87,7 @@ export const Carousel: FC<CarouselProps> = ({
             <button
               type="button"
               onClick={goToPrevious}
-              className="cursor-pointer rounded-md border-2 border-black bg-blue-300 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wide shadow-[4px_4px_0_0] transition-transform hover:-translate-y-0.5"
+              className="cursor-pointer rounded-[8px] bg-[var(--action-primary)] px-4 py-2 font-[family-name:var(--font-jetbrains)] text-xs font-bold uppercase tracking-wide text-black"
               aria-label="Show previous slide"
             >
               Prev
@@ -95,7 +95,7 @@ export const Carousel: FC<CarouselProps> = ({
             <button
               type="button"
               onClick={goToNext}
-              className="cursor-pointer rounded-md border-2 border-black bg-pink-300 px-4 py-2 font-mono text-xs font-bold uppercase tracking-wide shadow-[4px_4px_0_0] transition-transform hover:-translate-y-0.5"
+              className="cursor-pointer rounded-[8px] bg-[var(--action-secondary)] px-4 py-2 font-[family-name:var(--font-jetbrains)] text-xs font-bold uppercase tracking-wide text-black"
               aria-label="Show next slide"
             >
               Next
@@ -113,8 +113,10 @@ export const Carousel: FC<CarouselProps> = ({
                   key={slides[index].id}
                   onClick={() => setActiveIndex(index)}
                   className={cn(
-                    "size-4 cursor-pointer rounded-sm border-2 border-black transition-transform hover:-translate-y-0.5",
-                    isActive ? "bg-black" : "bg-white",
+                    "size-4 cursor-pointer rounded-full border border-[var(--border-subtle)]",
+                    isActive
+                      ? "bg-[var(--action-primary)]"
+                      : "bg-[var(--bg-deep)]",
                   )}
                   aria-label={`Go to slide ${index + 1}`}
                   aria-current={isActive}

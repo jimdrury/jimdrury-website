@@ -1,9 +1,12 @@
 import "server-only";
 import { draftMode } from "next/headers";
 import type { FC, ReactNode } from "react";
+import { ArticleAuthor } from "@/components/article-author";
 import { ArticleHero } from "@/components/article-hero";
 import { ArticleNavigation } from "@/components/article-navigation";
+import { ArticleShare } from "@/components/article-share";
 import { ArticleStats } from "@/components/article-stats";
+import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { SimilarArticles } from "@/components/similar-articles";
 import { TableOfContents } from "@/components/table-of-contents";
 import { Typography } from "@/components/typography";
@@ -11,6 +14,7 @@ import { estimateReadTime } from "@/lib/read-time";
 import { getArticleStructuredData } from "@/lib/seo";
 import { getSimilarArticleItems } from "@/lib/similar-articles";
 import { asBlogStory } from "@/lib/story-render-context";
+import { cn } from "@/lib/utils";
 import { sanitizeStoryblokFocusValue } from "@/storyblok/asset-focus";
 import { transformStoryblokImage } from "@/storyblok/image-transform";
 import {
@@ -21,8 +25,8 @@ import {
 import { BlokRenderer } from "@/storyblok/renderer";
 import type { StoryblokAsset } from "@/storyblok/types";
 
-const HERO_WIDTH = 1920;
-const HERO_HEIGHT = 1080;
+const HERO_WIDTH = 2592;
+const HERO_HEIGHT = 1120;
 const HERO_QUALITY = 80;
 
 type ImageBlokData = SbBlokData & {
@@ -92,6 +96,8 @@ export const ArticleBlok: FC<ArticleBlokProps> = async ({
   const version = isEnabled ? "draft" : "published";
   const postContent = blok.post_content;
   const hasPostContent = Boolean(postContent && postContent.length > 0);
+  const shareUrl = structured?.canonicalUrl ?? "";
+  const shareTitle = title ?? currentStory?.name ?? "";
   const similarItems =
     !hasPostContent && currentStory
       ? await getSimilarArticleItems({
@@ -190,14 +196,31 @@ export const ArticleBlok: FC<ArticleBlokProps> = async ({
             excerpt={excerpt}
             categories={categories}
             publishedAt={publishedAt}
+            publishedLabel={
+              publishedAt
+                ? new Intl.DateTimeFormat("en-GB", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "UTC",
+                  })
+                    .format(new Date(publishedAt))
+                    .toUpperCase()
+                : undefined
+            }
             readTime={readTime}
             markExcerptAsDescription={markExcerptAsDescription}
           />
         ) : (
-          <div className="container mx-auto px-5 lg:px-12 2xl:max-w-6xl">
+          <div className="mx-auto w-full max-w-[1440px] px-5 md:px-10 lg:px-[72px]">
             <div className="article-headline">
-              <Typography asChild size="3xl">
-                <h1 itemProp="headline">{title}</h1>
+              <Typography asChild size="6xl">
+                <h1
+                  className="!text-[var(--text-headline)]"
+                  itemProp="headline"
+                >
+                  {title}
+                </h1>
               </Typography>
             </div>
             {excerpt ? (
@@ -221,54 +244,70 @@ export const ArticleBlok: FC<ArticleBlokProps> = async ({
             />
           </div>
         ))}
-      <div className="container mx-auto mt-8 flex flex-col gap-6 px-5 lg:mt-28 lg:flex-row lg:items-start lg:gap-12 lg:pb-12 lg:pt-16 2xl:max-w-6xl xl:px-0">
-        <div className="lg:hidden">
-          {renderRail(
-            blok.pre_content,
-            <TableOfContents story={currentStory} />,
-            {
-              pathname,
-              story,
-            },
+      <div className="w-full border-t border-[var(--border-subtle)] bg-[var(--bg-deep)]">
+        <div
+          className={cn(
+            "flex flex-col gap-5 py-10 lg:flex-row lg:items-start lg:gap-24 lg:py-[68px]",
+            HERO_CONTENT_INNER_CLASS,
           )}
-        </div>
-        <section
-          className="min-w-0 flex-1 space-y-4 lg:pb-4"
-          itemProp="articleBody"
         >
-          {blok.body?.map((nestedBlok) => (
-            <BlokRenderer
-              blok={nestedBlok}
-              key={nestedBlok._uid}
-              pathname={pathname}
-              story={story}
+          <div className="flex flex-col gap-4 lg:hidden">
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <ArticleAuthor variant="compact" />
+              <ArticleShare
+                title={shareTitle}
+                url={shareUrl}
+                variant="compact"
+              />
+            </div>
+            {renderRail(
+              blok.pre_content,
+              <TableOfContents story={currentStory} />,
+              {
+                pathname,
+                story,
+              },
+            )}
+          </div>
+          <section
+            className="min-w-0 flex-1 space-y-5 lg:pb-4"
+            itemProp="articleBody"
+          >
+            {blok.body?.map((nestedBlok) => (
+              <BlokRenderer
+                blok={nestedBlok}
+                key={nestedBlok._uid}
+                pathname={pathname}
+                story={story}
+              />
+            ))}
+          </section>
+          <aside className="relative hidden w-[420px] shrink-0 pl-9 lg:block lg:self-start">
+            <div
+              aria-hidden
+              className="absolute inset-y-0 left-0 w-px bg-[var(--border-subtle)]"
             />
-          ))}
-        </section>
-        <aside className="hidden w-[360px] shrink-0 space-y-8 lg:block lg:self-start">
-          {renderRail(
-            blok.pre_content,
-            <TableOfContents story={currentStory} />,
-            {
-              pathname,
-              story,
-            },
-          )}
-          {renderRail(postContent, <SimilarArticles items={similarItems} />, {
-            pathname,
-            story,
-          })}
-        </aside>
-      </div>
-      <div className="container mx-auto mt-8 px-5 pb-6 lg:hidden lg:px-12 2xl:max-w-6xl">
-        {renderRail(postContent, <SimilarArticles items={similarItems} />, {
-          pathname,
-          story,
-        })}
+            {renderRail(
+              blok.pre_content,
+              <TableOfContents story={currentStory} />,
+              {
+                pathname,
+                story,
+              },
+            )}
+            <ArticleAuthor />
+            <ArticleShare title={shareTitle} url={shareUrl} />
+          </aside>
+        </div>
       </div>
       {currentStory ? (
         <ArticleNavigation currentStory={currentStory} version={version} />
       ) : null}
+      {hasPostContent ? (
+        renderRail(postContent, null, { pathname, story })
+      ) : (
+        <SimilarArticles items={similarItems} />
+      )}
     </article>
   );
 };

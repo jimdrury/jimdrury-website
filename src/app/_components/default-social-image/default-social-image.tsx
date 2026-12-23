@@ -17,8 +17,8 @@ export const DefaultSocialImage: FC = () => {
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#fefefe",
-        color: "#1e1e1e",
+        background: "#000f1b",
+        color: "#fffaf3",
         padding: "56px",
       }}
     >
@@ -26,15 +26,13 @@ export const DefaultSocialImage: FC = () => {
         style={{
           display: "flex",
           alignSelf: "flex-start",
-          padding: "12px 18px",
-          background: "#f386a1",
-          border: "1px solid #1e1e1e",
           fontSize: 28,
-          fontWeight: 700,
+          fontWeight: 800,
           letterSpacing: "-0.03em",
         }}
       >
-        Jim Drury
+        JIMDRURY
+        <span style={{ color: "#fe6700" }}>.</span>
       </div>
       <div
         style={{
@@ -48,9 +46,10 @@ export const DefaultSocialImage: FC = () => {
           style={{
             display: "flex",
             fontSize: 72,
-            fontWeight: 700,
+            fontWeight: 800,
             lineHeight: 0.95,
             letterSpacing: "-0.04em",
+            color: "#fe6700",
           }}
         >
           Head of Platform Innovation
@@ -61,7 +60,7 @@ export const DefaultSocialImage: FC = () => {
             fontSize: 32,
             fontWeight: 600,
             lineHeight: 1.25,
-            color: "#374151",
+            color: "#cdeff5",
           }}
         >
           Next.js, TypeScript, and agentic engineering

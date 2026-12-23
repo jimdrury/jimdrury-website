@@ -66,9 +66,9 @@ export const PaginatedList: FC<PaginatedListProps> = ({
           onClick={() => goToPage(currentPage - 1)}
           aria-label="Previous page"
           className={cn(
-            "inline-flex size-11 items-center justify-center rounded-lg border-[3px] border-[var(--fg-primary)] font-bold shadow-[4px_4px_0_0_var(--fg-primary)] transition-[background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-transparent focus-visible:outline-offset-2 focus-visible:focus-ring-sm",
+            "inline-flex size-11 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] font-bold text-[var(--text-primary)] focus-visible:focus-ring-sm",
             canGoPrev
-              ? "cursor-pointer bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] hover:shadow-[2px_2px_0_0_var(--fg-primary)]"
+              ? "cursor-pointer bg-[var(--bg-card)] hover:bg-[var(--bg-canvas)]"
               : "cursor-not-allowed opacity-40",
           )}
         >
@@ -83,10 +83,10 @@ export const PaginatedList: FC<PaginatedListProps> = ({
             aria-label={`Page ${pageIndex + 1}`}
             aria-current={pageIndex === currentPage ? "page" : undefined}
             className={cn(
-              "inline-flex size-11 items-center justify-center rounded-lg border-[3px] border-[var(--fg-primary)] font-[family-name:var(--font-geist-mono)] text-sm font-bold transition-[background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-transparent focus-visible:outline-offset-2 focus-visible:focus-ring-sm",
+              "inline-flex size-11 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] font-[family-name:var(--font-jetbrains)] text-sm font-bold text-[var(--text-primary)] transition-[background-color] focus-visible:focus-ring-sm",
               pageIndex === currentPage
-                ? "bg-[var(--fg-primary)] text-[var(--fg-inverse)] shadow-[4px_4px_0_0_var(--fg-primary)]"
-                : "cursor-pointer bg-[var(--bg-primary)] shadow-[4px_4px_0_0_var(--fg-primary)] hover:bg-[var(--bg-secondary)] hover:shadow-[2px_2px_0_0_var(--fg-primary)]",
+                ? "bg-[var(--action-primary)] text-black"
+                : "cursor-pointer bg-[var(--bg-card)] hover:bg-[var(--bg-canvas)]",
             )}
           >
             {pageIndex + 1}
@@ -99,9 +99,9 @@ export const PaginatedList: FC<PaginatedListProps> = ({
           onClick={() => goToPage(currentPage + 1)}
           aria-label="Next page"
           className={cn(
-            "inline-flex size-11 items-center justify-center rounded-lg border-[3px] border-[var(--fg-primary)] font-bold shadow-[4px_4px_0_0_var(--fg-primary)] transition-[background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-transparent focus-visible:outline-offset-2 focus-visible:focus-ring-sm",
+            "inline-flex size-11 items-center justify-center rounded-[8px] border border-[var(--border-subtle)] font-bold text-[var(--text-primary)] focus-visible:focus-ring-sm",
             canGoNext
-              ? "cursor-pointer bg-[var(--bg-primary)] hover:bg-[var(--bg-secondary)] hover:shadow-[2px_2px_0_0_var(--fg-primary)]"
+              ? "cursor-pointer bg-[var(--bg-card)] hover:bg-[var(--bg-canvas)]"
               : "cursor-not-allowed opacity-40",
           )}
         >

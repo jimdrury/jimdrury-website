@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { buildContentSecurityPolicy } from "./content-security-policy";
 
@@ -36,5 +38,21 @@ describe("buildContentSecurityPolicy", () => {
       .find((header) => header.key === "Content-Security-Policy");
 
     expect(csp?.value).toBe(productionPolicy);
+  });
+
+  it("does not let vercel.json replace the Next.js CSP", () => {
+    const vercelConfig = JSON.parse(
+      readFileSync(resolve(process.cwd(), "vercel.json"), "utf8"),
+    ) as {
+      headers?: Array<{
+        headers?: Array<{ key: string; value: string }>;
+      }>;
+    };
+
+    const vercelCsp = vercelConfig.headers
+      ?.flatMap((entry) => entry.headers ?? [])
+      .find((header) => header.key === "Content-Security-Policy");
+
+    expect(vercelCsp).toBeUndefined();
   });
 });

@@ -5,8 +5,8 @@ import {
   getDefaultStoryCategory,
   getFeaturedImageAsset,
   getStoryDateTime,
-  parseStoryblokImageDimensions,
 } from "@/lib/blog";
+import { cropBlogCardImage } from "@/lib/blog-card-image";
 import { getArticlePath } from "@/lib/seo";
 import { getLatestArticlesSeed } from "@/storyblok/blog-listings";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
@@ -119,8 +119,7 @@ export const getSimilarArticleItems = async ({
     }
 
     const featuredImage = getFeaturedImageAsset(story.content.featured_image);
-    const imageSrc = featuredImage?.filename;
-    const imageDimensions = parseStoryblokImageDimensions(imageSrc);
+    const imageCrop = cropBlogCardImage(featuredImage, "default");
 
     return [
       {
@@ -129,10 +128,10 @@ export const getSimilarArticleItems = async ({
         excerpt: story.content.excerpt?.trim(),
         publishedAt: formatStoryDate(story),
         dateTime: getStoryDateTime(story),
-        imageSrc,
+        imageSrc: imageCrop?.src,
         imageAlt: featuredImage?.alt || story.name,
-        imageWidth: imageDimensions?.width,
-        imageHeight: imageDimensions?.height,
+        imageWidth: imageCrop?.width,
+        imageHeight: imageCrop?.height,
         category: getDefaultStoryCategory(story) ?? undefined,
       },
     ];

@@ -18,7 +18,6 @@
     "schema:sync": "node scripts/sync-component-schema.mjs"
   },
   "dependencies": {
-    "@fontsource/geist": "^5.3.1",
     "@jimdrury/storyblok-component-schema": "0.7.1",
     "@radix-ui/react-slot": "^1.5.4",
     "@storyblok/js": "^6.6.0",

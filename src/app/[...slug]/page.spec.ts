@@ -99,6 +99,24 @@ describe("bare /blog/[slug] route", () => {
     });
   });
 
+  it("emits article metadata for a released bare article URL", async () => {
+    fetchStoryBySlugMock.mockResolvedValue({
+      ...futureArticle("mcp-tools-as-processes"),
+      name: "MCP tools",
+      first_published_at: "2020-01-01T00:00:00.000Z",
+      tag_list: ["ai"],
+    });
+
+    await expect(
+      generateMetadata(pageProps(["blog", "mcp-tools-as-processes"])),
+    ).resolves.toMatchObject({
+      title: "MCP tools",
+      alternates: {
+        canonical: "/blog/ai/mcp-tools-as-processes",
+      },
+    });
+  });
+
   it("renders a released article and a non-article page", async () => {
     fetchStoryBySlugMock.mockResolvedValue({
       ...futureArticle("mcp-tools-as-processes"),

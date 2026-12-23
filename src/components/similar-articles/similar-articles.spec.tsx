@@ -9,7 +9,7 @@ describe("SimilarArticles", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("renders homepage compact cards for each item", () => {
+  it("renders a card grid for each item", () => {
     render(
       <SimilarArticles
         items={[
@@ -28,14 +28,10 @@ describe("SimilarArticles", () => {
     );
 
     expect(
-      screen.getByRole("heading", { level: 2, name: "Similar Articles" }),
+      screen.getByRole("heading", { level: 2, name: "Similar posts" }),
     ).toBeInTheDocument();
     expect(screen.getByRole("article")).toBeInTheDocument();
-    expect(screen.getByText("nextjs")).toHaveClass(
-      "absolute",
-      "bottom-[-10px]",
-      "left-4",
-    );
+    expect(screen.getByText("Next.js")).toBeInTheDocument();
     expect(
       screen.getByText("September 19, 2026").closest("time"),
     ).toHaveAttribute("datetime", "2026-09-19");
@@ -43,12 +39,9 @@ describe("SimilarArticles", () => {
       "href",
       "/blog/nextjs/webmcp",
     );
-    expect(
-      screen.getByText("Discovery without an install."),
-    ).toBeInTheDocument();
   });
 
-  it("uses the homepage card spacing between items", () => {
+  it("uses a three-column grid for the cards", () => {
     render(
       <SimilarArticles
         items={[
@@ -65,26 +58,10 @@ describe("SimilarArticles", () => {
     );
 
     expect(screen.getByRole("list")).toHaveClass(
-      "space-y-4",
-      "md:space-y-8",
-      "lg:space-y-10",
+      "grid",
+      "grid-cols-1",
+      "md:grid-cols-2",
+      "lg:grid-cols-3",
     );
-  });
-
-  it("uses the heading font for the section title", () => {
-    render(
-      <SimilarArticles
-        items={[
-          {
-            href: "/blog/nextjs/one",
-            title: "One",
-          },
-        ]}
-      />,
-    );
-
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Similar Articles" }),
-    ).toHaveClass("font-[family-name:var(--font-anton)]");
   });
 });

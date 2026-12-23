@@ -1,14 +1,10 @@
 import type { FC } from "react";
-import { FaAngleDoubleDown } from "react-icons/fa";
-import { FiChevronDown } from "react-icons/fi";
-import { Link } from "@/components/link";
-import { Typography } from "@/components/typography";
-import { cn } from "@/lib/utils";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
 import {
   getTableOfContentsHeadings,
   type TocHeadingLevel,
 } from "@/storyblok/table-of-contents";
+import { TableOfContentsList } from "./table-of-contents-list";
 
 export interface TableOfContentsProps {
   maxHeadingLevel?: TocHeadingLevel;
@@ -17,89 +13,49 @@ export interface TableOfContentsProps {
 
 const headingDepthOrder: TocHeadingLevel[] = ["h2", "h3", "h4"];
 
-const indentByLevel: Record<TocHeadingLevel, string | undefined> = {
-  h2: undefined,
-  h3: "pl-6",
-  h4: "pl-10",
+const formatSectionCount = (count: number): string => {
+  return `${count} ${count === 1 ? "section" : "sections"}`;
 };
 
 export const TableOfContents: FC<TableOfContentsProps> = ({
-  maxHeadingLevel = "h3",
+  maxHeadingLevel = "h2",
   story,
 }) => {
   const allHeadings = getTableOfContentsHeadings(story);
 
   const maxIndex = headingDepthOrder.indexOf(maxHeadingLevel);
   const allowedLevels = new Set(headingDepthOrder.slice(0, maxIndex + 1));
-  const headings = allHeadings.filter((h) => allowedLevels.has(h.level));
+  const headings = allHeadings.filter((heading) =>
+    allowedLevels.has(heading.level),
+  );
 
   if (headings.length === 0) {
     return null;
   }
 
   return (
-    <section className="rounded-md border-[3px] border-black bg-[var(--bg-secondary)] p-4 shadow-[4px_4px_0_0_var(--fg-primary)] md:p-6">
-      <details className="group lg:hidden" open>
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
-          <Typography asChild size="3xl" textTransform="uppercase" aria-hidden>
-            <h2>On This Page</h2>
-          </Typography>
-          <FiChevronDown
+    <section>
+      <details className="group rounded-[8px] bg-[var(--border-subtle)] p-px lg:hidden">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-[7px] bg-[var(--bg-card)] px-[18px] py-3 [&::-webkit-details-marker]:hidden">
+          <span className="font-[family-name:var(--font-jetbrains)] text-[14px] font-semibold text-[var(--text-secondary)]">
+            ON THIS PAGE · {formatSectionCount(headings.length)}
+          </span>
+          <span
             aria-hidden
-            className="shrink-0 text-lg text-zinc-700 transition-transform group-open:rotate-180"
-          />
+            className="font-[family-name:var(--font-instrument)] text-[16px] font-bold text-[var(--action-primary)] transition-transform group-open:rotate-180"
+          >
+            ▾
+          </span>
         </summary>
-        <nav aria-label="Table of contents" className="mt-4">
-          <ul className="space-y-2">
-            {headings.map((heading) => (
-              <li key={heading.id}>
-                <Link
-                  href={`#${heading.id}`}
-                  className={cn(
-                    "flex items-center justify-between gap-3 rounded-md border-2 border-black bg-white px-3 py-2 text-sm font-semibold transition-colors hover:bg-yellow-200",
-                    indentByLevel[heading.level],
-                  )}
-                >
-                  <span className="truncate underline decoration-2 underline-offset-2 [text-decoration-skip-ink:none]">
-                    {heading.text}
-                  </span>
-                  <FaAngleDoubleDown
-                    aria-hidden
-                    className="shrink-0 text-xs text-zinc-700"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="rounded-b-[7px] bg-[var(--bg-card)] px-[18px] pb-2">
+          <TableOfContentsList headings={headings} />
+        </div>
       </details>
       <div className="hidden lg:block">
-        <Typography asChild size="3xl" textTransform="uppercase" aria-hidden>
-          <h2 className="mb-4">On This Page</h2>
-        </Typography>
-        <nav aria-label="Table of contents">
-          <ul className="space-y-2">
-            {headings.map((heading) => (
-              <li key={heading.id}>
-                <Link
-                  href={`#${heading.id}`}
-                  className={cn(
-                    "flex items-center justify-between gap-3 rounded-md border-2 border-black bg-white px-3 py-2 text-sm font-semibold transition-colors hover:bg-yellow-200",
-                    indentByLevel[heading.level],
-                  )}
-                >
-                  <span className="truncate underline decoration-2 underline-offset-2 [text-decoration-skip-ink:none]">
-                    {heading.text}
-                  </span>
-                  <FaAngleDoubleDown
-                    aria-hidden
-                    className="shrink-0 text-xs text-zinc-700"
-                  />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <h2 className="mb-4 font-[family-name:var(--font-jetbrains)] text-[14px] font-semibold uppercase leading-[18px] tracking-[1.4px] text-[var(--text-accent-aa)]">
+          ON THIS PAGE
+        </h2>
+        <TableOfContentsList headings={headings} />
       </div>
     </section>
   );

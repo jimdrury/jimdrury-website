@@ -10,6 +10,7 @@ import {
   getBlogIndexPageTag,
   getBlogVersionTag,
 } from "@/lib/cache-tags";
+import { formatCategoryLabel } from "@/lib/format-category-label";
 import {
   applySnapshotCacheLife,
   getArticlesByTag,
@@ -147,6 +148,7 @@ export {
   BLOG_ARCHIVE_PAGE_SIZE,
   buildPaginationHref,
   getArticlesByTag,
+  getBlogTags,
   getFeaturedImageAsset,
   getPageFromPathname,
   parsePageParam,
@@ -330,7 +332,7 @@ export const getBlogIndexArchive = async ({
   const categories = (await getBlogTags(version)).map((tag) => {
     return {
       slug: tag.slug,
-      label: tag.slug,
+      label: formatCategoryLabel(tag.slug),
       count: tag.count,
       href: `/blog/${tag.slug}`,
     };
@@ -348,6 +350,26 @@ export const getBlogIndexArchive = async ({
     },
     categories,
   };
+};
+
+const FEATURED_BLOG_FILTER_COUNT = 4;
+
+export const getFeaturedBlogCategories = (
+  categories: BlogCategoryLink[],
+  activeSlug?: string,
+): BlogCategoryLink[] => {
+  const featured = categories.slice(0, FEATURED_BLOG_FILTER_COUNT);
+  if (
+    activeSlug &&
+    !featured.some((category) => category.slug === activeSlug)
+  ) {
+    const active = categories.find((category) => category.slug === activeSlug);
+    if (active) {
+      return [...featured, active];
+    }
+  }
+
+  return featured;
 };
 
 export const getBlogCategoryArchive = async ({

@@ -300,9 +300,14 @@ const createRichTextAnchor = (
     );
   }
 
+  const externalLinkProps =
+    linkProps.target === "_blank"
+      ? { ...linkProps, rel: "noopener noreferrer" }
+      : linkProps;
+
   return createKeyedElement(
     "a",
-    sanitized ? linkProps : sanitized,
+    sanitized ? externalLinkProps : sanitized,
     children,
     elementKey,
   );

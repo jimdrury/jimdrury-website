@@ -12,12 +12,12 @@ const Icon = () => {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "#f386a1",
+        background: "#000f1b",
         borderRadius: 0,
-        fontFamily: "Inter",
+        fontFamily: "sans-serif",
         fontSize: 16,
-        fontWeight: 500,
-        color: "#1e1e1e",
+        fontWeight: 700,
+        color: "#fe6700",
       }}
     >
       jd

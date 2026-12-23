@@ -11,22 +11,15 @@ describe("Accolades", () => {
     );
 
     expect(container.querySelector("section")).toHaveClass(
-      "bg-[var(--bg-secondary)]",
+      "bg-[var(--action-primary-active)]",
     );
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Accolades" }),
-    ).toHaveClass("text-[36px]", "font-bold");
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Accolades" }),
-    ).not.toHaveClass("text-[48px]", "uppercase");
+    expect(screen.getByText("RECOGNITION / AWARDS")).toBeInTheDocument();
     expect(screen.getByText("Storyblok MVP 2025")).toBeInTheDocument();
   });
 
   it("uses a custom title when provided", () => {
     render(<Accolades title="Proof" />);
 
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Proof" }),
-    ).toBeInTheDocument();
+    expect(screen.getByText("Proof")).toBeInTheDocument();
   });
 });

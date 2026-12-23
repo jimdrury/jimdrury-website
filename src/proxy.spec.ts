@@ -102,6 +102,13 @@ describe("proxy article release gate", () => {
     for (const pathname of articlePaths(slug)) {
       const response = await proxy(requestFor(pathname));
 
+      if (pathname === `/blog/ai/${slug}.md`) {
+        expect(response.headers.get("x-middleware-rewrite")).toContain(
+          `/blog/ai/${slug}/markdown`,
+        );
+        continue;
+      }
+
       expect(response.headers.get("x-middleware-rewrite")).toBeNull();
       expect(response.headers.get("x-middleware-next")).toBe("1");
     }
@@ -134,7 +141,7 @@ describe("proxy article release gate", () => {
     expect(bare.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
-  it("fails open when Storyblok cannot be reached", async () => {
+  it("fails closed for canonical article routes when Storyblok cannot be reached", async () => {
     process.env.STORYBLOK_ACCESS_TOKEN = "test-token";
     vi.stubGlobal(
       "fetch",
@@ -143,12 +150,18 @@ describe("proxy article release gate", () => {
       }),
     );
 
-    const response = await proxy(
+    const canonical = await proxy(
+      requestFor("/blog/ai/devin-dreaming-agent-memory-review-the-writes"),
+    );
+    const bare = await proxy(
       requestFor("/blog/devin-dreaming-agent-memory-review-the-writes"),
     );
 
-    expect(response.headers.get("x-middleware-next")).toBe("1");
-    expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    expect(canonical.headers.get("x-middleware-rewrite")).toContain(
+      "/article-not-found",
+    );
+    expect(bare.headers.get("x-middleware-next")).toBe("1");
+    expect(bare.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
   it("skips the lookup for a draft preview cookie", async () => {

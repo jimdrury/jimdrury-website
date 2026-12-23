@@ -1,6 +1,8 @@
 import "server-only";
 import { type FC, type ReactElement, use } from "react";
 import { CitedQuote } from "@/components/cited-quote";
+import { HeroQuote } from "@/components/hero-quote";
+import { getSafeHref } from "@/lib/assert-safe-href";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
@@ -12,6 +14,7 @@ type CitedQuoteBlokData = SbBlokData & {
   quote?: StoryblokRichTextNode;
   citation?: string;
   citation_context?: string;
+  href?: string;
 };
 
 type CitedQuoteBlokProps = StoryRenderProps & {
@@ -38,12 +41,19 @@ export const CitedQuoteBlok: FC<CitedQuoteBlokProps> = ({
     return null;
   }
 
-  return (
-    <CitedQuote
-      {...storyblokEditable(blok)}
-      quote={use(getCachedQuote(blok.quote, pathname, story))}
-      citation={blok.citation}
-      citation_context={blok.citation_context}
-    />
-  );
+  const quote = use(getCachedQuote(blok.quote, pathname, story));
+  const href = getSafeHref(blok.href) ?? undefined;
+  const sharedProps = {
+    ...storyblokEditable(blok),
+    quote,
+    citation: blok.citation,
+    citation_context: blok.citation_context,
+    href,
+  };
+
+  if (pathname === "/") {
+    return <HeroQuote {...sharedProps} />;
+  }
+
+  return <CitedQuote {...sharedProps} />;
 };
