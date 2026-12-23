@@ -1,5 +1,11 @@
 {
   "installCommand": "corepack enable && corepack pnpm install --frozen-lockfile",
+  "ci": {
+    "bootstrapping": {
+      "installCommand": "npm install --global pnpm@12.30.1 && pnpm install --frozen-lockfile",
+      "installEnv": {}
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

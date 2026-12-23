@@ -58,6 +58,11 @@ Copy `.env.example` to `.env.local` and set:
 - `pnpm test:coverage` - run tests with coverage
 - `pnpm schema:plan` - preview Storyblok schema changes
 - `pnpm schema:apply` - apply Storyblok schema changes
+- `pnpm schema:sync` - apply Storyblok schema changes on a production CI run
+
+## Continuous Integration
+
+Lint, tests, and Storyblok schema checks run on Vercel CI. Schema plans run on every push. Schema apply runs only on `main`.
 
 ## License and Reuse
 

@@ -14,7 +14,8 @@
     "test:watch": "vitest",
     "prepare": "lefthook install",
     "schema:plan": "storyblok-component-schema plan",
-    "schema:apply": "storyblok-component-schema apply"
+    "schema:apply": "storyblok-component-schema apply",
+    "schema:sync": "node scripts/sync-component-schema.mjs"
   },
   "dependencies": {
     "@fontsource/geist": "^5.3.1",
@@ -58,6 +59,7 @@
     "happy-dom": "^21.0.4",
     "lefthook": "^2.3.3",
     "tailwindcss": "^4.3.5",
+    "turbo": "2.11.17",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },

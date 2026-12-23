@@ -1,0 +1,39 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "globalPassThroughEnv": [
+    "INDEXNOW_KEY",
+    "STORYBLOK_ACCESS_TOKEN",
+    "STORYBLOK_API_TOKEN",
+    "STORYBLOK_SPACE_ID",
+    "STORYBLOK_WEBHOOK_SECRET",
+    "__NEXT_PREVIEW_MODE_ID"
+  ],
+  "tasks": {
+    "lint": {
+      "tags": ["ci"]
+    },
+    "test": {
+      "tags": ["ci"]
+    },
+    "schema:plan": {
+      "cache": false,
+      "passThroughEnv": ["STORYBLOK_API_TOKEN", "STORYBLOK_SPACE_ID"],
+      "tags": ["ci"]
+    },
+    "schema:sync": {
+      "cache": false,
+      "dependsOn": ["schema:plan"],
+      "passThroughEnv": [
+        "CI",
+        "GITHUB_REF",
+        "GITHUB_REF_NAME",
+        "STORYBLOK_API_TOKEN",
+        "STORYBLOK_SPACE_ID",
+        "VERCEL_DEPLOYMENT_TARGETS",
+        "VERCEL_ENV",
+        "VERCEL_GIT_COMMIT_REF"
+      ],
+      "tags": ["ci"]
+    }
+  }
+}
