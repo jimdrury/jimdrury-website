@@ -25,7 +25,7 @@ export const HeroQuote: FC<HeroQuoteProps> = ({
   return (
     <figure
       className={cn(
-        "relative overflow-hidden bg-[var(--action-primary-active)] py-16 text-black md:py-[88px]",
+        "relative overflow-hidden bg-[var(--action-primary-active)] py-16 text-black duo:py-[38px] lg:py-[88px]",
         className,
       )}
       itemScope
@@ -41,7 +41,7 @@ export const HeroQuote: FC<HeroQuoteProps> = ({
       >
         <blockquote
           itemProp="text"
-          className="max-w-[1200px] text-pretty font-[family-name:var(--font-bricolage)] text-[28px] font-bold leading-[1.16] tracking-[-1.2px] text-black md:text-[44px]"
+          className="max-w-[1200px] text-pretty font-[family-name:var(--font-bricolage)] text-[28px] font-bold leading-[1.16] tracking-[-1.2px] text-black duo:text-[28px] lg:text-[44px]"
         >
           <div className="richtext-external-link-indicator [&_a]:underline [&_p]:m-0 [&_p+p]:mt-3">
             {quote}

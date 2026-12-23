@@ -32,7 +32,10 @@ export const SummaryTrio: FC<SummaryTrioProps> = ({
 
   return (
     <section
-      className={cn("w-full bg-[var(--bg-deep)] py-14 md:py-[72px]", className)}
+      className={cn(
+        "w-full bg-[var(--bg-deep)] py-14 duo:py-8 lg:py-[72px]",
+        className,
+      )}
       {...props}
     >
       <div className={cn("flex flex-col gap-8", HERO_CONTENT_INNER_CLASS)}>

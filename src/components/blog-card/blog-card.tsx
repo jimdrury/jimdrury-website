@@ -53,9 +53,9 @@ export const BlogCard: FC<BlogCardProps> = ({
   const isMagazine = density === "magazine";
   const showExcerpt = Boolean(excerpt) && (isFeatured || isMagazine);
   const imageHeightClass = isMagazine
-    ? "h-[220px] w-full lg:h-[410px]"
+    ? "h-[220px] w-full duo:h-[236px] lg:h-[410px]"
     : isFeatured
-      ? "h-[220px] w-full lg:h-[344px] lg:w-[632px]"
+      ? "h-[220px] w-full duo:h-[280px] duo:w-[419px] lg:h-[344px] lg:w-[632px]"
       : isCompact
         ? "h-[82px] w-full"
         : "h-[200px] w-full md:h-[229px]";
@@ -75,7 +75,7 @@ export const BlogCard: FC<BlogCardProps> = ({
           height={imageHeight ?? 1000}
           sizes={
             isFeatured || isMagazine
-              ? "(min-width: 1024px) 632px, 100vw"
+              ? "(min-width: 1024px) 632px, (min-width: 951px) 419px, 100vw"
               : isCompact
                 ? "(min-width: 1024px) 384px, 100vw"
                 : "(min-width: 768px) 33vw, 100vw"
@@ -114,11 +114,13 @@ export const BlogCard: FC<BlogCardProps> = ({
       itemProp="headline"
       className={cn(
         "font-[family-name:var(--font-bricolage)] font-extrabold tracking-[-1.1px] text-[var(--text-primary)]",
-        isFeatured || isMagazine
-          ? "text-[32px] leading-[1.08] md:text-[38px]"
-          : isCompact
-            ? "text-[18px] leading-[1.2]"
-            : "text-[24px] leading-[1.15]",
+        isMagazine
+          ? "text-[32px] leading-[1.08] md:text-[38px] duo:text-[26px] duo:leading-[1.13] lg:text-[38px] lg:leading-[1.08]"
+          : isFeatured
+            ? "text-[32px] leading-[1.08] md:text-[38px]"
+            : isCompact
+              ? "text-[18px] leading-[1.2]"
+              : "text-[24px] leading-[1.15]",
       )}
     >
       {href ? (
@@ -140,7 +142,9 @@ export const BlogCard: FC<BlogCardProps> = ({
     <article
       className={cn(
         "relative flex h-full flex-col text-[var(--text-primary)]",
-        isFeatured ? "gap-8 lg:flex-row lg:items-center lg:gap-12" : "gap-4",
+        isFeatured
+          ? "gap-8 duo:flex-row-reverse duo:items-center duo:gap-12 lg:flex-row"
+          : "gap-4",
         className,
       )}
       itemScope
@@ -155,7 +159,7 @@ export const BlogCard: FC<BlogCardProps> = ({
           <div
             className={cn(
               "flex min-w-0 flex-1 flex-col",
-              isFeatured ? "gap-4 lg:max-w-[616px]" : "gap-3",
+              isFeatured ? "gap-4 duo:max-w-[420px] lg:max-w-[616px]" : "gap-3",
             )}
           >
             {meta}

@@ -62,13 +62,13 @@ export const RecentPostsBlok: FC<RecentPostsBlokProps> = async ({ blok }) => {
   return (
     <section
       {...storyblokEditable(blok)}
-      className="w-full bg-[var(--bg-deep)] py-16 md:py-[88px]"
+      className="w-full bg-[var(--bg-deep)] py-16 duo:py-9 lg:py-[88px]"
     >
       <div
-        className={`flex flex-col gap-12 lg:flex-row lg:gap-[60px] ${HERO_CONTENT_INNER_CLASS}`}
+        className={`flex flex-col gap-12 duo:flex-row duo:gap-12 lg:gap-[60px] ${HERO_CONTENT_INNER_CLASS}`}
       >
         <BlogCard
-          className="lg:w-[816px]"
+          className="duo:min-w-0 duo:flex-1 lg:w-[816px] lg:flex-none"
           density="magazine"
           href={lead.path}
           title={lead.story.name}
@@ -90,10 +90,10 @@ export const RecentPostsBlok: FC<RecentPostsBlokProps> = async ({ blok }) => {
           imageFetchPriority="high"
           category={undefined}
         />
-        <aside className="relative flex w-full flex-col lg:w-[420px] lg:pl-9">
+        <aside className="relative flex w-full flex-col duo:w-[420px] duo:shrink-0 duo:pl-9 lg:w-[420px]">
           <div
             aria-hidden
-            className="absolute top-0 bottom-0 left-0 hidden w-px bg-[var(--border-subtle)] lg:block"
+            className="absolute top-0 bottom-0 left-0 hidden w-px bg-[var(--border-subtle)] duo:block"
           />
           <div className="mb-3 flex items-center justify-between pb-3">
             <p className="font-[family-name:var(--font-jetbrains)] text-[14px] font-semibold tracking-[1.4px] text-[var(--text-accent-aa)]">

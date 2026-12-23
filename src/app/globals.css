@@ -2,6 +2,10 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
+@theme {
+  --breakpoint-duo: 951px;
+}
+
 @theme inline {
   --max-width-prose: 80ch;
   --color-bg-void: var(--bg-void);
