@@ -247,7 +247,8 @@ const isKnownHtmlPath = (pathname: string): boolean => {
     pathname.endsWith("/opengraph-image") ||
     pathname.endsWith("/twitter-image") ||
     pathname.startsWith("/site/") ||
-    pathname.startsWith("/markdown/")
+    pathname.startsWith("/markdown/") ||
+    pathname.startsWith("/og/")
   );
 };
 

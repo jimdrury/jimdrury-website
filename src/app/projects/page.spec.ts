@@ -36,7 +36,7 @@ describe("projects page metadata", () => {
       types: { "application/rss+xml": "/blog/rss.xml" },
     });
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: "/opengraph-image" }],
+      images: [{ url: "/projects/opengraph-image", alt: "Projects" }],
     });
   });
 });

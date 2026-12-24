@@ -12,6 +12,8 @@ import {
   SITE_NAME,
   SITE_ORIGIN,
 } from "@/lib/site";
+import { getCmsSocialImageTitle } from "@/lib/social-image/cms-social-image-title";
+import { getRouteSocialImages } from "@/lib/social-image/route-social-images";
 import { getTagArchiveDescription } from "@/lib/tag-descriptions";
 import {
   type BlogStory,
@@ -87,7 +89,52 @@ export const DEFAULT_SOCIAL_IMAGE = {
   height: 630,
   alt: SITE_NAME,
 } as const;
-const DEFAULT_TWITTER_IMAGE = "/twitter-image";
+const DEDICATED_SOCIAL_IMAGE_PATHS = new Set([
+  "/",
+  "/about",
+  "/blog",
+  "/contact",
+  "/legal/privacy-policy",
+  "/projects",
+]);
+
+const getStaticPageSocialImages = ({
+  slug,
+  title,
+}: {
+  slug: string;
+  title: string;
+}) => {
+  const canonicalPath = getStaticPagePath(slug);
+  const cardTitle = getCmsSocialImageTitle({
+    slug: slug === "home" ? "home" : slug,
+    storyName: title,
+  });
+
+  if (
+    DEDICATED_SOCIAL_IMAGE_PATHS.has(canonicalPath) ||
+    canonicalPath.startsWith("/blog/")
+  ) {
+    const imagePath =
+      canonicalPath === "/blog" || canonicalPath.startsWith("/blog/")
+        ? "/blog"
+        : canonicalPath;
+    return getRouteSocialImages({
+      canonicalPath: imagePath,
+      alt: canonicalPath.startsWith("/blog") ? "Blog" : cardTitle,
+    });
+  }
+
+  return {
+    openGraphImage: {
+      url: `/og/${canonicalPath.replace(/^\/+/, "")}`,
+      width: 1200,
+      height: 630,
+      alt: cardTitle,
+    },
+    twitterImage: `/og/${canonicalPath.replace(/^\/+/, "")}`,
+  };
+};
 const PERSON_IMAGE_URL =
   "https://a.storyblok.com/f/291093583118629/1463x3182/3fe55ff77b/profile-picture-full.jpg?cv=1774741806321";
 const PERSON_DESCRIPTION =
@@ -217,6 +264,10 @@ export const buildBlogIndexMetadata = (page: number): Metadata => {
     : 1;
   const canonicalPath = getBlogIndexPath(normalizedPage);
   const title = normalizedPage > 1 ? `Blog - Page ${normalizedPage}` : "Blog";
+  const socialImages = getRouteSocialImages({
+    canonicalPath: "/blog",
+    alt: "Blog",
+  });
   const description =
     normalizedPage > 1
       ? `Page ${normalizedPage} of the ${SITE_NAME} blog: ${BLOG_INDEX_DESCRIPTION.toLowerCase()}`
@@ -249,13 +300,13 @@ export const buildBlogIndexMetadata = (page: number): Metadata => {
       url: canonicalPath,
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
-      images: [DEFAULT_SOCIAL_IMAGE],
+      images: [socialImages.openGraphImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_TWITTER_IMAGE],
+      images: [socialImages.twitterImage],
     },
   };
 };
@@ -329,6 +380,10 @@ export const buildBlogCategoryMetadata = ({
       ? `Page ${normalizedPage} of ${SITE_NAME} posts in the ${categoryLabel} category.`
       : `Posts from ${SITE_NAME} in the ${categoryLabel} category.`);
   const keywords = [...BLOG_INDEX_KEYWORDS, normalizedCategory];
+  const socialImages = getRouteSocialImages({
+    canonicalPath: "/blog",
+    alt: "Blog",
+  });
 
   return {
     title,
@@ -357,13 +412,13 @@ export const buildBlogCategoryMetadata = ({
       url: canonicalPath,
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
-      images: [DEFAULT_SOCIAL_IMAGE],
+      images: [socialImages.openGraphImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_TWITTER_IMAGE],
+      images: [socialImages.twitterImage],
     },
   };
 };
@@ -766,10 +821,9 @@ export const buildArticleMetadata = (story: BlogStory): Metadata => {
   const modifiedTime = getArticleModifiedTime(story);
   const keywords = getArticleKeywords(story);
   const canonicalCategory = getDefaultStoryCategory(story) ?? undefined;
-  const featuredImage = getFeaturedImage(story);
   const generatedOgImage = getArticleOgImageUrl(story);
   const generatedTwitterImage = getArticleTwitterImageUrl(story);
-  const imageAlt = featuredImage?.alt ?? `Open Graph image for ${story.name}`;
+  const imageAlt = story.name;
   const indexable = canonicalPath !== null;
 
   return {
@@ -847,6 +901,10 @@ export const buildStaticPageMetadata = ({
   const title = metaTitle ?? normalizeText(story.name ?? undefined) ?? "Page";
   const description = getStaticPageDescription(story, slug);
   const canonicalPath = getStaticPagePath(slug);
+  const socialImages = getStaticPageSocialImages({
+    slug,
+    title: normalizeText(story.name ?? undefined) ?? title,
+  });
   const noindex = isRecord(story.content) && story.content.noindex === true;
 
   return {
@@ -874,13 +932,13 @@ export const buildStaticPageMetadata = ({
       url: canonicalPath,
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
-      images: [DEFAULT_SOCIAL_IMAGE],
+      images: [socialImages.openGraphImage],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_TWITTER_IMAGE],
+      images: [socialImages.twitterImage],
     },
   };
 };

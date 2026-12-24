@@ -39,7 +39,7 @@ describe("contact page metadata", () => {
       types: { "application/rss+xml": "/blog/rss.xml" },
     });
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: "/opengraph-image" }],
+      images: [{ url: "/contact/opengraph-image", alt: "Contact" }],
     });
   });
 });
