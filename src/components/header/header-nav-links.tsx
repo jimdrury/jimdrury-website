@@ -10,7 +10,6 @@ const links = [
   { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/projects", label: "Projects" },
-  { href: "/contact", label: "Contact" },
 ];
 
 const isActivePath = (pathname: string, href: string): boolean => {
