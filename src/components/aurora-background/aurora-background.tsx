@@ -109,6 +109,7 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
     }
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const viewportQuery = window.matchMedia("(max-width: 767px)");
     const connection = (
       navigator as Navigator & { connection?: { saveData?: boolean } }
     ).connection;
@@ -149,8 +150,6 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       stopDrawing();
       resizeObserver?.disconnect();
       resizeObserver = null;
-      intersectionObserver?.disconnect();
-      intersectionObserver = null;
       if (gl && !gl.isContextLost()) {
         if (program) {
           gl.deleteProgram(program);
@@ -323,11 +322,13 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
           }
         });
         resizeObserver.observe(canvas);
+        observeCanvas();
         return;
       }
 
       draw(performance.now());
       setReady(true);
+      observeCanvas();
 
       resizeObserver = new ResizeObserver(() => {
         resize();
@@ -347,7 +348,7 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       resumeDrawing();
     };
 
-    const onMotionChange = () => {
+    const refreshPlaybackMode = () => {
       reducedMotion = motionQuery.matches;
       lowPower = isLowPowerAuroraClient({
         saveData: connection?.saveData,
@@ -362,17 +363,25 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       resumeDrawing();
     };
 
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    motionQuery.addEventListener("change", onMotionChange);
-    intersectionObserver = new IntersectionObserver((entries) => {
-      offscreen = entries.every((entry) => !entry.isIntersecting);
-      if (offscreen) {
-        stopDrawing();
+    const observeCanvas = () => {
+      if (intersectionObserver) {
         return;
       }
-      resumeDrawing();
-    });
-    intersectionObserver.observe(canvas);
+      intersectionObserver = new IntersectionObserver((entries) => {
+        offscreen = entries.every((entry) => !entry.isIntersecting);
+        if (offscreen) {
+          stopDrawing();
+          return;
+        }
+        resumeDrawing();
+      });
+      intersectionObserver.observe(canvas);
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    motionQuery.addEventListener("change", refreshPlaybackMode);
+    viewportQuery.addEventListener("change", refreshPlaybackMode);
+    observeCanvas();
 
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -396,8 +405,11 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
     return () => {
       cancelled = true;
       document.removeEventListener("visibilitychange", onVisibilityChange);
-      motionQuery.removeEventListener("change", onMotionChange);
+      motionQuery.removeEventListener("change", refreshPlaybackMode);
+      viewportQuery.removeEventListener("change", refreshPlaybackMode);
       releaseResources();
+      intersectionObserver?.disconnect();
+      intersectionObserver = null;
       loseCanvasWebGLContext(canvas);
       setReady(false);
       window.setTimeout(() => {

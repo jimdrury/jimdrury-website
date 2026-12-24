@@ -18,7 +18,10 @@ const ErrorPage: FC<ErrorProps> = ({ error, retry }) => {
   }, [error]);
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center px-6 py-24 text-center">
+    <main
+      id="main"
+      className="flex min-h-svh flex-col items-center justify-center px-6 py-24 text-center"
+    >
       <span className="mb-6 inline-flex items-center rounded-[8px] bg-[var(--action-primary)] px-4 py-2 text-sm font-bold text-black">
         503
       </span>
@@ -40,7 +43,7 @@ const ErrorPage: FC<ErrorProps> = ({ error, retry }) => {
           <NextLink href="/">Back to home</NextLink>
         </Button>
       </div>
-    </div>
+    </main>
   );
 };
 
