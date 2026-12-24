@@ -16,27 +16,37 @@ import {
 } from "./aurora-playback";
 import { AURORA_FRAGMENT_SHADER, AURORA_VERTEX_SHADER } from "./aurora-shader";
 
-export type AuroraVariant = "hero" | "band" | "orange";
+export type AuroraVariant =
+  | "hero"
+  | "band"
+  | "orange"
+  | "tonalOrange"
+  | "indigoOrange"
+  | "tealAmber"
+  | "indigoCopper";
 
 export interface AuroraBackgroundProps {
   variant?: AuroraVariant;
   className?: string;
+  seed?: number;
 }
 
-const VARIANT_UNIFORMS: Record<
+export type AuroraVariantUniforms = {
+  color1: [number, number, number];
+  color2: [number, number, number];
+  color3: [number, number, number];
+  color4: [number, number, number];
+  speed: number;
+  angle: number;
+  turbulence: number;
+  detail: number;
+  opacity: number;
+  fallback: string;
+};
+
+export const AURORA_VARIANT_UNIFORMS: Record<
   AuroraVariant,
-  {
-    color1: [number, number, number];
-    color2: [number, number, number];
-    color3: [number, number, number];
-    color4: [number, number, number];
-    speed: number;
-    angle: number;
-    turbulence: number;
-    detail: number;
-    opacity: number;
-    fallback: string;
-  }
+  AuroraVariantUniforms
 > = {
   hero: {
     color1: [0, 0.216, 0.251],
@@ -74,6 +84,54 @@ const VARIANT_UNIFORMS: Record<
     opacity: 0.58,
     fallback: "#eb5a00",
   },
+  tonalOrange: {
+    color1: [0.996, 0.404, 0],
+    color2: [0.922, 0.353, 0],
+    color3: [1, 0.553, 0.263],
+    color4: [0.996, 0.404, 0],
+    speed: 0.06,
+    angle: 42,
+    turbulence: 0.28,
+    detail: 0.32,
+    opacity: 0.42,
+    fallback: "#fe6700",
+  },
+  indigoOrange: {
+    color1: [0.996, 0.404, 0],
+    color2: [0.102, 0.078, 0.314],
+    color3: [0, 0.059, 0.106],
+    color4: [0.922, 0.353, 0],
+    speed: 0.12,
+    angle: 18,
+    turbulence: 0.5,
+    detail: 0.4,
+    opacity: 0.72,
+    fallback: "#fe6700",
+  },
+  tealAmber: {
+    color1: [0, 0.216, 0.251],
+    color2: [0, 0.078, 0.106],
+    color3: [0.561, 0.373, 0.11],
+    color4: [0.035, 0.251, 0.298],
+    speed: 0.2,
+    angle: 0.72,
+    turbulence: 0.38,
+    detail: 0.38,
+    opacity: 0.3,
+    fallback: "#000f1b",
+  },
+  indigoCopper: {
+    color1: [0.09, 0.118, 0.173],
+    color2: [0.043, 0.063, 0.11],
+    color3: [0.604, 0.353, 0.235],
+    color4: [0.118, 0.157, 0.22],
+    speed: 0.18,
+    angle: 1.15,
+    turbulence: 0.38,
+    detail: 0.36,
+    opacity: 0.32,
+    fallback: "#000f1b",
+  },
 };
 
 const compile = (
@@ -97,9 +155,10 @@ const compile = (
 export const AuroraBackground: FC<AuroraBackgroundProps> = ({
   variant = "hero",
   className,
+  seed = 0,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const uniforms = VARIANT_UNIFORMS[variant];
+  const uniforms = AURORA_VARIANT_UNIFORMS[variant];
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -292,7 +351,7 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       );
       gl.uniform1f(
         gl.getUniformLocation(program, "u_gradientAngle"),
-        uniforms.angle,
+        uniforms.angle + seed,
       );
       gl.uniform1f(
         gl.getUniformLocation(program, "u_turbulence"),
@@ -399,7 +458,7 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
         canvas.removeEventListener("webglcontextrestored", onRestored);
       }, 0);
     };
-  }, [uniforms]);
+  }, [uniforms, seed]);
 
   return (
     <div
