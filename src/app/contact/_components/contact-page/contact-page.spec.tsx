@@ -1,10 +1,38 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => ({
+  fetchStoryBySlug: vi.fn(),
+}));
+
+vi.mock("next/headers", () => ({
+  draftMode: vi.fn(async () => ({ isEnabled: false })),
+}));
+
+vi.mock("@/app/[...slug]/_helpers/story", () => ({
+  fetchStoryBySlug: mocks.fetchStoryBySlug,
+}));
+
+vi.mock("@/components/aurora-background", () => ({
+  AuroraBackground: ({ variant }: { variant?: string }) => (
+    <div data-testid="aurora-background" data-variant={variant} />
+  ),
+}));
+
+vi.mock("@/storyblok/renderer", () => ({
+  BlokRenderer: () => null,
+  RichText: () => null,
+}));
+
 import { ContactPage } from "./contact-page";
 
 describe("ContactPage", () => {
-  it("lists only social and GitHub profiles", () => {
-    render(<ContactPage />);
+  beforeEach(() => {
+    mocks.fetchStoryBySlug.mockResolvedValue(null);
+  });
+
+  it("lists only social and GitHub profiles", async () => {
+    render(await ContactPage({}));
 
     expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",
@@ -37,5 +65,37 @@ describe("ContactPage", () => {
     expect((document.body.textContent ?? "").length).toBeGreaterThanOrEqual(
       500,
     );
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "indigoCopper",
+    );
+  });
+
+  it("uses the Storyblok page_header variant and does not double-render headers", async () => {
+    mocks.fetchStoryBySlug.mockResolvedValue({
+      name: "Contact",
+      content: {
+        component: "page",
+        body: [
+          {
+            _uid: "header-1",
+            component: "page_header",
+            eyebrow: "CONTACT",
+            title: "Contact",
+            variant: "tealAmber",
+          },
+        ],
+      },
+    });
+
+    render(await ContactPage({}));
+
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "tealAmber",
+    );
+    expect(screen.getByRole("link", { name: "Twitter" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /^X$/ })).toBeNull();
   });
 });

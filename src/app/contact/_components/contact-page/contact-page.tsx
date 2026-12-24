@@ -1,9 +1,18 @@
+import "server-only";
+
+import { draftMode } from "next/headers";
 import type { FC } from "react";
 import { FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { SiGithub, SiX } from "react-icons/si";
+import { fetchStoryBySlug } from "@/app/[...slug]/_helpers/story";
+import { PageHeaderBlok } from "@/bloks/PageHeaderBlok";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";
+import {
+  findPageHeaderBlok,
+  hasRenderablePageHeader,
+} from "@/lib/find-page-header-blok";
 import type { IconReference } from "@/lib/icon-ref";
 import {
   CONTACT_PAGE_FIND_COPY,
@@ -41,10 +50,31 @@ const CONTACT_LINKS: ReadonlyArray<{
   },
 ];
 
-export const ContactPage: FC = () => {
+export const ContactPage: FC = async () => {
+  const { isEnabled } = await draftMode();
+  const story = await fetchStoryBySlug({
+    slug: "contact",
+    version: isEnabled ? "draft" : "published",
+  });
+  const pageHeader = findPageHeaderBlok(story);
+  const header =
+    hasRenderablePageHeader(pageHeader) && story ? (
+      await PageHeaderBlok({
+        blok: pageHeader,
+        pathname: "/contact",
+        story,
+      })
+    ) : (
+      <PageHeader
+        variant="indigoCopper"
+        eyebrow="CONTACT"
+        title={CONTACT_PAGE_TITLE}
+      />
+    );
+
   return (
     <main id="main">
-      <PageHeader eyebrow="CONTACT" title={CONTACT_PAGE_TITLE} />
+      {header}
       <section className="w-full bg-[var(--bg-deep)] py-12">
         <div className={`${HERO_CONTENT_INNER_CLASS} flex flex-col gap-10`}>
           <Typography size="lg">{CONTACT_PAGE_INTRO}</Typography>

@@ -2,6 +2,7 @@ import {
   blocks,
   boolean,
   nestable,
+  option,
   richtext,
   text,
 } from "@jimdrury/storyblok-component-schema";
@@ -38,6 +39,27 @@ export default nestable({
       description: "Show blog category filter pills under the heading.",
       default_value: false,
       inline_label: true,
+    }),
+    option({
+      name: "variant",
+      description:
+        "Aurora background treatment for this page header. Defaults to hero (dark navy and orange).",
+      default_value: "hero",
+      options: [
+        { name: "Dark navy & orange (hero / default)", value: "hero" },
+        {
+          name: "Dark teal & amber (Projects / Variant C)",
+          value: "tealAmber",
+        },
+        {
+          name: "Dark indigo & copper (Contact / Variant C)",
+          value: "indigoCopper",
+        },
+        { name: "Tonal orange inverse (Variant A)", value: "tonalOrange" },
+        { name: "Orange & indigo inverse (Variant B)", value: "indigoOrange" },
+        { name: "Subtle dark band", value: "band" },
+        { name: "Orange", value: "orange" },
+      ],
     }),
   ],
 });

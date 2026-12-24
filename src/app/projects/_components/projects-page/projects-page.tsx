@@ -1,7 +1,16 @@
+import "server-only";
+
+import { draftMode } from "next/headers";
 import type { FC } from "react";
+import { fetchStoryBySlug } from "@/app/[...slug]/_helpers/story";
+import { PageHeaderBlok } from "@/bloks/PageHeaderBlok";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";
+import {
+  findPageHeaderBlok,
+  hasRenderablePageHeader,
+} from "@/lib/find-page-header-blok";
 import { PROJECTS_PAGE_DESCRIPTION, PROJECTS_PAGE_TITLE } from "@/lib/site";
 
 const FLAGSHIP_GITHUB = "https://github.com/jimdrury/jimdrury-component-schema";
@@ -24,14 +33,32 @@ const SECONDARY_PROJECTS = [
   },
 ] as const;
 
-export const ProjectsPage: FC = () => {
-  return (
-    <main id="main">
+export const ProjectsPage: FC = async () => {
+  const { isEnabled } = await draftMode();
+  const story = await fetchStoryBySlug({
+    slug: "projects",
+    version: isEnabled ? "draft" : "published",
+  });
+  const pageHeader = findPageHeaderBlok(story);
+  const header =
+    hasRenderablePageHeader(pageHeader) && story ? (
+      await PageHeaderBlok({
+        blok: pageHeader,
+        pathname: "/projects",
+        story,
+      })
+    ) : (
       <PageHeader
+        variant="tealAmber"
         eyebrow="PROJECTS"
         title={PROJECTS_PAGE_TITLE}
         subtitle={PROJECTS_PAGE_DESCRIPTION}
       />
+    );
+
+  return (
+    <main id="main">
+      {header}
       <section className="w-full bg-[var(--bg-deep)] py-12">
         <div className={`flex flex-col gap-12 ${HERO_CONTENT_INNER_CLASS}`}>
           <article className="flex flex-col gap-4">
