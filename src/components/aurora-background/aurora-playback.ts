@@ -5,41 +5,18 @@ export type AuroraPlaybackInput = {
   reducedMotion: boolean;
   documentHidden: boolean;
   offscreen: boolean;
-  lowPower: boolean;
 };
 
 export const shouldUseStaticAuroraFrame = ({
   reducedMotion,
-  lowPower,
-}: Pick<AuroraPlaybackInput, "reducedMotion" | "lowPower">): boolean => {
-  return reducedMotion || lowPower;
+}: Pick<AuroraPlaybackInput, "reducedMotion">): boolean => {
+  return reducedMotion;
 };
 
 export const shouldPauseAuroraLoop = ({
   reducedMotion,
   documentHidden,
   offscreen,
-  lowPower,
 }: AuroraPlaybackInput): boolean => {
-  return reducedMotion || documentHidden || offscreen || lowPower;
-};
-
-export const isLowPowerAuroraClient = (input: {
-  saveData?: boolean;
-  hardwareConcurrency?: number;
-  viewportWidth?: number;
-}): boolean => {
-  if (input.saveData) {
-    return true;
-  }
-
-  if (
-    typeof input.hardwareConcurrency === "number" &&
-    input.hardwareConcurrency > 0 &&
-    input.hardwareConcurrency <= 4
-  ) {
-    return true;
-  }
-
-  return typeof input.viewportWidth === "number" && input.viewportWidth < 768;
+  return reducedMotion || documentHidden || offscreen;
 };
