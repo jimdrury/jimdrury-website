@@ -536,10 +536,49 @@ describe("buildBlogCategoryMetadata", () => {
     const metadata = buildBlogCategoryMetadata({ category: "ai", page: 1 });
 
     expect(metadata.openGraph).toMatchObject({
-      images: [{ url: "/opengraph-image" }],
+      images: [{ url: "/blog/opengraph-image", alt: "Blog" }],
     });
     expect(metadata.twitter).toMatchObject({
-      images: ["/twitter-image"],
+      images: ["/blog/twitter-image"],
+    });
+  });
+});
+
+describe("static page social images", () => {
+  it("points about and legal pages at their own cards", async () => {
+    const { buildStaticPageMetadata } = await import("@/lib/seo");
+
+    expect(
+      buildStaticPageMetadata({
+        story: { name: "About Me", content: { component: "page" } },
+        slug: "about",
+      }).openGraph,
+    ).toMatchObject({
+      images: [{ url: "/about/opengraph-image", alt: "About Me" }],
+    });
+    expect(
+      buildStaticPageMetadata({
+        story: { name: "Privacy Policy", content: { component: "page" } },
+        slug: "legal/privacy-policy",
+      }).openGraph,
+    ).toMatchObject({
+      images: [
+        { url: "/legal/privacy-policy/opengraph-image", alt: "Privacy Policy" },
+      ],
+    });
+  });
+
+  it("uses the article title as the generated image alt", async () => {
+    vi.mocked(getDefaultStoryCategory).mockReturnValue("ai");
+    const { buildArticleMetadata } = await import("@/lib/seo");
+    const story = makeStory({
+      name: "Your MCP is the agent's BFF now",
+      slug: "your-mcp-is-the-agents-bff-now",
+      tag_list: ["ai"],
+    });
+
+    expect(buildArticleMetadata(story as never).openGraph).toMatchObject({
+      images: [{ alt: "Your MCP is the agent's BFF now" }],
     });
   });
 });

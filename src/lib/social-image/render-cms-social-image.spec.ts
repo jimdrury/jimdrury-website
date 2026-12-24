@@ -1,0 +1,86 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { fetchStoryBySlugMock, notFoundMock, createSocialImageResponseMock } =
+  vi.hoisted(() => ({
+    fetchStoryBySlugMock: vi.fn(),
+    notFoundMock: vi.fn(() => {
+      throw new Error("NOT_FOUND");
+    }),
+    createSocialImageResponseMock: vi.fn(
+      async ({ title }: { title: string }) => ({
+        title,
+      }),
+    ),
+  }));
+
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  notFound: notFoundMock,
+}));
+
+vi.mock("@/lib/cache-tags", () => ({
+  getStoryCacheTags: vi.fn(() => ["story"]),
+}));
+
+vi.mock("@/lib/storyblok-story", () => ({
+  fetchStoryBySlug: fetchStoryBySlugMock,
+}));
+
+vi.mock("./create-social-image-response", () => ({
+  createSocialImageResponse: createSocialImageResponseMock,
+}));
+
+import { StoryblokUnavailableError } from "@/lib/storyblok-errors";
+import { renderCmsSocialImage } from "./render-cms-social-image";
+
+describe("renderCmsSocialImage", () => {
+  beforeEach(() => {
+    fetchStoryBySlugMock.mockReset();
+    notFoundMock.mockClear();
+    createSocialImageResponseMock.mockClear();
+  });
+
+  it("uses About Me from the CMS story", async () => {
+    fetchStoryBySlugMock.mockResolvedValue({
+      name: "About Me",
+      content: { component: "page" },
+    });
+
+    await renderCmsSocialImage("about");
+
+    expect(createSocialImageResponseMock).toHaveBeenCalledWith({
+      title: "About Me",
+    });
+  });
+
+  it("returns not found for a missing legal story", async () => {
+    fetchStoryBySlugMock.mockResolvedValue(null);
+
+    await expect(renderCmsSocialImage("legal/privacy-policy")).rejects.toThrow(
+      "NOT_FOUND",
+    );
+  });
+
+  it("falls back to a slug title when Storyblok is unavailable", async () => {
+    fetchStoryBySlugMock.mockRejectedValue(
+      new StoryblokUnavailableError({
+        message: "unavailable",
+        status: 503,
+        slug: "about",
+        version: "published",
+        cause: new Error("network"),
+      }),
+    );
+
+    await renderCmsSocialImage("about");
+
+    expect(createSocialImageResponseMock).toHaveBeenCalledWith({
+      title: "About",
+    });
+    expect(notFoundMock).not.toHaveBeenCalled();
+  });
+});

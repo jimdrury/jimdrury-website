@@ -41,15 +41,19 @@ vi.mock("@/storyblok/blog-listings", () => ({
 }));
 
 vi.mock("@/lib/encode-social-image", () => ({
-  encodeSocialImageJpeg: vi.fn(async (image: { options?: unknown }) => image),
+  encodeSocialImageJpeg: vi.fn(async (image: unknown) => image),
+  SOCIAL_IMAGE_JPEG_CONTENT_TYPE: "image/jpeg",
 }));
 
-vi.mock("./_components/social-image/social-image", () => ({
-  SocialImage: () => null,
-  socialImageAlt: "Featured article preview",
-  socialImageContentType: "image/png",
-  socialImageSize: { width: 1200, height: 630 },
-  toSocialImagePayload: (payload: unknown) => payload,
+vi.mock("@/lib/social-image/create-social-image-response", () => ({
+  createSocialImageResponse: vi.fn(async ({ title }: { title: string }) => ({
+    title,
+    options: {
+      width: 1200,
+      height: 630,
+      fonts: [{ name: "Bricolage Grotesque" }],
+    },
+  })),
 }));
 
 import TwitterImage from "./twitter-image";
@@ -102,12 +106,10 @@ describe("article twitter image route", () => {
 
     const response = (await TwitterImage({
       params: Promise.resolve({ category: "ai", slug }),
-    })) as unknown as { options: unknown };
+    })) as unknown as { title: string; options: { fonts: unknown[] } };
 
-    expect(response).toMatchObject({
-      options: { width: 1200, height: 630 },
-    });
-    expect(response.options).not.toHaveProperty("fonts");
+    expect(response.title).toBe(slug);
+    expect(response.options.fonts.length).toBeGreaterThan(0);
     expect(notFoundMock).not.toHaveBeenCalled();
     const { encodeSocialImageJpeg } = await import("@/lib/encode-social-image");
     expect(encodeSocialImageJpeg).toHaveBeenCalledOnce();

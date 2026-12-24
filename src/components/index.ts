@@ -34,6 +34,7 @@ export * from "./section";
 export * from "./section-title";
 export * from "./similar-articles";
 export * from "./snippet";
+export * from "./social-image-card";
 export * from "./summary-trio";
 export * from "./surface";
 export * from "./table-of-contents";

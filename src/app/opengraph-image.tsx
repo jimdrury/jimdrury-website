@@ -1,17 +1,15 @@
-import { ImageResponse } from "next/og";
+import { createSocialImageResponse } from "@/lib/social-image/create-social-image-response";
 import {
-  DefaultSocialImage,
-  defaultSocialImageAlt,
-  defaultSocialImageContentType,
-  defaultSocialImageSize,
-} from "./_components/default-social-image/default-social-image";
+  SOCIAL_IMAGE_PNG_CONTENT_TYPE,
+  SOCIAL_IMAGE_SIZE,
+} from "@/lib/social-image/social-image";
 
-export const alt = defaultSocialImageAlt;
-export const size = defaultSocialImageSize;
-export const contentType = defaultSocialImageContentType;
+export const alt = "Jim Drury";
+export const size = SOCIAL_IMAGE_SIZE;
+export const contentType = SOCIAL_IMAGE_PNG_CONTENT_TYPE;
 
-const OpenGraphImage = () => {
-  return new ImageResponse(<DefaultSocialImage />, { ...size });
+const OpenGraphImage = async () => {
+  return createSocialImageResponse({ title: "Jim Drury" });
 };
 
 export default OpenGraphImage;
