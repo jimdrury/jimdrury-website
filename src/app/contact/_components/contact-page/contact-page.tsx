@@ -1,9 +1,18 @@
+import "server-only";
+
+import { draftMode } from "next/headers";
 import type { FC } from "react";
 import { FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { SiGithub, SiX } from "react-icons/si";
+import { fetchStoryBySlug } from "@/app/[...slug]/_helpers/story";
+import { PageHeaderBlok } from "@/bloks/PageHeaderBlok";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";
+import {
+  findPageHeaderBlok,
+  hasRenderablePageHeader,
+} from "@/lib/find-page-header-blok";
 import type { IconReference } from "@/lib/icon-ref";
 import {
   CONTACT_PAGE_FIND_COPY,
@@ -13,6 +22,8 @@ import {
   CONTACT_PAGE_TOPICS,
   CONTACT_PAGE_TOPICS_HEADING,
 } from "@/lib/site";
+import { StoryblokUnavailableError } from "@/lib/storyblok-errors";
+import type { StoryData } from "@/storyblok/lib";
 
 const CONTACT_LINKS: ReadonlyArray<{
   href: string;
@@ -41,10 +52,44 @@ const CONTACT_LINKS: ReadonlyArray<{
   },
 ];
 
-export const ContactPage: FC = () => {
+const fetchContactStory = async (): Promise<StoryData | null> => {
+  const { isEnabled } = await draftMode();
+
+  try {
+    return await fetchStoryBySlug({
+      slug: "contact",
+      version: isEnabled ? "draft" : "published",
+    });
+  } catch (error) {
+    if (error instanceof StoryblokUnavailableError) {
+      return null;
+    }
+
+    throw error;
+  }
+};
+
+export const ContactPage: FC = async () => {
+  const story = await fetchContactStory();
+  const pageHeader = findPageHeaderBlok(story);
+  const header =
+    hasRenderablePageHeader(pageHeader) && story ? (
+      await PageHeaderBlok({
+        blok: pageHeader,
+        pathname: "/contact",
+        story,
+      })
+    ) : (
+      <PageHeader
+        variant="indigoCopper"
+        eyebrow="CONTACT"
+        title={CONTACT_PAGE_TITLE}
+      />
+    );
+
   return (
     <main id="main">
-      <PageHeader eyebrow="CONTACT" title={CONTACT_PAGE_TITLE} />
+      {header}
       <section className="w-full bg-[var(--bg-deep)] py-12">
         <div className={`${HERO_CONTENT_INNER_CLASS} flex flex-col gap-10`}>
           <Typography size="lg">{CONTACT_PAGE_INTRO}</Typography>

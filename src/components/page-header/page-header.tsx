@@ -1,5 +1,8 @@
 import type { FC, ReactNode } from "react";
-import { AuroraBackground } from "@/components/aurora-background";
+import {
+  AuroraBackground,
+  type AuroraVariant,
+} from "@/components/aurora-background";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { Typography } from "@/components/typography";
 import { cn } from "@/lib/utils";
@@ -10,6 +13,7 @@ type PageHeaderProps = {
   title: string;
   subtitle?: ReactNode;
   filters?: ReactNode;
+  variant?: AuroraVariant;
 };
 
 export const PageHeader: FC<PageHeaderProps> = ({
@@ -18,10 +22,11 @@ export const PageHeader: FC<PageHeaderProps> = ({
   title,
   subtitle,
   filters,
+  variant = "hero",
 }) => {
   return (
     <section className="relative w-full overflow-hidden bg-[var(--bg-void)]">
-      <AuroraBackground variant="hero" />
+      <AuroraBackground variant={variant} />
       <div
         className={cn(
           "relative z-10 flex flex-col gap-5 py-12 md:py-14",

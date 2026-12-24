@@ -2,6 +2,7 @@ import "server-only";
 import { draftMode } from "next/headers";
 import type { FC } from "react";
 
+import { resolveAuroraVariant } from "@/components/aurora-background/aurora-variant";
 import { BlogFilters } from "@/components/blog-filters";
 import { PageHeader } from "@/components/page-header";
 import { withArchivePostCount } from "@/lib/archive-eyebrow";
@@ -14,12 +15,13 @@ import {
 } from "@/storyblok/lib";
 import { BlokRenderer, RichText } from "@/storyblok/renderer";
 
-type PageHeaderBlokData = SbBlokData & {
+export type PageHeaderBlokData = SbBlokData & {
   eyebrow?: string;
   badge?: SbBlokData[];
   title?: string;
   subtitle?: StoryblokRichTextNode;
   show_filters?: boolean;
+  variant?: string;
 };
 
 type PageHeaderBlokProps = StoryRenderProps & {
@@ -92,6 +94,7 @@ export const PageHeaderBlok: FC<PageHeaderBlokProps> = async ({
         title={blok.title}
         subtitle={subtitle}
         filters={filters}
+        variant={resolveAuroraVariant(blok.variant)}
       />
     </div>
   );

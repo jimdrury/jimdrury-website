@@ -22,7 +22,9 @@ vi.mock("@/storyblok/renderer", () => ({
 }));
 
 vi.mock("@/components/aurora-background", () => ({
-  AuroraBackground: () => null,
+  AuroraBackground: ({ variant }: { variant?: string }) => (
+    <div data-testid="aurora-background" data-variant={variant} />
+  ),
 }));
 
 vi.mock("@/components/blog-filters", () => ({
@@ -54,5 +56,66 @@ describe("PageHeaderBlok", () => {
 
     expect(screen.getByText("BLOG ARCHIVE / 42 POSTS")).toBeInTheDocument();
     expect(screen.queryByText("BLOG ARCHIVE / 31 POSTS")).toBeNull();
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "hero",
+    );
+  });
+
+  it("passes a valid Storyblok variant through to PageHeader", async () => {
+    const view = (await PageHeaderBlok({
+      blok: {
+        _uid: "header-2",
+        component: "page_header",
+        title: "Projects",
+        variant: "tealAmber",
+      },
+      pathname: "/projects",
+      story: { content: { component: "page" } },
+    })) as ReactElement;
+
+    render(view);
+
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "tealAmber",
+    );
+  });
+
+  it("falls back to hero when the variant is missing or unknown", async () => {
+    const missing = (await PageHeaderBlok({
+      blok: {
+        _uid: "header-3",
+        component: "page_header",
+        title: "Contact",
+      },
+      pathname: "/contact",
+      story: { content: { component: "page" } },
+    })) as ReactElement;
+
+    const { rerender } = render(missing);
+
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "hero",
+    );
+
+    const unknown = (await PageHeaderBlok({
+      blok: {
+        _uid: "header-4",
+        component: "page_header",
+        title: "Contact",
+        variant: "sunset",
+      },
+      pathname: "/contact",
+      story: { content: { component: "page" } },
+    })) as ReactElement;
+
+    rerender(unknown);
+
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "hero",
+    );
   });
 });
