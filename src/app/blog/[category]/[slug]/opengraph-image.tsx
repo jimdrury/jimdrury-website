@@ -9,7 +9,6 @@ import { getArticleBySlug } from "@/storyblok/blog-listings";
 import { getFeaturedImageAsset } from "@/storyblok/blog-listings-utils";
 import { transformStoryblokImage } from "@/storyblok/image-transform";
 import {
-  getSocialImageFontOptions,
   SocialImage,
   socialImageAlt,
   socialImageContentType,
@@ -53,11 +52,8 @@ const OpenGraphImage: OpenGraphImageFn = async ({ params }) => {
     featuredImageUrl: optimizedFeaturedImageUrl,
   });
 
-  const fonts = await getSocialImageFontOptions();
-
   return new ImageResponse(<SocialImage {...payload} />, {
     ...size,
-    fonts,
   });
 };
 

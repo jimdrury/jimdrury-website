@@ -25,7 +25,10 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next/og", () => ({
   ImageResponse: class ImageResponse {
-    constructor(public readonly element: unknown) {}
+    constructor(
+      public readonly element: unknown,
+      public readonly options: unknown,
+    ) {}
   },
 }));
 
@@ -38,7 +41,6 @@ vi.mock("@/storyblok/blog-listings", () => ({
 }));
 
 vi.mock("./_components/social-image/social-image", () => ({
-  getSocialImageFontOptions: vi.fn(async () => []),
   SocialImage: () => null,
   socialImageAlt: "Featured article preview",
   socialImageContentType: "image/png",
@@ -94,11 +96,14 @@ describe("article twitter image route", () => {
       article(slug, "2020-01-01T00:00:00.000Z"),
     );
 
-    await expect(
-      TwitterImage({
-        params: Promise.resolve({ category: "ai", slug }),
-      }),
-    ).resolves.toBeTruthy();
+    const response = (await TwitterImage({
+      params: Promise.resolve({ category: "ai", slug }),
+    })) as unknown as { options: unknown };
+
+    expect(response).toMatchObject({
+      options: { width: 1200, height: 630 },
+    });
+    expect(response.options).not.toHaveProperty("fonts");
     expect(notFoundMock).not.toHaveBeenCalled();
   });
 });
