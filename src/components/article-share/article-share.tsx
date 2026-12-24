@@ -46,7 +46,7 @@ export const ArticleShare: FC<ArticleShareProps> = ({
           href={`https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
           target="_blank"
           rel="noreferrer"
-          aria-label="Share on X"
+          aria-label="Share on Twitter"
           className={shareActionClassName}
         >
           <span className={shareActionInnerClassName}>

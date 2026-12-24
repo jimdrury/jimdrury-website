@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { draftMode } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { FC } from "react";
-import { getBlogCategoryPaginationStaticParams } from "@/lib/blog";
+import { getBlogCategoryPaginationStaticParams, getBlogTags } from "@/lib/blog";
+import {
+  canonicalizeBlogTag,
+  shouldIndexTagArchive,
+} from "@/lib/canonical-blog-tag";
 import { buildBlogCategoryMetadata } from "@/lib/seo";
 import { Render } from "../../_components/render/render";
 import { resolveCategoryPaginationPage } from "./_helpers/resolve-category-pagination-page";
@@ -20,9 +25,15 @@ export const generateMetadata = async ({
     return {};
   }
 
+  const { isEnabled } = await draftMode();
+  const tags = await getBlogTags(isEnabled ? "draft" : "published");
+  const slug = canonicalizeBlogTag(category);
+  const count = tags.find((tag) => tag.slug === slug)?.count ?? 0;
+
   return buildBlogCategoryMetadata({
-    category,
+    category: slug,
     page: resolved.pageNumber,
+    indexable: shouldIndexTagArchive(slug, count),
   });
 };
 

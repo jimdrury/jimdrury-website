@@ -44,10 +44,24 @@ describe("next.config preview redirects", () => {
     const sources = redirects?.map((redirect) => redirect.source);
 
     expect(sources?.slice(0, 3)).toEqual(["/", "/home", "/:path*"]);
-    expect(redirects?.at(-1)).toMatchObject({
-      source: "/home",
-      destination: "/",
-      statusCode: 301,
-    });
+    expect(redirects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          source: "/home",
+          destination: "/",
+          statusCode: 301,
+        }),
+        expect.objectContaining({
+          source: "/blog/next-js",
+          destination: "/blog/nextjs",
+          statusCode: 308,
+        }),
+        expect.objectContaining({
+          source: "/blog/next-js/:path*",
+          destination: "/blog/nextjs/:path*",
+          statusCode: 308,
+        }),
+      ]),
+    );
   });
 });

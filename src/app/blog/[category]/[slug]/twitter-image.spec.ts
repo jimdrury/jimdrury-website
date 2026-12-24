@@ -40,6 +40,10 @@ vi.mock("@/storyblok/blog-listings", () => ({
   getArticleBySlug: getArticleBySlugMock,
 }));
 
+vi.mock("@/lib/encode-social-image", () => ({
+  encodeSocialImageJpeg: vi.fn(async (image: { options?: unknown }) => image),
+}));
+
 vi.mock("./_components/social-image/social-image", () => ({
   SocialImage: () => null,
   socialImageAlt: "Featured article preview",
@@ -105,5 +109,7 @@ describe("article twitter image route", () => {
     });
     expect(response.options).not.toHaveProperty("fonts");
     expect(notFoundMock).not.toHaveBeenCalled();
+    const { encodeSocialImageJpeg } = await import("@/lib/encode-social-image");
+    expect(encodeSocialImageJpeg).toHaveBeenCalledOnce();
   });
 });

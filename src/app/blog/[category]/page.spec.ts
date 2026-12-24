@@ -78,6 +78,13 @@ describe("/blog/[category] route", () => {
     expect(redirectMock).not.toHaveBeenCalled();
   });
 
+  it("permanently redirects the next-js archive to nextjs", async () => {
+    await expect(Page(pageProps("next-js"))).rejects.toThrow(
+      "REDIRECT:/blog/nextjs",
+    );
+    expect(redirectMock).toHaveBeenCalledWith("/blog/nextjs");
+  });
+
   it("redirects a bare article slug to the canonical category URL", async () => {
     getArticleBySlugMock.mockResolvedValue({
       id: 1,

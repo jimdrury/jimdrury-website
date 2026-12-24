@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { readCurrentUtcDay } from "@/lib/article-release";
 import { canRenderArticleImage } from "@/lib/article-request-gate";
+import { encodeSocialImageJpeg } from "@/lib/encode-social-image";
 import { getArticleExcerpt } from "@/lib/seo";
 import { sanitizeStoryblokFocusValue } from "@/storyblok/asset-focus";
 import { getArticleBySlug } from "@/storyblok/blog-listings";
@@ -21,7 +22,7 @@ export const size = socialImageSize;
 export const contentType = socialImageContentType;
 
 type TwitterImageProps = Pick<PageProps<"/blog/[category]/[slug]">, "params">;
-type TwitterImageFn = (props: TwitterImageProps) => Promise<ImageResponse>;
+type TwitterImageFn = (props: TwitterImageProps) => Promise<Response>;
 
 const TwitterImage: TwitterImageFn = async ({ params }) => {
   const { slug } = await params;
@@ -49,9 +50,11 @@ const TwitterImage: TwitterImageFn = async ({ params }) => {
       getArticleExcerpt(story) ?? "Read the full article on jimdrury.co.uk",
     featuredImageUrl: optimizedFeaturedImageUrl,
   });
-  return new ImageResponse(<SocialImage {...payload} />, {
-    ...size,
-  });
+  return encodeSocialImageJpeg(
+    new ImageResponse(<SocialImage {...payload} />, {
+      ...size,
+    }),
+  );
 };
 
 export default TwitterImage;

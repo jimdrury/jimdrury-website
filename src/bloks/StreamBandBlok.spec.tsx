@@ -42,6 +42,24 @@ describe("StreamBandBlok", () => {
     ).toHaveAttribute("href", "https://x.com/jim_drury");
   });
 
+  it("labels the Twitter profile CTA as Twitter", () => {
+    render(
+      <StreamBandBlok
+        blok={{
+          _uid: "stream-1",
+          component: "stream_band",
+          title: "Watch the latest build sessions",
+          cta_label: "Follow on X →",
+          cta_url: "https://x.com/jim_drury",
+        }}
+      />,
+    );
+
+    expect(
+      screen.getByRole("link", { name: "Follow on Twitter →" }),
+    ).toHaveAttribute("href", "https://x.com/jim_drury");
+  });
+
   it("returns null when the title is missing", () => {
     const { container } = render(
       <StreamBandBlok

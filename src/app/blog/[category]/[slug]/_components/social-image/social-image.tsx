@@ -7,7 +7,7 @@ export const socialImageSize = {
   height: 630,
 };
 
-export const socialImageContentType = "image/png";
+export const socialImageContentType = "image/jpeg";
 export const socialImageAlt = "Featured article preview";
 
 type SocialImagePayload = {

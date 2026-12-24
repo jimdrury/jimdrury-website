@@ -7,6 +7,7 @@ import {
   getBlogArticlesByTagTag,
   getBlogVersionTag,
 } from "@/lib/cache-tags";
+import { canonicalizeBlogTag } from "@/lib/canonical-blog-tag";
 import { fetchStoryBySlug } from "@/lib/storyblok-story";
 import { getStoryblokApi, getStoryblokCv } from "@/storyblok";
 import {
@@ -124,7 +125,7 @@ export const getArticlesByTag = async (
   version: "draft" | "published" = "published",
 ): Promise<BlogStory[]> => {
   "use cache";
-  const normalizedTag = tag.trim();
+  const normalizedTag = canonicalizeBlogTag(tag);
   if (!normalizedTag) {
     return [];
   }
@@ -150,7 +151,7 @@ export const getArticlesByTag = async (
 
   const tagged = snapshot.visibleStories.filter((story) => {
     return (story.tag_list ?? []).some((storyTag) => {
-      return storyTag.trim() === normalizedTag;
+      return canonicalizeBlogTag(storyTag) === normalizedTag;
     });
   });
   const startIndex = pageIndex * BLOG_ARCHIVE_PAGE_SIZE;
@@ -188,12 +189,14 @@ export const getBlogTags = async (
 
   const counts = new Map<string, number>();
   for (const story of snapshot.visibleStories) {
+    const seen = new Set<string>();
     for (const tag of story.tag_list ?? []) {
-      const slug = tag.trim();
-      if (!slug) {
+      const slug = canonicalizeBlogTag(tag);
+      if (!slug || seen.has(slug)) {
         continue;
       }
 
+      seen.add(slug);
       counts.set(slug, (counts.get(slug) ?? 0) + 1);
     }
   }

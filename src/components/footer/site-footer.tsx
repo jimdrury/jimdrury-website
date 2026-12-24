@@ -24,7 +24,7 @@ const SOCIAL_LINKS: ReadonlyArray<{
   },
   {
     href: "https://x.com/jim_drury",
-    label: "X (@jim_drury)",
+    label: "Twitter (@jim_drury)",
     Icon: SiX,
   },
   {

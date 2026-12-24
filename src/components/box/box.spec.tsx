@@ -38,6 +38,7 @@ describe("Box", () => {
       "[--inline-code-fg:var(--action-secondary)]",
       "[&_:not(pre)>code]:bg-[var(--bg-void)]",
       "[&_:not(pre)>code]:text-[var(--action-secondary)]",
+      "[&_strong]:text-[var(--action-primary-text)]",
     );
   });
 

@@ -18,7 +18,9 @@ describe("ArticleShare", () => {
     render(<ArticleShare title={article.title} url={article.url} />);
 
     expect(screen.getByText("SHARE POST")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Share on X" })).toHaveAttribute(
+    expect(
+      screen.getByRole("link", { name: "Share on Twitter" }),
+    ).toHaveAttribute(
       "href",
       "https://x.com/intent/tweet?url=https%3A%2F%2Fwww.jimdrury.co.uk%2Fblog%2Fai%2Fbehaviour-spec&text=Behaviour%20spec",
     );

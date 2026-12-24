@@ -342,6 +342,128 @@ const renderCitedQuote = (blok: StoryblokBlok): string => {
   return `${quoteBody}\n>\n> — ${details}`;
 };
 
+const renderStringList = (
+  heading: string,
+  value: unknown,
+): string | undefined => {
+  const text = getString(value);
+  if (!text) {
+    return undefined;
+  }
+
+  const items = text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+  if (items.length === 0) {
+    return undefined;
+  }
+
+  return [`## ${heading}`, ...items.map((item) => `- ${item}`)].join("\n");
+};
+
+const renderSummaryTrio = (blok: StoryblokBlok): string => {
+  const parts = [
+    getString(blok.title) ? `## ${getString(blok.title)}` : undefined,
+    renderStringList("Recognition", blok.recognition),
+    renderStringList("Speaking", blok.speaking),
+    renderStringList("Career", blok.career),
+  ].filter((part): part is string => Boolean(part));
+
+  return cleanLines(parts.join("\n\n"));
+};
+
+const renderAward = (blok: StoryblokBlok): string => {
+  const title = getString(blok.title);
+  if (!title) {
+    return "";
+  }
+
+  const year = getString(blok.year);
+  const company = getString(blok.company);
+  const description = renderRichText(blok.description);
+  const heading = [year, title, company].filter(Boolean).join(" · ");
+  return description ? `### ${heading}\n\n${description}` : `### ${heading}`;
+};
+
+const renderAccolades = (blok: StoryblokBlok): string => {
+  const title = getString(blok.title) ?? "Accolades";
+  const awards = renderNestedBloks(blok.awards);
+  if (!awards) {
+    return "";
+  }
+
+  return cleanLines(`## ${title}\n\n${awards}`);
+};
+
+const renderPublicEvent = (blok: StoryblokBlok): string => {
+  const title = getString(blok.title);
+  const description = getString(blok.description);
+  if (!title || !description) {
+    return "";
+  }
+
+  const date = getString(blok.event_date);
+  const organizer = getString(blok.organizer);
+  const meta = [date, organizer].filter(Boolean).join(" · ");
+  return meta
+    ? `- **${title}** (${meta}): ${description}`
+    : `- **${title}**: ${description}`;
+};
+
+const renderPublicEvents = (blok: StoryblokBlok): string => {
+  if (!Array.isArray(blok.events)) {
+    return "";
+  }
+
+  const events = blok.events
+    .filter(isBlok)
+    .map(renderPublicEvent)
+    .filter((value) => value.length > 0);
+  if (events.length === 0) {
+    return "";
+  }
+
+  return cleanLines(`## Speaking\n\n${events.join("\n")}`);
+};
+
+const renderStatItem = (blok: StoryblokBlok): string => {
+  const value = getString(blok.value);
+  const label = getString(blok.label);
+  if (!value || !label) {
+    return "";
+  }
+
+  return `- **${value}** ${label}`;
+};
+
+const renderStatStrip = (blok: StoryblokBlok): string => {
+  const items = renderNestedBloks(blok.items);
+  return items;
+};
+
+const renderStreamBand = (blok: StoryblokBlok): string => {
+  const title = getString(blok.title);
+  if (!title) {
+    return "";
+  }
+
+  const eyebrow = getString(blok.eyebrow);
+  const rawCtaLabel = getString(blok.cta_label);
+  const ctaUrl = getSafeHref(blok.cta_url);
+  const ctaLabel =
+    rawCtaLabel && ctaUrl?.includes("x.com/jim_drury")
+      ? rawCtaLabel.replace(/\bX\b/g, "Twitter")
+      : rawCtaLabel;
+  return [
+    eyebrow,
+    `## ${title}`,
+    ctaLabel && ctaUrl ? `[${ctaLabel}](${ctaUrl})` : ctaLabel,
+  ]
+    .filter((part): part is string => Boolean(part))
+    .join("\n\n");
+};
+
 const renderNestedBloks = (value: unknown): string => {
   if (!Array.isArray(value)) {
     return "";
@@ -378,6 +500,38 @@ const renderBlok = (blok: StoryblokBlok): string => {
 
   if (blok.component === "mermaid") {
     return renderMermaid(blok);
+  }
+
+  if (blok.component === "summary_trio") {
+    return renderSummaryTrio(blok);
+  }
+
+  if (blok.component === "award") {
+    return renderAward(blok);
+  }
+
+  if (blok.component === "accolades") {
+    return renderAccolades(blok);
+  }
+
+  if (blok.component === "public_event") {
+    return renderPublicEvent(blok);
+  }
+
+  if (blok.component === "public_events") {
+    return renderPublicEvents(blok);
+  }
+
+  if (blok.component === "stat_item") {
+    return renderStatItem(blok);
+  }
+
+  if (blok.component === "stat_strip") {
+    return renderStatStrip(blok);
+  }
+
+  if (blok.component === "stream_band") {
+    return renderStreamBand(blok);
   }
 
   if (blok.component === "divider") {

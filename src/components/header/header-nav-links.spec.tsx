@@ -7,7 +7,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("HeaderNavLinks", () => {
-  it("renders primary nav links and the X profile icon", () => {
+  it("renders primary nav links and the Twitter profile icon", () => {
     render(
       <ul>
         <HeaderNavLinks />
@@ -30,7 +30,7 @@ describe("HeaderNavLinks", () => {
       screen.queryByRole("link", { name: "Contact" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "X (@jim_drury)" }),
+      screen.getByRole("link", { name: "Twitter (@jim_drury)" }),
     ).toHaveAttribute("href", "https://x.com/jim_drury");
   });
 });

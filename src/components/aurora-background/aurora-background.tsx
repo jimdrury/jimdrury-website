@@ -10,6 +10,7 @@ import {
 } from "@/lib/webgl-context";
 import {
   AURORA_FRAME_INTERVAL_MS,
+  getAuroraCanvasDpr,
   shouldPauseAuroraLoop,
   shouldUseStaticAuroraFrame,
 } from "./aurora-playback";
@@ -168,7 +169,7 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       if (width < 1 || height < 1) {
         return;
       }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getAuroraCanvasDpr(window.devicePixelRatio || 1);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);

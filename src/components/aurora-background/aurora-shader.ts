@@ -6,7 +6,7 @@ void main() {
 `;
 
 export const AURORA_FRAGMENT_SHADER = `
-precision highp float;
+precision mediump float;
 uniform vec2 u_resolution;
 uniform float u_time;
 uniform float u_speed;

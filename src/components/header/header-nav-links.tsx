@@ -35,7 +35,7 @@ export const HeaderNavLinks: FC = () => {
           href="https://x.com/jim_drury"
           target="_blank"
           rel="noreferrer"
-          aria-label="X (@jim_drury)"
+          aria-label="Twitter (@jim_drury)"
           className="inline-flex items-center border-b-2 border-transparent pb-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
         >
           <SiX className="size-4" aria-hidden />

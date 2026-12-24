@@ -30,6 +30,16 @@ describe("resolveCategoryRoute", () => {
     getBlogTagsMock.mockResolvedValue([{ slug: "ai", count: 3 }]);
   });
 
+  it("redirects the next-js archive alias to nextjs", async () => {
+    await expect(
+      resolveCategoryRoute({ category: "next-js", draft: false }),
+    ).resolves.toEqual({
+      type: "alias-redirect",
+      href: "/blog/nextjs",
+    });
+    expect(getBlogTagsMock).not.toHaveBeenCalled();
+  });
+
   it("keeps known category archives on the category route", async () => {
     await expect(
       resolveCategoryRoute({ category: "ai", draft: false }),

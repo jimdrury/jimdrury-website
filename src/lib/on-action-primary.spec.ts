@@ -26,4 +26,16 @@ describe("ON_ACTION_PRIMARY_CLASSNAME", () => {
       "[&_:not(pre)>code]:text-[var(--action-secondary)]",
     );
   });
+
+  it("keeps prose-invert bold and markers on the action text colour", () => {
+    expect(ON_ACTION_PRIMARY_CLASSNAME).toContain(
+      "[--tw-prose-invert-bold:var(--action-primary-text)]",
+    );
+    expect(ON_ACTION_PRIMARY_CLASSNAME).toContain(
+      "[&_strong]:text-[var(--action-primary-text)]",
+    );
+    expect(ON_ACTION_PRIMARY_CLASSNAME).toContain(
+      "[&_li::marker]:text-[var(--action-primary-text)]",
+    );
+  });
 });

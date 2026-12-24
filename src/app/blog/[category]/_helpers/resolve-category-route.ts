@@ -3,11 +3,13 @@ import "server-only";
 import { readCurrentUtcDay } from "@/lib/article-release";
 import { isUnreleasedArticleStory } from "@/lib/article-request-gate";
 import { getBlogTags, getDefaultStoryCategory } from "@/lib/blog";
+import { getCanonicalBlogTagRedirect } from "@/lib/canonical-blog-tag";
 import { getArticleBySlug } from "@/storyblok/blog-listings";
 
 export type CategoryRouteDecision =
   | { type: "archive" }
   | { type: "redirect"; href: string }
+  | { type: "alias-redirect"; href: string }
   | { type: "not-found" };
 
 export const resolveCategoryRoute = async ({
@@ -18,6 +20,11 @@ export const resolveCategoryRoute = async ({
   draft: boolean;
 }): Promise<CategoryRouteDecision> => {
   const version = draft ? "draft" : "published";
+  const alias = getCanonicalBlogTagRedirect(category);
+  if (alias) {
+    return { type: "alias-redirect", href: `/blog/${alias}` };
+  }
+
   const tags = await getBlogTags(version);
   const known = tags.some((tag) => tag.slug === category);
 
