@@ -74,6 +74,8 @@ describe("Section", () => {
       "bg-[var(--action-primary)]",
       "[--inline-code-bg:var(--bg-void)]",
       "[--inline-code-fg:var(--action-secondary)]",
+      "[&_:not(pre)>code]:bg-[var(--bg-void)]",
+      "[&_:not(pre)>code]:text-[var(--action-secondary)]",
       "pt-12",
       "pb-4",
     );
