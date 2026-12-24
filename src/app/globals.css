@@ -46,6 +46,8 @@
   --action-primary-text: #000000;
   --action-secondary: #fffaf3;
   --action-secondary-text: #000f1b;
+  --inline-code-bg: var(--bg-card);
+  --inline-code-fg: var(--text-accent-aa);
   --focus-ring: #ffbd78;
   --radius-8: 8px;
   --radius-12: 12px;

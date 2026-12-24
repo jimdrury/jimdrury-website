@@ -72,6 +72,8 @@ describe("Section", () => {
 
     expect(screen.getByTestId("section")).toHaveClass(
       "bg-[var(--action-primary)]",
+      "[--inline-code-bg:var(--bg-void)]",
+      "[--inline-code-fg:var(--action-secondary)]",
       "pt-12",
       "pb-4",
     );

@@ -12,6 +12,6 @@ export const ON_ACTION_PRIMARY_CLASSNAME = [
   "[--text-muted:var(--bg-void)]",
   "[--text-accent-aa:var(--bg-void)]",
   "[--focus-ring:var(--bg-void)]",
-  "[&_:not(pre)>code]:bg-[var(--bg-void)]",
-  "[&_:not(pre)>code]:text-[var(--action-secondary)]",
+  "[--inline-code-bg:var(--bg-void)]",
+  "[--inline-code-fg:var(--action-secondary)]",
 ].join(" ");

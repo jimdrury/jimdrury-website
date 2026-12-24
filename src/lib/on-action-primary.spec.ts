@@ -13,5 +13,11 @@ describe("ON_ACTION_PRIMARY_CLASSNAME", () => {
     expect(ON_ACTION_PRIMARY_CLASSNAME).toContain(
       "[--text-accent-aa:var(--bg-void)]",
     );
+    expect(ON_ACTION_PRIMARY_CLASSNAME).toContain(
+      "[--inline-code-bg:var(--bg-void)]",
+    );
+    expect(ON_ACTION_PRIMARY_CLASSNAME).toContain(
+      "[--inline-code-fg:var(--action-secondary)]",
+    );
   });
 });
