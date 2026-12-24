@@ -10,7 +10,6 @@ import {
 } from "@/lib/webgl-context";
 import {
   AURORA_FRAME_INTERVAL_MS,
-  isLowPowerAuroraClient,
   shouldPauseAuroraLoop,
   shouldUseStaticAuroraFrame,
 } from "./aurora-playback";
@@ -109,16 +108,7 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
     }
 
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const viewportQuery = window.matchMedia("(max-width: 767px)");
-    const connection = (
-      navigator as Navigator & { connection?: { saveData?: boolean } }
-    ).connection;
     let reducedMotion = motionQuery.matches;
-    let lowPower = isLowPowerAuroraClient({
-      saveData: connection?.saveData,
-      hardwareConcurrency: navigator.hardwareConcurrency,
-      viewportWidth: window.innerWidth,
-    });
     let documentHidden = document.hidden;
     let offscreen = false;
     let lastFrameAt = 0;
@@ -143,7 +133,6 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       reducedMotion,
       documentHidden,
       offscreen,
-      lowPower,
     });
 
     const releaseResources = () => {
@@ -196,7 +185,6 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       }
       const staticFrame = shouldUseStaticAuroraFrame({
         reducedMotion,
-        lowPower,
       });
       gl.uniform1f(
         gl.getUniformLocation(program, "u_time"),
@@ -350,11 +338,6 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
 
     const refreshPlaybackMode = () => {
       reducedMotion = motionQuery.matches;
-      lowPower = isLowPowerAuroraClient({
-        saveData: connection?.saveData,
-        hardwareConcurrency: navigator.hardwareConcurrency,
-        viewportWidth: window.innerWidth,
-      });
       if (shouldPauseAuroraLoop(playbackState())) {
         stopDrawing();
         drawFrame(performance.now());
@@ -380,7 +363,6 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
 
     document.addEventListener("visibilitychange", onVisibilityChange);
     motionQuery.addEventListener("change", refreshPlaybackMode);
-    viewportQuery.addEventListener("change", refreshPlaybackMode);
     observeCanvas();
 
     const onLost = (event: Event) => {
@@ -406,7 +388,6 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       cancelled = true;
       document.removeEventListener("visibilitychange", onVisibilityChange);
       motionQuery.removeEventListener("change", refreshPlaybackMode);
-      viewportQuery.removeEventListener("change", refreshPlaybackMode);
       releaseResources();
       intersectionObserver?.disconnect();
       intersectionObserver = null;
