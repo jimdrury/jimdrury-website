@@ -27,7 +27,7 @@ import {
 import { BlokRenderer } from "@/storyblok/renderer";
 import type { StoryblokAsset } from "@/storyblok/types";
 
-const HERO_PORTRAIT_QUALITY = 80;
+const HERO_PORTRAIT_QUALITY = 75;
 
 const isHeroDensity = (value: unknown): value is HeroDensity =>
   value === "default" || value === "compact";

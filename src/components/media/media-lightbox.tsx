@@ -56,7 +56,7 @@ export const MediaLightbox: FC<MediaLightboxProps> = ({
           className,
         )}
         aria-haspopup="dialog"
-        aria-label={`Open image in lightbox: ${alt}`}
+        aria-label={`Zoom. Open image in lightbox: ${alt}`}
         onClick={handleOpen}
         {...props}
       >

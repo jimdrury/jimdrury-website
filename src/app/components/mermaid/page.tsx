@@ -20,7 +20,7 @@ const Page: FC<PageProps<"/components/mermaid">> = () => {
   }
 
   return (
-    <main>
+    <main id="main">
       <script type="application/ld+json">
         {JSON.stringify({
           "@context": "https://schema.org",

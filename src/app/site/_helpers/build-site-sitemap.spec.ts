@@ -32,11 +32,23 @@ describe("buildSiteSitemap", () => {
       "https://www.jimdrury.co.uk/",
       "https://www.jimdrury.co.uk/about",
       "https://www.jimdrury.co.uk/blog",
+      "https://www.jimdrury.co.uk/projects",
+      "https://www.jimdrury.co.uk/contact",
     ]);
     expect(entries[0]).toMatchObject({
       changeFrequency: "weekly",
       priority: 1,
     });
+  });
+
+  it("keeps /projects and adds /contact when those stories are missing", () => {
+    const entries = buildSiteSitemap([{ slug: ["about"] }]);
+
+    expect(entries.map((entry) => entry.url)).toEqual([
+      "https://www.jimdrury.co.uk/about",
+      "https://www.jimdrury.co.uk/projects",
+      "https://www.jimdrury.co.uk/contact",
+    ]);
   });
 
   it("does not emit /home", () => {

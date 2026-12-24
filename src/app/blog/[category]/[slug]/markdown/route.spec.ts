@@ -87,7 +87,7 @@ describe("article markdown route", () => {
 
     const redirected = await getMarkdown(slug, "general");
 
-    expect(redirected.status).toBe(307);
+    expect(redirected.status).toBe(308);
     expect(redirected.headers.get("location")).toBe(
       `https://www.jimdrury.co.uk/blog/ai/${slug}.md`,
     );
@@ -107,7 +107,7 @@ describe("article markdown route", () => {
 
     const redirected = await getMarkdown(slug, "nextjs");
 
-    expect(redirected.status).toBe(307);
+    expect(redirected.status).toBe(308);
     expect(redirected.headers.get("location")).toBe(
       `https://www.jimdrury.co.uk/blog/ai/${slug}.md`,
     );

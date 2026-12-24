@@ -172,8 +172,8 @@ export const BlogGrid: FC<BlogGridProps> = ({
                     aria-current={isCurrent ? "page" : undefined}
                     className={
                       isCurrent
-                        ? "font-[family-name:var(--font-jetbrains)] text-[14px] font-bold text-[var(--text-headline)]"
-                        : "font-[family-name:var(--font-jetbrains)] text-[14px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        ? "inline-flex min-h-6 min-w-6 items-center justify-center px-1 font-[family-name:var(--font-jetbrains)] text-[14px] font-bold text-[var(--text-headline)]"
+                        : "inline-flex min-h-6 min-w-6 items-center justify-center px-1 font-[family-name:var(--font-jetbrains)] text-[14px] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }
                   >
                     {pageNumber}

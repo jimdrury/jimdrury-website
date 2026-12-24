@@ -2,7 +2,7 @@ import "server-only";
 
 import dynamic from "next/dynamic";
 import { draftMode } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { FC } from "react";
 import { readCurrentUtcDay } from "@/lib/article-release";
 import { decideArticleVisitorAccess } from "@/lib/article-request-gate";
@@ -36,7 +36,7 @@ export const Render: FC<RenderProps> = async ({ params }) => {
     case "not-found":
       return notFound();
     case "redirect":
-      return redirect(decision.href);
+      return permanentRedirect(decision.href);
     case "render": {
       if (!story) {
         return notFound();
@@ -48,7 +48,7 @@ export const Render: FC<RenderProps> = async ({ params }) => {
       );
 
       return (
-        <main>
+        <main id="main">
           {isEnabled ? (
             <StoryPreview pathname={pathname} storyId={story.id} story={story}>
               {storyContent}

@@ -65,6 +65,13 @@ describe("proxy article release gate", () => {
       "fetch",
       vi.fn(async (input: RequestInfo | URL) => {
         const url = new URL(String(input));
+        if (url.pathname === "/article-not-found") {
+          return new Response("<html>Page not found</html>", {
+            status: 200,
+            headers: { "content-type": "text/html; charset=utf-8" },
+          });
+        }
+
         requestedPaths.push(url.pathname);
         if (status === 404) {
           return new Response(null, { status: 404 });
@@ -83,10 +90,9 @@ describe("proxy article release gate", () => {
       for (const pathname of articlePaths(slug)) {
         const response = await proxy(requestFor(pathname));
 
-        expect(response.headers.get("x-middleware-next")).toBeNull();
-        expect(response.headers.get("x-middleware-rewrite")).toContain(
-          "/article-not-found",
-        );
+        expect(response.status).toBe(404);
+        expect(response.headers.get("x-robots-tag")).toBe("noindex");
+        await expect(response.text()).resolves.toContain("Page not found");
       }
 
       expect(requestedPaths).toEqual(
@@ -134,9 +140,8 @@ describe("proxy article release gate", () => {
     const canonical = await proxy(requestFor(`/blog/ai/${slug}`));
     const bare = await proxy(requestFor(`/blog/${slug}`));
 
-    expect(canonical.headers.get("x-middleware-rewrite")).toContain(
-      "/article-not-found",
-    );
+    expect(canonical.status).toBe(404);
+    await expect(canonical.text()).resolves.toContain("Page not found");
     expect(bare.headers.get("x-middleware-next")).toBe("1");
     expect(bare.headers.get("x-middleware-rewrite")).toBeNull();
   });
@@ -157,9 +162,8 @@ describe("proxy article release gate", () => {
       requestFor("/blog/devin-dreaming-agent-memory-review-the-writes"),
     );
 
-    expect(canonical.headers.get("x-middleware-rewrite")).toContain(
-      "/article-not-found",
-    );
+    expect(canonical.status).toBe(404);
+    await expect(canonical.text()).resolves.toContain("Page not found");
     expect(bare.headers.get("x-middleware-next")).toBe("1");
     expect(bare.headers.get("x-middleware-rewrite")).toBeNull();
   });
@@ -175,6 +179,71 @@ describe("proxy article release gate", () => {
     );
 
     expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(requestedPaths).toEqual([]);
+  });
+
+  it("rewrites homepage and about markdown Accept requests", async () => {
+    stubStory(RELEASED);
+
+    const home = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/", {
+        headers: { accept: "text/markdown" },
+      }),
+    );
+    const about = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/about", {
+        headers: { accept: "text/markdown" },
+      }),
+    );
+
+    expect(home.headers.get("x-middleware-rewrite")).toContain(
+      "/markdown/home",
+    );
+    expect(about.headers.get("x-middleware-rewrite")).toContain(
+      "/markdown/about",
+    );
+    expect(home.headers.get("vary")).toContain("Accept");
+  });
+
+  it("returns a markdown 404 for an unknown path", async () => {
+    stubStory(FUTURE, 404);
+
+    const response = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/this-page-does-not-exist", {
+        headers: { accept: "text/markdown" },
+      }),
+    );
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("content-type")).toContain("text/markdown");
+    await expect(response.text()).resolves.toContain("/sitemap.xml");
+  });
+
+  it("rewrites an unknown HTML path to the server-rendered not-found page", async () => {
+    stubStory(FUTURE, 404);
+
+    const response = await proxy(requestFor("/this-page-does-not-exist"));
+
+    expect(response.status).toBe(404);
+    expect(response.headers.get("x-robots-tag")).toBe("noindex");
+    await expect(response.text()).resolves.toContain("Page not found");
+  });
+
+  it("does not treat metadata routes as missing pages", async () => {
+    stubStory(FUTURE, 404);
+
+    for (const pathname of [
+      "/opengraph-image",
+      "/twitter-image",
+      "/icon",
+      "/apple-icon",
+    ]) {
+      const response = await proxy(requestFor(pathname));
+
+      expect(response.headers.get("x-middleware-next")).toBe("1");
+      expect(response.headers.get("x-middleware-rewrite")).toBeNull();
+    }
+
     expect(requestedPaths).toEqual([]);
   });
 });

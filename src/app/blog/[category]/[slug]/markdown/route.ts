@@ -56,7 +56,7 @@ const GET = async (
     case "not-found":
       return new Response("Not Found", { status: 404 });
     case "redirect":
-      return NextResponse.redirect(new URL(decision.href, request.url));
+      return NextResponse.redirect(new URL(decision.href, request.url), 308);
     case "render": {
       if (!story) {
         return new Response("Not Found", { status: 404 });
@@ -72,6 +72,7 @@ const GET = async (
             : "public, s-maxage=300, stale-while-revalidate=600",
           "x-content-type-options": "nosniff",
           "content-disposition": `inline; filename="${encodeURIComponent(normalizedSlug)}.md"`,
+          vary: "Accept, Accept-Encoding",
         },
       });
     }

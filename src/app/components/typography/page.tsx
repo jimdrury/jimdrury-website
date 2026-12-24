@@ -20,7 +20,7 @@ const Page: FC<PageProps<"/components/typography">> = () => {
   }
 
   return (
-    <main className="mx-auto max-w-none px-4 py-16 pb-24">
+    <main id="main" className="mx-auto max-w-none px-4 py-16 pb-24">
       <script type="application/ld+json">
         {JSON.stringify({
           "@context": "https://schema.org",

@@ -1,0 +1,31 @@
+import NextLink from "next/link";
+import type { FC } from "react";
+import { Button } from "@/components/button";
+
+export const NotFoundContent: FC = () => {
+  return (
+    <main
+      id="main"
+      className="flex min-h-svh flex-col items-center justify-center px-6 py-24 text-center"
+    >
+      <span className="mb-6 inline-flex items-center rounded-[8px] bg-[var(--action-primary)] px-4 py-2 text-sm font-bold text-black">
+        404
+      </span>
+
+      <h1 className="font-[family-name:var(--font-bricolage)] text-4xl font-extrabold tracking-tight text-[var(--text-headline)] sm:text-5xl">
+        Page not found
+      </h1>
+
+      <p className="mt-4 max-w-md text-lg text-[var(--text-secondary)]">
+        Sorry, the page you&apos;re looking for doesn&apos;t exist or has been
+        moved.
+      </p>
+
+      <div className="mt-8">
+        <Button asChild>
+          <NextLink href="/">Back to home</NextLink>
+        </Button>
+      </div>
+    </main>
+  );
+};

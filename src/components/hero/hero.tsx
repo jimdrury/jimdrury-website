@@ -103,7 +103,8 @@ export const Hero: FC<HeroProps> = ({
                   alt={portraitAlt ?? ""}
                   width={portraitWidth ?? 640}
                   height={portraitHeight ?? 552}
-                  sizes="(min-width: 1024px) 640px, (min-width: 951px) 420px, 100vw"
+                  sizes="(min-width: 1024px) 640px, (min-width: 951px) 420px, (min-width: 768px) 90vw, 100vw"
+                  quality={75}
                   className={cn(
                     "h-auto w-full object-cover",
                     isCompact ? "aspect-[1280/840]" : "aspect-[1280/1104]",

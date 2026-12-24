@@ -79,9 +79,6 @@ export const ArticleBlok: FC<ArticleBlokProps> = async ({
   const featuredSrc = featuredImage?.filename;
   const readTime = estimateReadTime(blok.body);
   const categories = blok.categories ?? currentStory?.tag_list ?? [];
-  const normalizedCategories = categories.filter(
-    (value) => value.trim().length > 0,
-  );
   const excerpt = blok.excerpt?.trim();
   const structured = currentStory
     ? getArticleStructuredData(currentStory)
@@ -120,8 +117,8 @@ export const ArticleBlok: FC<ArticleBlokProps> = async ({
       {structured && structured.keywords.length > 0 ? (
         <meta itemProp="keywords" content={structured.keywords.join(", ")} />
       ) : null}
-      {normalizedCategories.length > 0 ? (
-        <meta itemProp="articleSection" content={normalizedCategories[0]} />
+      {structured?.articleSection ? (
+        <meta itemProp="articleSection" content={structured.articleSection} />
       ) : null}
       {structured?.canonicalUrl ? (
         <link itemProp="mainEntityOfPage" href={structured.canonicalUrl} />

@@ -37,7 +37,7 @@ export const Render: FC<RenderProps> = async ({ category, page = 1 }) => {
   );
 
   return (
-    <main>
+    <main id="main">
       <script type="application/ld+json">{jsonLd}</script>
       <PageHeader
         eyebrow={`BLOG ARCHIVE  /  ${archive.pagination.total} POSTS`}

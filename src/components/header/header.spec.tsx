@@ -32,6 +32,20 @@ describe("Header", () => {
     expect(header.firstElementChild).toHaveClass("mx-auto");
   });
 
+  it("keeps a tighter nav gap on small screens", () => {
+    render(
+      <HeaderNav>
+        <li>
+          <a href="/blog">Blog</a>
+        </li>
+      </HeaderNav>,
+    );
+
+    expect(screen.getByRole("navigation").querySelector("ul")).toHaveClass(
+      "gap-2",
+    );
+  });
+
   it("renders composed header with logo and nav", () => {
     render(
       <Header>

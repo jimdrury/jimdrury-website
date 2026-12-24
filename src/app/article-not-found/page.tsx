@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import type { FC } from "react";
+import { NotFoundContent } from "@/components/not-found-content";
 
 export const metadata: Metadata = {
   title: "Page not found",
@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 const Page: FC<PageProps<"/article-not-found">> = () => {
-  notFound();
+  return <NotFoundContent />;
 };
 
 export default Page;

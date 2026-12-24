@@ -125,7 +125,7 @@ export const RecentPostsBlok: FC<RecentPostsBlokProps> = async ({ blok }) => {
                     imageAlt={featuredImage?.alt || story.name}
                     imageWidth={imageCrop?.width}
                     imageHeight={imageCrop?.height}
-                    imageLoading={index < 2 ? "eager" : "lazy"}
+                    imageLoading="lazy"
                     indexLabel={String(index + 2).padStart(2, "0")}
                   />
                 </li>

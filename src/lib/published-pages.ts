@@ -79,8 +79,10 @@ export const getPublishedPageParams = async (): Promise<
   return params;
 };
 
+const DEDICATED_APP_SLUGS = new Set(["home", "projects", "contact"]);
+
 export const excludeHomeCatchAllParams = (
   params: { slug: string[] }[],
 ): { slug: string[] }[] => {
-  return params.filter(({ slug }) => slug.join("/") !== "home");
+  return params.filter(({ slug }) => !DEDICATED_APP_SLUGS.has(slug.join("/")));
 };

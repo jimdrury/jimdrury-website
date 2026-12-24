@@ -68,6 +68,24 @@ export const SiteFooter: FC<SiteFooterProps> = ({
               /
             </span>{" "}
             <Link
+              href="/projects"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
+            >
+              Projects
+            </Link>{" "}
+            <span aria-hidden className="px-1">
+              /
+            </span>{" "}
+            <Link
+              href="/contact"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
+            >
+              Contact
+            </Link>{" "}
+            <span aria-hidden className="px-1">
+              /
+            </span>{" "}
+            <Link
               href="/legal/privacy-policy"
               className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
             >
