@@ -34,6 +34,10 @@ describe("Box", () => {
       "text-[var(--action-primary-text)]",
       "[--text-primary:var(--action-primary-text)]",
       "[--text-accent-aa:var(--bg-void)]",
+      "[--inline-code-bg:var(--bg-void)]",
+      "[--inline-code-fg:var(--action-secondary)]",
+      "[&_:not(pre)>code]:bg-[var(--bg-void)]",
+      "[&_:not(pre)>code]:text-[var(--action-secondary)]",
     );
   });
 
