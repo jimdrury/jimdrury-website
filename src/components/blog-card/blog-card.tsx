@@ -80,7 +80,7 @@ export const BlogCard: FC<BlogCardProps> = ({
                 ? "(min-width: 1024px) 384px, 100vw"
                 : "(min-width: 768px) 33vw, 100vw"
           }
-          priority={imageFetchPriority === "high" || imageLoading === "eager"}
+          priority={imageFetchPriority === "high"}
           loading={imageLoading}
           fetchPriority={imageFetchPriority}
           className="h-full w-full object-cover"

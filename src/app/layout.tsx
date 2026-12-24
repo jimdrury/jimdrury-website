@@ -20,9 +20,11 @@ import {
   HeaderNav,
   HeaderNavLinks,
 } from "@/components/header";
+import { RSS_PATH } from "@/lib/rss";
 import { DEFAULT_SOCIAL_IMAGE, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
 import { DraftModeRefresh } from "./_components/draft-mode-refresh/draft-mode-refresh";
 import { HeaderHeight } from "./_components/header-height/header-height";
+import { SkipLink } from "./_components/skip-link/skip-link";
 import { getCurrentYear } from "./_helpers/get-current-year";
 import "./globals.css";
 
@@ -61,6 +63,11 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     images: ["/twitter-image"],
   },
+  alternates: {
+    types: {
+      "application/rss+xml": RSS_PATH,
+    },
+  },
 };
 
 type RootLayoutProps = LayoutProps<"/"> & {
@@ -76,11 +83,20 @@ const Layout: FC<RootLayoutProps> = async ({ children, jsonLd }) => {
 
   return (
     <html
-      lang="en"
+      lang="en-GB"
       className={`${bricolage.variable} ${instrument.variable} ${jetbrains.variable} h-full antialiased`}
     >
-      <head>{jsonLd}</head>
+      <head>
+        <link
+          rel="alternate"
+          type="application/rss+xml"
+          title="Jim Drury RSS"
+          href={RSS_PATH}
+        />
+        {jsonLd}
+      </head>
       <body className="flex min-h-screen flex-col bg-[var(--bg-void)] text-[var(--text-primary)]">
+        <SkipLink />
         <PrefetchCrossZoneLinksProvider>
           <Header data-site-header="">
             <HeaderLogo asChild>

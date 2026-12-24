@@ -390,15 +390,23 @@ const renderBlok = (blok: StoryblokBlok): string => {
     blok.component === "section" ||
     blok.component === "grid" ||
     blok.component === "box" ||
+    blok.component === "hero" ||
+    blok.component === "page_header" ||
     blok.component === "vertical_spacing"
   ) {
     const parts = [
+      getString(blok.eyebrow),
+      renderNestedBloks(blok.header),
+      renderNestedBloks(blok.badge),
+      renderNestedBloks(blok.title),
+      renderNestedBloks(blok.blurb),
+      renderRichText(blok.subtitle),
       renderNestedBloks(blok.pre_content),
       renderNestedBloks(blok.body),
       renderNestedBloks(blok.columns),
       renderNestedBloks(blok.post_content),
       renderNestedBloks(blok.overlay),
-    ].filter((part) => part.length > 0);
+    ].filter((part) => typeof part === "string" && part.length > 0);
     return cleanLines(parts.join("\n\n"));
   }
 
@@ -443,4 +451,21 @@ export const renderArticleMarkdown = (story: BlogStory): string => {
   const content = body.length > 0 ? body : fallbackHeading;
 
   return `${frontMatter}\n\n${content}\n`;
+};
+
+export const renderPageMarkdown = (story: {
+  name?: string | null;
+  content?: unknown;
+}): string => {
+  const title = getString(story.name) ?? "Page";
+  const content = isObject(story.content) ? story.content : {};
+  const body = isBlok(content)
+    ? renderBlok(content)
+    : [renderNestedBloks(content.header), renderNestedBloks(content.body)]
+        .filter((part) => part.length > 0)
+        .join("\n\n");
+  const heading = `# ${title}`;
+  const markdown = body.length > 0 ? `${heading}\n\n${body}` : heading;
+
+  return `${cleanLines(markdown)}\n`;
 };

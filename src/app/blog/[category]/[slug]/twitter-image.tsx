@@ -39,7 +39,7 @@ const TwitterImage: TwitterImageFn = async ({ params }) => {
     ? transformStoryblokImage(featuredImageUrl, {
         width: size.width,
         height: size.height,
-        quality: 72,
+        quality: 64,
         focus: sanitizeStoryblokFocusValue(featuredImage?.focus),
       })
     : undefined;

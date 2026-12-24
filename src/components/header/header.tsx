@@ -19,7 +19,7 @@ export const Header: FC<HeaderProps> = ({ className, children, ...props }) => {
     >
       <div
         className={cn(
-          "flex h-14 items-center justify-between gap-3 md:h-[76px] duo:h-16 lg:h-[76px]",
+          "flex h-14 items-center justify-between gap-2 md:h-[76px] md:gap-3 duo:h-16 lg:h-[76px]",
           HERO_CONTENT_INNER_CLASS,
         )}
       >
@@ -67,7 +67,7 @@ export const HeaderNav: FC<HeaderNavProps> = ({
 }) => {
   return (
     <nav className={className} {...props}>
-      <ul className="flex items-center gap-[18px] md:gap-8">{children}</ul>
+      <ul className="flex items-center gap-2 md:gap-8">{children}</ul>
     </nav>
   );
 };

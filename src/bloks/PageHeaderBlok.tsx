@@ -4,6 +4,7 @@ import type { FC } from "react";
 
 import { BlogFilters } from "@/components/blog-filters";
 import { PageHeader } from "@/components/page-header";
+import { withArchivePostCount } from "@/lib/archive-eyebrow";
 import { getBlogIndexArchive, getFeaturedBlogCategories } from "@/lib/blog";
 import {
   type SbBlokData,
@@ -67,12 +68,14 @@ export const PageHeaderBlok: FC<PageHeaderBlokProps> = async ({
   ));
 
   let filters = null;
+  let eyebrow = blok.eyebrow;
   if (blok.show_filters) {
     const { isEnabled } = await draftMode();
     const archive = await getBlogIndexArchive({
       page: 1,
       version: isEnabled ? "draft" : "published",
     });
+    eyebrow = withArchivePostCount(blok.eyebrow, archive.pagination.total);
     filters = (
       <BlogFilters
         categories={getFeaturedBlogCategories(archive.categories)}
@@ -84,7 +87,7 @@ export const PageHeaderBlok: FC<PageHeaderBlokProps> = async ({
   return (
     <div {...storyblokEditable(blok)}>
       <PageHeader
-        eyebrow={blok.eyebrow}
+        eyebrow={eyebrow}
         badge={badge}
         title={blok.title}
         subtitle={subtitle}

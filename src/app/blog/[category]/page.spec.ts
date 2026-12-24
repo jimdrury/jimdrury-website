@@ -32,6 +32,7 @@ vi.mock("next/headers", () => ({
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
   redirect: redirectMock,
+  permanentRedirect: redirectMock,
 }));
 
 vi.mock("@/lib/blog", () => ({

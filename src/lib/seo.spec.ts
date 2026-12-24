@@ -49,17 +49,41 @@ describe("buildOrganizationJsonLd", () => {
       logo: "https://www.jimdrury.co.uk/logo.png",
       description:
         "Latest writing, ideas, and technical deep dives from Jim Drury.",
-      contactPoint: {
-        "@type": "ContactPoint",
-        contactType: "technical support",
-      },
     });
+
+    expect(jsonLd.contactPoint).toBeUndefined();
 
     expect(jsonLd.sameAs).toEqual([
       "https://www.linkedin.com/in/jimdrury",
       "https://x.com/jim_drury",
       "https://github.com/jimdrury",
     ]);
+  });
+});
+
+describe("buildProjectsPageJsonLd", () => {
+  it("describes the flagship schema package", async () => {
+    const { buildProjectsPageJsonLd } = await import("@/lib/seo");
+
+    expect(buildProjectsPageJsonLd()).toMatchObject({
+      "@type": "CollectionPage",
+      url: "https://www.jimdrury.co.uk/projects",
+      mainEntity: {
+        "@type": "SoftwareSourceCode",
+        name: "@jimdrury/storyblok-component-schema",
+        version: "0.7.3",
+      },
+    });
+  });
+});
+
+describe("buildContactPageJsonLd", () => {
+  it("emits ContactPage schema with social profiles and no email", async () => {
+    const { buildContactPageJsonLd } = await import("@/lib/seo");
+    const jsonLd = buildContactPageJsonLd();
+
+    expect(jsonLd["@type"]).toBe("ContactPage");
+    expect(JSON.stringify(jsonLd)).not.toMatch(/email|telephone|mailto/i);
   });
 });
 
@@ -294,6 +318,7 @@ describe("buildArticleBreadcrumbJsonLd", () => {
           "@type": "ListItem",
           position: 3,
           name: "AI",
+          item: "https://www.jimdrury.co.uk/blog/ai",
         },
         {
           "@type": "ListItem",
@@ -303,7 +328,7 @@ describe("buildArticleBreadcrumbJsonLd", () => {
         },
       ],
     });
-    expect(JSON.stringify(jsonLd)).not.toContain(
+    expect(JSON.stringify(jsonLd)).toContain(
       '"item":"https://www.jimdrury.co.uk/blog/ai"',
     );
   });
@@ -411,7 +436,7 @@ describe("static page descriptions", () => {
     ).toBe("Custom home summary.");
   });
 
-  it("falls back to the page title for other routes", async () => {
+  it("uses the projects page description", async () => {
     const { buildStaticPageMetadata } = await import("@/lib/seo");
 
     expect(
@@ -419,7 +444,18 @@ describe("static page descriptions", () => {
         story: { name: "Projects", content: { component: "page" } },
         slug: "projects",
       }).description,
-    ).toBe("Projects by Jim Drury.");
+    ).toMatch(/Terraform-style TypeScript DSL/);
+  });
+
+  it("falls back to the page title for other routes", async () => {
+    const { buildStaticPageMetadata } = await import("@/lib/seo");
+
+    expect(
+      buildStaticPageMetadata({
+        story: { name: "Work", content: { component: "page" } },
+        slug: "work",
+      }).description,
+    ).toBe("Work by Jim Drury.");
   });
 
   it("builds article metadata for article stories instead of an empty object", async () => {
@@ -458,6 +494,19 @@ describe("buildBlogCategoryMetadata", () => {
       buildBlogCategoryMetadata({ category: "ai", page: 2 }).alternates,
     ).toEqual({
       canonical: "/blog/ai/page/2",
+      types: { "application/rss+xml": "/blog/rss.xml" },
+    });
+  });
+
+  it("includes default social images on category archives", async () => {
+    const { buildBlogCategoryMetadata } = await import("@/lib/seo");
+    const metadata = buildBlogCategoryMetadata({ category: "ai", page: 1 });
+
+    expect(metadata.openGraph).toMatchObject({
+      images: [{ url: "/opengraph-image" }],
+    });
+    expect(metadata.twitter).toMatchObject({
+      images: ["/twitter-image"],
     });
   });
 });

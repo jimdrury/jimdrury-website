@@ -4,14 +4,33 @@ import { getDefaultStoryCategory } from "@/lib/blog";
 import { formatCategoryLabel } from "@/lib/format-category-label";
 import { estimateWordCount } from "@/lib/read-time";
 import {
+  CONTACT_PAGE_DESCRIPTION,
+  CONTACT_PAGE_TITLE,
+  PROJECTS_PAGE_DESCRIPTION,
+  PROJECTS_PAGE_TITLE,
+  SITE_NAME,
+  SITE_ORIGIN,
+} from "@/lib/site";
+import {
   type BlogStory,
   getFeaturedImageAsset,
   parseStoryblokImageDimensions,
 } from "@/storyblok/blog-listings-utils";
 import type { StoryData } from "@/storyblok/lib";
 
-export const SITE_ORIGIN = "https://www.jimdrury.co.uk";
-export const SITE_NAME = "Jim Drury";
+export {
+  CONTACT_PAGE_DESCRIPTION,
+  CONTACT_PAGE_TITLE,
+  PROJECTS_PAGE_DESCRIPTION,
+  PROJECTS_PAGE_TITLE,
+  SITE_NAME,
+  SITE_ORIGIN,
+};
+
+const RSS_FEED_PATH = "/blog/rss.xml";
+const rssAlternateTypes = {
+  "application/rss+xml": RSS_FEED_PATH,
+} as const;
 const SITE_LOCALE = "en_GB";
 const SITE_LANGUAGE = "en-GB";
 const AUTHOR_JOB_TITLE = "Head of Platform Innovation";
@@ -55,6 +74,8 @@ const STATIC_PAGE_DESCRIPTIONS: Record<string, string> = {
   home: HOME_PAGE_DESCRIPTION,
   about: ABOUT_PAGE_DESCRIPTION,
   blog: BLOG_INDEX_DESCRIPTION,
+  projects: PROJECTS_PAGE_DESCRIPTION,
+  contact: CONTACT_PAGE_DESCRIPTION,
 };
 const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/logo.png`;
 export const DEFAULT_SOCIAL_IMAGE = {
@@ -205,6 +226,7 @@ export const buildBlogIndexMetadata = (page: number): Metadata => {
     category: "technology",
     alternates: {
       canonical: canonicalPath,
+      types: rssAlternateTypes,
     },
     robots: {
       index: true,
@@ -309,6 +331,7 @@ export const buildBlogCategoryMetadata = ({
     category: normalizedCategory,
     alternates: {
       canonical: canonicalPath,
+      types: rssAlternateTypes,
     },
     robots: {
       index: true,
@@ -328,11 +351,13 @@ export const buildBlogCategoryMetadata = ({
       url: canonicalPath,
       siteName: SITE_NAME,
       locale: SITE_LOCALE,
+      images: [DEFAULT_SOCIAL_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [DEFAULT_TWITTER_IMAGE],
     },
   };
 };
@@ -470,6 +495,7 @@ export type ArticleStructuredData = {
   publisherName: string;
   publisherUrl: string;
   publisherLogoUrl: string;
+  articleSection?: string;
 };
 
 export const getArticleStructuredData = (
@@ -491,6 +517,7 @@ export const getArticleStructuredData = (
     publisherName: SITE_NAME,
     publisherUrl: SITE_ORIGIN,
     publisherLogoUrl: ORGANIZATION_LOGO_URL,
+    articleSection: getDefaultStoryCategory(story) ?? undefined,
   };
 };
 
@@ -741,6 +768,7 @@ export const buildArticleMetadata = (story: BlogStory): Metadata => {
     ...(canonicalPath && {
       alternates: {
         canonical: canonicalPath,
+        types: rssAlternateTypes,
       },
     }),
     robots: indexable
@@ -806,6 +834,7 @@ export const buildStaticPageMetadata = ({
     description,
     alternates: {
       canonical: canonicalPath,
+      types: rssAlternateTypes,
     },
     robots: {
       index: true,
@@ -918,6 +947,7 @@ export const buildArticleBreadcrumbJsonLd = (
       "@type": "ListItem",
       position: itemListElement.length + 1,
       name: formatCategoryLabel(canonicalCategory),
+      item: toAbsoluteUrl(getBlogCategoryPath(canonicalCategory, 1)),
     });
   }
 
@@ -1007,6 +1037,59 @@ export const buildPersonJsonLd = (): Record<string, unknown> => {
   };
 };
 
+export const buildProjectsPageJsonLd = (): Record<string, unknown> => {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: PROJECTS_PAGE_TITLE,
+    description: PROJECTS_PAGE_DESCRIPTION,
+    inLanguage: SITE_LANGUAGE,
+    url: toAbsoluteUrl("/projects"),
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+    },
+    mainEntity: {
+      "@type": "SoftwareSourceCode",
+      name: "@jimdrury/storyblok-component-schema",
+      description:
+        "Terraform-style TypeScript DSL for managing Storyblok components as code",
+      codeRepository: "https://github.com/jimdrury/jimdrury-component-schema",
+      programmingLanguage: "TypeScript",
+      license: "https://opensource.org/licenses/MIT",
+      version: "0.7.3",
+    },
+  };
+};
+
+export const buildContactPageJsonLd = (): Record<string, unknown> => {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    name: CONTACT_PAGE_TITLE,
+    description: CONTACT_PAGE_DESCRIPTION,
+    inLanguage: SITE_LANGUAGE,
+    url: toAbsoluteUrl("/contact"),
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_ORIGIN,
+    },
+    mainEntity: {
+      "@type": "Person",
+      name: SITE_NAME,
+      url: AUTHOR_ABOUT_URL,
+      sameAs: [
+        "https://github.com/jimdrury",
+        "https://www.linkedin.com/in/jimdrury",
+        "https://x.com/jim_drury",
+        "https://www.youtube.com/@jim_drury",
+      ],
+    },
+  };
+};
+
 export const buildOrganizationJsonLd = (): Record<string, unknown> => {
   return {
     "@context": "https://schema.org",
@@ -1016,10 +1099,6 @@ export const buildOrganizationJsonLd = (): Record<string, unknown> => {
     logo: ORGANIZATION_LOGO_URL,
     description: ORGANIZATION_DESCRIPTION,
     sameAs: [...AUTHOR_PROFILE_URLS],
-    contactPoint: {
-      "@type": "ContactPoint",
-      contactType: "technical support",
-    },
   };
 };
 

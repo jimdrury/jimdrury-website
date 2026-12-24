@@ -27,15 +27,20 @@ const nextConfig: NextConfig = {
       key: "Content-Security-Policy",
       value: contentSecurityPolicy,
     };
+    const varyHeader = {
+      key: "Vary",
+      value:
+        "Accept, Accept-Encoding, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+    };
 
     return [
       {
         source: "/",
-        headers: [contentSecurityPolicyHeader],
+        headers: [contentSecurityPolicyHeader, varyHeader],
       },
       {
         source: "/:path*",
-        headers: [contentSecurityPolicyHeader],
+        headers: [contentSecurityPolicyHeader, varyHeader],
       },
     ];
   },
@@ -66,10 +71,19 @@ const nextConfig: NextConfig = {
           source: "/blog/:category/:slug.md",
           destination: "/blog/:category/:slug/markdown",
         },
+        {
+          source: "/feed.xml",
+          destination: "/blog/rss.xml",
+        },
+        {
+          source: "/rss.xml",
+          destination: "/blog/rss.xml",
+        },
       ],
     };
   },
   images: {
+    minimumCacheTTL: 31536000,
     remotePatterns: [
       {
         protocol: "https",

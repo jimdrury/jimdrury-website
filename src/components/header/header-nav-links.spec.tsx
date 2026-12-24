@@ -22,6 +22,14 @@ describe("HeaderNavLinks", () => {
       "href",
       "/about",
     );
+    expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
+      "href",
+      "/projects",
+    );
+    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
     expect(
       screen.getByRole("link", { name: "X (@jim_drury)" }),
     ).toHaveAttribute("href", "https://x.com/jim_drury");

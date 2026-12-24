@@ -69,6 +69,10 @@ describe("BlogGrid", () => {
       "href",
       "/blog/ai/page/2",
     );
+    expect(screen.getByRole("link", { name: "2" })).toHaveClass(
+      "min-h-6",
+      "min-w-6",
+    );
     expect(screen.getByRole("link", { name: /Older posts/ })).toHaveAttribute(
       "href",
       "/blog/ai/page/2",

@@ -8,7 +8,10 @@ vi.mock("@/lib/blog", () => {
   };
 });
 
-import { renderArticleMarkdown } from "@/lib/article-markdown";
+import {
+  renderArticleMarkdown,
+  renderPageMarkdown,
+} from "@/lib/article-markdown";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
 
 const buildStory = (): BlogStory => {
@@ -175,5 +178,26 @@ describe("renderArticleMarkdown", () => {
     expect(markdown).not.toContain("/blog/null");
     expect(markdown).not.toContain("path:");
     expect(markdown).not.toContain("canonical_url:");
+  });
+});
+
+describe("renderPageMarkdown", () => {
+  it("renders a page title and nested body copy", () => {
+    const markdown = renderPageMarkdown({
+      name: "About",
+      content: {
+        component: "page",
+        body: [
+          {
+            _uid: "copy-1",
+            component: "typography",
+            content: "About Jim Drury.",
+          },
+        ],
+      },
+    });
+
+    expect(markdown).toContain("# About");
+    expect(markdown).toContain("About Jim Drury.");
   });
 });

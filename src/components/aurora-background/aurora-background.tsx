@@ -8,6 +8,12 @@ import {
   loseCanvasWebGLContext,
   restoreCanvasWebGLContext,
 } from "@/lib/webgl-context";
+import {
+  AURORA_FRAME_INTERVAL_MS,
+  isLowPowerAuroraClient,
+  shouldPauseAuroraLoop,
+  shouldUseStaticAuroraFrame,
+} from "./aurora-playback";
 import { AURORA_FRAGMENT_SHADER, AURORA_VERTEX_SHADER } from "./aurora-shader";
 
 export type AuroraVariant = "hero" | "band" | "orange";
@@ -102,9 +108,20 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       return;
     }
 
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const viewportQuery = window.matchMedia("(max-width: 767px)");
+    const connection = (
+      navigator as Navigator & { connection?: { saveData?: boolean } }
+    ).connection;
+    let reducedMotion = motionQuery.matches;
+    let lowPower = isLowPowerAuroraClient({
+      saveData: connection?.saveData,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      viewportWidth: window.innerWidth,
+    });
+    let documentHidden = document.hidden;
+    let offscreen = false;
+    let lastFrameAt = 0;
 
     let cancelled = false;
     let frame = 0;
@@ -114,12 +131,20 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
     let program: WebGLProgram | null = null;
     let buffer: WebGLBuffer | null = null;
     let resizeObserver: ResizeObserver | null = null;
+    let intersectionObserver: IntersectionObserver | null = null;
     let startTime = 0;
 
     const stopDrawing = () => {
       window.cancelAnimationFrame(frame);
       frame = 0;
     };
+
+    const playbackState = () => ({
+      reducedMotion,
+      documentHidden,
+      offscreen,
+      lowPower,
+    });
 
     const releaseResources = () => {
       stopDrawing();
@@ -165,18 +190,49 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
       );
     };
 
+    const drawFrame = (now: number) => {
+      if (!gl || !program || cancelled || gl.isContextLost()) {
+        return;
+      }
+      const staticFrame = shouldUseStaticAuroraFrame({
+        reducedMotion,
+        lowPower,
+      });
+      gl.uniform1f(
+        gl.getUniformLocation(program, "u_time"),
+        staticFrame ? 0 : (now - startTime) / 1000,
+      );
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+
     const draw = (now: number) => {
       if (!gl || !program || cancelled || gl.isContextLost()) {
         return;
       }
-      gl.uniform1f(
-        gl.getUniformLocation(program, "u_time"),
-        reduceMotion ? 0 : (now - startTime) / 1000,
-      );
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      if (!reduceMotion) {
-        frame = window.requestAnimationFrame(draw);
+
+      if (shouldPauseAuroraLoop(playbackState())) {
+        drawFrame(now);
+        frame = 0;
+        return;
       }
+
+      if (now - lastFrameAt >= AURORA_FRAME_INTERVAL_MS) {
+        lastFrameAt = now;
+        drawFrame(now);
+      }
+
+      frame = window.requestAnimationFrame(draw);
+    };
+
+    const resumeDrawing = () => {
+      if (cancelled || frame !== 0) {
+        return;
+      }
+      if (shouldPauseAuroraLoop(playbackState())) {
+        drawFrame(performance.now());
+        return;
+      }
+      frame = window.requestAnimationFrame(draw);
     };
 
     const start = () => {
@@ -266,20 +322,66 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
           }
         });
         resizeObserver.observe(canvas);
+        observeCanvas();
         return;
       }
 
       draw(performance.now());
       setReady(true);
+      observeCanvas();
 
       resizeObserver = new ResizeObserver(() => {
         resize();
-        if (reduceMotion) {
-          draw(performance.now());
+        if (shouldPauseAuroraLoop(playbackState())) {
+          drawFrame(performance.now());
         }
       });
       resizeObserver.observe(canvas);
     };
+
+    const onVisibilityChange = () => {
+      documentHidden = document.hidden;
+      if (documentHidden) {
+        stopDrawing();
+        return;
+      }
+      resumeDrawing();
+    };
+
+    const refreshPlaybackMode = () => {
+      reducedMotion = motionQuery.matches;
+      lowPower = isLowPowerAuroraClient({
+        saveData: connection?.saveData,
+        hardwareConcurrency: navigator.hardwareConcurrency,
+        viewportWidth: window.innerWidth,
+      });
+      if (shouldPauseAuroraLoop(playbackState())) {
+        stopDrawing();
+        drawFrame(performance.now());
+        return;
+      }
+      resumeDrawing();
+    };
+
+    const observeCanvas = () => {
+      if (intersectionObserver) {
+        return;
+      }
+      intersectionObserver = new IntersectionObserver((entries) => {
+        offscreen = entries.every((entry) => !entry.isIntersecting);
+        if (offscreen) {
+          stopDrawing();
+          return;
+        }
+        resumeDrawing();
+      });
+      intersectionObserver.observe(canvas);
+    };
+
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    motionQuery.addEventListener("change", refreshPlaybackMode);
+    viewportQuery.addEventListener("change", refreshPlaybackMode);
+    observeCanvas();
 
     const onLost = (event: Event) => {
       event.preventDefault();
@@ -302,7 +404,12 @@ export const AuroraBackground: FC<AuroraBackgroundProps> = ({
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      motionQuery.removeEventListener("change", refreshPlaybackMode);
+      viewportQuery.removeEventListener("change", refreshPlaybackMode);
       releaseResources();
+      intersectionObserver?.disconnect();
+      intersectionObserver = null;
       loseCanvasWebGLContext(canvas);
       setReady(false);
       window.setTimeout(() => {

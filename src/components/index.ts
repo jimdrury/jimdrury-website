@@ -24,6 +24,7 @@ export * from "./media";
 export * from "./media-video-link";
 export * from "./mermaid-diagram";
 export * from "./modal";
+export * from "./not-found-content";
 export * from "./page-header";
 export * from "./paginated-list";
 export * from "./prompt";

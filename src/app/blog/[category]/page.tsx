@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { FC } from "react";
 import { getBlogTags } from "@/lib/blog";
 import { buildArticleMetadata, buildBlogCategoryMetadata } from "@/lib/seo";
@@ -61,7 +61,7 @@ const Page: FC<PageProps<"/blog/[category]">> = async ({ params }) => {
     case "archive":
       return <Render category={category} />;
     case "redirect":
-      return redirect(decision.href);
+      return permanentRedirect(decision.href);
     case "not-found":
       return notFound();
     default: {

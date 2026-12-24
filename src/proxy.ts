@@ -1,13 +1,20 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import {
+  appendAcceptVary,
+  MARKDOWN_CONTENT_TYPE,
+  prefersMarkdown,
+} from "@/lib/accept-markdown";
+import {
   getArticleRoute,
   resolveArticleProxyAction,
 } from "@/lib/article-request-gate";
+import { MARKDOWN_NOT_FOUND_BODY } from "@/lib/markdown-not-found";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
 
 const DRAFT_COOKIE_NAME = "__prerender_bypass";
 const ARTICLE_NOT_FOUND_PATH = "/article-not-found";
+const MARKDOWN_NOT_FOUND_PATH = "/markdown/not-found";
 
 type CdnStory = {
   content?: { component?: string };
@@ -30,13 +37,22 @@ const toBlogStory = (slug: string, story: CdnStory): BlogStory => {
 const loadPublishedStory = async (
   slug: string,
 ): Promise<CdnStory | null | undefined> => {
+  return loadStoryByPath(`blog/${slug}`);
+};
+
+const loadStoryByPath = async (
+  slug: string,
+): Promise<CdnStory | null | undefined> => {
   const token = process.env.STORYBLOK_ACCESS_TOKEN;
   if (!token) {
     return undefined;
   }
 
   const url = new URL(
-    `https://api.storyblok.com/v2/cdn/stories/blog/${encodeURIComponent(slug)}`,
+    `https://api.storyblok.com/v2/cdn/stories/${slug
+      .split("/")
+      .map(encodeURIComponent)
+      .join("/")}`,
   );
   url.searchParams.set("token", token);
   url.searchParams.set("version", "published");
@@ -62,58 +78,191 @@ const loadPublishedStory = async (
   }
 };
 
-const rewriteNotFound = (request: NextRequest): NextResponse => {
+const withVary = (response: NextResponse): NextResponse => {
+  appendAcceptVary(response.headers);
+  return response;
+};
+
+const NOT_FOUND_FETCH_HEADERS = [
+  "accept",
+  "rsc",
+  "next-router-state-tree",
+  "next-router-prefetch",
+  "next-router-segment-prefetch",
+  "next-url",
+] as const;
+
+const rewriteNotFound = async (request: NextRequest): Promise<NextResponse> => {
+  const url = new URL(ARTICLE_NOT_FOUND_PATH, request.url);
+  const headers = new Headers();
+
+  for (const name of NOT_FOUND_FETCH_HEADERS) {
+    const value = request.headers.get(name);
+    if (value) {
+      headers.set(name, value);
+    }
+  }
+
+  try {
+    const upstream = await fetch(url, {
+      headers,
+      redirect: "manual",
+    });
+    const responseHeaders = new Headers(upstream.headers);
+    responseHeaders.set("x-robots-tag", "noindex");
+    responseHeaders.delete("content-encoding");
+    responseHeaders.delete("content-length");
+    responseHeaders.delete("transfer-encoding");
+    appendAcceptVary(responseHeaders);
+
+    return new NextResponse(upstream.body, {
+      status: 404,
+      headers: responseHeaders,
+    });
+  } catch {
+    return new NextResponse("Page not found", {
+      status: 404,
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-robots-tag": "noindex",
+        vary: "Accept, Accept-Encoding",
+      },
+    });
+  }
+};
+
+const markdownNotFound = (): NextResponse => {
+  return new NextResponse(MARKDOWN_NOT_FOUND_BODY, {
+    status: 404,
+    headers: {
+      "content-type": MARKDOWN_CONTENT_TYPE,
+      "cache-control": "public, max-age=0, must-revalidate",
+      "x-robots-tag": "noindex",
+      vary: "Accept, Accept-Encoding",
+    },
+  });
+};
+
+const rewriteMarkdown = (
+  request: NextRequest,
+  pathname: string,
+): NextResponse => {
   const url = request.nextUrl.clone();
-  url.pathname = ARTICLE_NOT_FOUND_PATH;
+  url.pathname = pathname;
   url.search = "";
-  return NextResponse.rewrite(url);
+  return withVary(NextResponse.rewrite(url));
+};
+
+const isStaticAssetPath = (pathname: string): boolean => {
+  return (
+    pathname.startsWith("/_next/") ||
+    pathname.startsWith("/api/") ||
+    /\.[a-zA-Z0-9]+$/.test(pathname)
+  );
+};
+
+const isKnownHtmlPath = (pathname: string): boolean => {
+  return (
+    pathname === "/" ||
+    pathname === "/about" ||
+    pathname === "/projects" ||
+    pathname === "/contact" ||
+    pathname === "/blog" ||
+    pathname.startsWith("/blog/") ||
+    pathname.startsWith("/legal/") ||
+    pathname.startsWith("/components/") ||
+    pathname === "/llms.txt" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml" ||
+    pathname === "/opengraph-image" ||
+    pathname === "/twitter-image" ||
+    pathname === "/icon" ||
+    pathname === "/apple-icon" ||
+    pathname === "/article-not-found" ||
+    pathname.endsWith("/opengraph-image") ||
+    pathname.endsWith("/twitter-image") ||
+    pathname.startsWith("/site/") ||
+    pathname.startsWith("/markdown/")
+  );
 };
 
 export const proxy = async (request: NextRequest) => {
+  const pathname = request.nextUrl.pathname;
+  const wantsMarkdown = prefersMarkdown(request.headers.get("accept"));
+
   if (request.cookies.has(DRAFT_COOKIE_NAME)) {
-    return NextResponse.next();
+    return withVary(NextResponse.next());
   }
 
-  const route = getArticleRoute(request.nextUrl.pathname);
-  if (!route) {
-    return NextResponse.next();
+  const route = getArticleRoute(pathname);
+  if (route) {
+    const story = await loadPublishedStory(route.slug);
+    const action = resolveArticleProxyAction({
+      pathname,
+      today: new Date().toISOString().slice(0, 10),
+      story:
+        story === undefined
+          ? undefined
+          : story
+            ? toBlogStory(route.slug, story)
+            : null,
+    });
+
+    if (action === "block") {
+      return wantsMarkdown
+        ? rewriteMarkdown(request, MARKDOWN_NOT_FOUND_PATH)
+        : await rewriteNotFound(request);
+    }
+
+    if (
+      (route.kind === "alias" &&
+        route.alias === "markdown" &&
+        pathname.endsWith(".md")) ||
+      (wantsMarkdown && (route.kind === "canonical" || route.kind === "alias"))
+    ) {
+      const url = request.nextUrl.clone();
+      url.pathname = `/blog/${route.category}/${route.slug}/markdown`;
+      return withVary(NextResponse.rewrite(url));
+    }
+
+    return withVary(NextResponse.next());
   }
 
-  const story = await loadPublishedStory(route.slug);
-  const action = resolveArticleProxyAction({
-    pathname: request.nextUrl.pathname,
-    today: new Date().toISOString().slice(0, 10),
-    story:
-      story === undefined
-        ? undefined
-        : story
-          ? toBlogStory(route.slug, story)
-          : null,
-  });
+  if (wantsMarkdown) {
+    if (pathname === "/") {
+      return rewriteMarkdown(request, "/markdown/home");
+    }
 
-  if (action === "block") {
-    return rewriteNotFound(request);
+    if (pathname === "/about") {
+      return rewriteMarkdown(request, "/markdown/about");
+    }
   }
 
-  if (
-    route.kind === "alias" &&
-    route.alias === "markdown" &&
-    request.nextUrl.pathname.endsWith(".md")
-  ) {
-    const url = request.nextUrl.clone();
-    url.pathname = `/blog/${route.category}/${route.slug}/markdown`;
-    return NextResponse.rewrite(url);
+  if (!isKnownHtmlPath(pathname) && !isStaticAssetPath(pathname)) {
+    const slug = pathname.replace(/^\/+|\/+$/g, "");
+    const story = slug ? await loadStoryByPath(slug) : null;
+    if (story === null) {
+      return wantsMarkdown
+        ? markdownNotFound()
+        : await rewriteNotFound(request);
+    }
   }
 
-  return NextResponse.next();
+  return withVary(NextResponse.next());
 };
 
 export const config = {
   matcher: [
+    "/",
+    "/about",
+    "/projects",
+    "/contact",
     "/blog/:slug",
     "/blog/:category/:slug",
     "/blog/:category/:slug/markdown",
     "/blog/:category/:slug/opengraph-image",
     "/blog/:category/:slug/twitter-image",
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

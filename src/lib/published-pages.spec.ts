@@ -22,6 +22,8 @@ describe("excludeHomeCatchAllParams", () => {
       excludeHomeCatchAllParams([
         { slug: ["home"] },
         { slug: ["about"] },
+        { slug: ["projects"] },
+        { slug: ["contact"] },
         { slug: ["work", "talks"] },
       ]),
     ).toEqual([{ slug: ["about"] }, { slug: ["work", "talks"] }]);

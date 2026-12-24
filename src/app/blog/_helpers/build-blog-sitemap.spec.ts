@@ -50,9 +50,33 @@ describe("buildBlogSitemap", () => {
       },
     ]);
 
-    expect(entries.map((entry) => entry.url)).toEqual([
-      "https://www.jimdrury.co.uk/blog/ai/mcp-tools-as-processes",
-      "https://www.jimdrury.co.uk/blog/general/untagged-note",
+    expect(entries.map((entry) => entry.url)).toEqual(
+      expect.arrayContaining([
+        "https://www.jimdrury.co.uk/blog/ai/mcp-tools-as-processes",
+        "https://www.jimdrury.co.uk/blog/general/untagged-note",
+        "https://www.jimdrury.co.uk/blog/agents",
+        "https://www.jimdrury.co.uk/blog/mcp",
+        "https://www.jimdrury.co.uk/blog/typescript",
+        "https://www.jimdrury.co.uk/blog/ai",
+        "https://www.jimdrury.co.uk/blog/nextjs",
+      ]),
+    );
+  });
+
+  it("uses first publication dates instead of clustered republish timestamps", () => {
+    const [entry] = buildBlogSitemap([
+      {
+        id: 1,
+        name: "MCP tools as processes",
+        slug: "mcp-tools-as-processes",
+        full_slug: "blog/mcp-tools-as-processes",
+        tag_list: ["ai"],
+        first_published_at: "2026-09-07T09:00:00.000Z",
+        published_at: "2026-12-24T00:15:19.853Z",
+        content: { component: "article" },
+      },
     ]);
+
+    expect(entry?.lastModified).toBe("2026-09-07T09:00:00.000Z");
   });
 });

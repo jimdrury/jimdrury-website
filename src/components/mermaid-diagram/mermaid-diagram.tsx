@@ -15,6 +15,7 @@ import { Button } from "@/components/button";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import { cn } from "@/lib/utils";
 import { measureSvgDisplaySize } from "./drawing-scale";
+import { labelMermaidSvg } from "./label-mermaid-svg";
 import { normalizeMermaidSource } from "./normalize-mermaid-source";
 import { getMermaidErrorMessage, renderMermaidSvg } from "./render-mermaid";
 import {
@@ -431,7 +432,7 @@ export const MermaidDiagram: FC<MermaidDiagramProps> = ({
           className="inline-block origin-top-left will-change-transform [&_svg]:h-auto [&_svg]:max-w-none"
           style={{ transform: viewportToCssTransform(transform) }}
         >
-          {parse(status.svg)}
+          {parse(labelMermaidSvg(status.svg, accessibleName))}
         </div>
       );
       break;

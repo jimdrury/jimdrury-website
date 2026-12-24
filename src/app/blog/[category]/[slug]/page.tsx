@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import type { FC } from "react";
 import { readCurrentUtcDay } from "@/lib/article-release";
 import {
@@ -60,7 +60,7 @@ const Page: FC<PageProps<"/blog/[category]/[slug]">> = async ({ params }) => {
     case "not-found":
       return notFound();
     case "redirect":
-      return redirect(decision.href);
+      return permanentRedirect(decision.href);
     case "render":
       return (
         <>
