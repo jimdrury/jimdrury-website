@@ -12,6 +12,7 @@ import {
   getArticleExcerpt,
   getArticlePath,
 } from "@/lib/seo";
+import { ARTICLE_END_CTA_MARKDOWN } from "@/lib/site";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
 
 type StoryblokBlok = {
@@ -427,6 +428,24 @@ const renderPublicEvents = (blok: StoryblokBlok): string => {
   return cleanLines(`## Speaking\n\n${events.join("\n")}`);
 };
 
+const renderCareerHistoryItem = (blok: StoryblokBlok): string => {
+  const role = getString(blok.role);
+  const company = getString(blok.company);
+  if (!role || !company) {
+    return "";
+  }
+
+  const from = getString(blok.from);
+  const to = getString(blok.to);
+  const dates = [from, to].filter(Boolean).join(" – ");
+  const description = renderRichText(blok.description);
+  const heading = dates
+    ? `### ${role} · ${company} (${dates})`
+    : `### ${role} · ${company}`;
+
+  return description ? `${heading}\n\n${description}` : heading;
+};
+
 const renderStatItem = (blok: StoryblokBlok): string => {
   const value = getString(blok.value);
   const label = getString(blok.label);
@@ -522,8 +541,29 @@ const renderBlok = (blok: StoryblokBlok): string => {
     return renderPublicEvents(blok);
   }
 
+  if (blok.component === "career_history_item") {
+    return renderCareerHistoryItem(blok);
+  }
+
   if (blok.component === "stat_item") {
     return renderStatItem(blok);
+  }
+
+  if (blok.component === "content_band") {
+    const parts = [
+      renderNestedBloks(blok.heading),
+      renderNestedBloks(blok.aside),
+      renderNestedBloks(blok.body),
+    ].filter((part) => part.length > 0);
+    return cleanLines(parts.join("\n\n"));
+  }
+
+  if (blok.component === "grid") {
+    return renderNestedBloks(blok.items ?? blok.columns ?? blok.body);
+  }
+
+  if (blok.component === "grid_item") {
+    return renderNestedBloks(blok.body);
   }
 
   if (blok.component === "stat_strip") {
@@ -542,7 +582,6 @@ const renderBlok = (blok: StoryblokBlok): string => {
     blok.component === "article" ||
     blok.component === "page" ||
     blok.component === "section" ||
-    blok.component === "grid" ||
     blok.component === "box" ||
     blok.component === "hero" ||
     blok.component === "page_header" ||
@@ -557,6 +596,7 @@ const renderBlok = (blok: StoryblokBlok): string => {
       renderRichText(blok.subtitle),
       renderNestedBloks(blok.pre_content),
       renderNestedBloks(blok.body),
+      renderNestedBloks(blok.items),
       renderNestedBloks(blok.columns),
       renderNestedBloks(blok.post_content),
       renderNestedBloks(blok.overlay),
@@ -604,7 +644,7 @@ export const renderArticleMarkdown = (story: BlogStory): string => {
   const fallbackHeading = `# ${story.name}`;
   const content = body.length > 0 ? body : fallbackHeading;
 
-  return `${frontMatter}\n\n${content}\n`;
+  return `${frontMatter}\n\n${content}\n\n${ARTICLE_END_CTA_MARKDOWN}\n`;
 };
 
 export const renderPageMarkdown = (story: {

@@ -136,6 +136,9 @@ describe("renderArticleMarkdown", () => {
       "```mermaid\nflowchart LR\n  A[Start] --> B[End]\n```",
     );
     expect(markdown).toContain("_Happy path_");
+    expect(markdown).toContain(
+      "Got a conference, meetup or workshop that could do with a bit of this? [Invite me to speak](/contact), or come and argue with me on [Twitter](https://x.com/jim_drury).",
+    );
   });
 
   it("turns escaped snippet newlines into a real markdown code fence", () => {
@@ -199,6 +202,88 @@ describe("renderPageMarkdown", () => {
 
     expect(markdown).toContain("# About");
     expect(markdown).toContain("About Jim Drury.");
+  });
+
+  it("renders speaking nested in about-page content bands and grids", () => {
+    const markdown = renderPageMarkdown({
+      name: "About Me",
+      content: {
+        component: "page",
+        body: [
+          {
+            _uid: "band-1",
+            component: "content_band",
+            body: [
+              {
+                _uid: "grid-1",
+                component: "grid",
+                items: [
+                  {
+                    _uid: "item-1",
+                    component: "grid_item",
+                    body: [
+                      {
+                        _uid: "heading-1",
+                        component: "typography",
+                        as: "h2",
+                        content: "ON STAGE  /  SPEAKING",
+                      },
+                      {
+                        _uid: "events-1",
+                        component: "public_events",
+                        events: [
+                          {
+                            _uid: "event-1",
+                            component: "public_event",
+                            event_date: "2026-09-29",
+                            title: "MACH X Amsterdam",
+                            description: "Talk on agentic engineering.",
+                            organizer: "MACH Alliance",
+                          },
+                        ],
+                      },
+                      {
+                        _uid: "cta-1",
+                        component: "rich_text",
+                        content: {
+                          type: "doc",
+                          content: [
+                            {
+                              type: "paragraph",
+                              content: [
+                                {
+                                  type: "text",
+                                  text: "invite me to speak",
+                                  marks: [
+                                    {
+                                      type: "link",
+                                      attrs: {
+                                        href: "https://www.jimdrury.co.uk/contact",
+                                      },
+                                    },
+                                  ],
+                                },
+                              ],
+                            },
+                          ],
+                        },
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(markdown).toContain("ON STAGE  /  SPEAKING");
+    expect(markdown).toContain("## Speaking");
+    expect(markdown).toContain("**MACH X Amsterdam**");
+    expect(markdown).toContain(
+      "[invite me to speak](https://www.jimdrury.co.uk/contact)",
+    );
   });
 
   it("renders speaking, awards, and recognition from homepage bloks", () => {

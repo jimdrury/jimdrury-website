@@ -72,6 +72,16 @@ describe("proxy article release gate", () => {
           });
         }
 
+        if (url.hostname === "www.jimdrury.co.uk") {
+          return new Response("<html>ok</html>", {
+            status: 200,
+            headers: {
+              "content-type": "text/html; charset=utf-8",
+              vary: "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
+            },
+          });
+        }
+
         requestedPaths.push(url.pathname);
         if (status === 404) {
           return new Response(null, { status: 404 });
@@ -116,20 +126,31 @@ describe("proxy article release gate", () => {
       }
 
       expect(response.headers.get("x-middleware-rewrite")).toBeNull();
-      expect(response.headers.get("x-middleware-next")).toBe("1");
+      if (
+        pathname.endsWith("/markdown") ||
+        pathname.endsWith("/opengraph-image") ||
+        pathname.endsWith("/twitter-image")
+      ) {
+        expect(response.headers.get("x-middleware-next")).toBe("1");
+        continue;
+      }
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("vary")).toContain("Accept");
     }
   });
 
   it("does not fetch or block the blog index, pagination, or sitemap", async () => {
     stubStory(FUTURE);
 
-    for (const pathname of ["/blog/page/2", "/blog/sitemap.xml", "/blog"]) {
-      const response = await proxy(requestFor(pathname));
+    const pagination = await proxy(requestFor("/blog/page/2"));
+    const sitemap = await proxy(requestFor("/blog/sitemap.xml"));
+    const blog = await proxy(requestFor("/blog"));
 
-      expect(response.headers.get("x-middleware-next")).toBe("1");
-      expect(response.headers.get("x-middleware-rewrite")).toBeNull();
-    }
-
+    expect(pagination.headers.get("x-middleware-next")).toBe("1");
+    expect(sitemap.headers.get("x-middleware-next")).toBe("1");
+    expect(blog.status).toBe(200);
+    expect(blog.headers.get("vary")).toContain("Accept");
     expect(requestedPaths).toEqual([]);
   });
 
@@ -142,7 +163,8 @@ describe("proxy article release gate", () => {
 
     expect(canonical.status).toBe(404);
     await expect(canonical.text()).resolves.toContain("Page not found");
-    expect(bare.headers.get("x-middleware-next")).toBe("1");
+    expect(bare.status).toBe(200);
+    expect(bare.headers.get("vary")).toContain("Accept");
     expect(bare.headers.get("x-middleware-rewrite")).toBeNull();
   });
 
@@ -178,7 +200,8 @@ describe("proxy article release gate", () => {
       ),
     );
 
-    expect(response.headers.get("x-middleware-next")).toBe("1");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("vary")).toContain("Accept");
     expect(requestedPaths).toEqual([]);
   });
 
@@ -238,8 +261,32 @@ describe("proxy article release gate", () => {
   it("adds Accept to Vary on negotiated HTML responses", async () => {
     stubStory(RELEASED);
 
-    const response = await proxy(requestFor("/"));
+    for (const pathname of [
+      "/",
+      "/about",
+      "/projects",
+      "/contact",
+      "/blog",
+      "/blog/ai/mcp-tools-as-processes",
+    ]) {
+      const response = await proxy(requestFor(pathname));
 
+      expect(response.status).toBe(200);
+      expect(response.headers.get("vary")).toContain("Accept");
+      expect(response.headers.get("vary")).toContain("rsc");
+    }
+  });
+
+  it("does not replay HTML when the internal Vary header is already set", async () => {
+    stubStory(RELEASED);
+
+    const response = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/", {
+        headers: { "x-internal-html-vary": "1" },
+      }),
+    );
+
+    expect(response.headers.get("x-middleware-next")).toBe("1");
     expect(response.headers.get("vary")).toContain("Accept");
   });
 

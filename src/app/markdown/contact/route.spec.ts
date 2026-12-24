@@ -10,8 +10,9 @@ describe("contact markdown route", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/markdown");
-    expect(body).toContain("Twitter: https://x.com/jim_drury");
-    expect(body).toContain("https://github.com/jimdrury");
+    expect(body).toContain("[Twitter](https://x.com/jim_drury)");
+    expect(body).toContain("[GitHub](https://github.com/jimdrury)");
+    expect(body).toContain("# Contact");
     expect(body).not.toMatch(/mailto:|tel:/i);
   });
 });

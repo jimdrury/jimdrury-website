@@ -1,6 +1,5 @@
 import {
-  CONTACT_PAGE_DESCRIPTION,
-  CONTACT_PAGE_TITLE,
+  CONTACT_PAGE_MARKDOWN,
   PROJECTS_PAGE_DESCRIPTION,
   PROJECTS_PAGE_TITLE,
   SITE_ORIGIN,
@@ -39,17 +38,7 @@ export const renderProjectsMarkdown = (): string => {
 };
 
 export const renderContactMarkdown = (): string => {
-  return [
-    `# ${CONTACT_PAGE_TITLE}`,
-    "",
-    CONTACT_PAGE_DESCRIPTION,
-    "",
-    `- GitHub: https://github.com/jimdrury`,
-    `- LinkedIn: https://www.linkedin.com/in/jimdrury`,
-    `- Twitter: https://x.com/jim_drury`,
-    `- YouTube: https://www.youtube.com/@jim_drury`,
-    "",
-  ].join("\n");
+  return CONTACT_PAGE_MARKDOWN;
 };
 
 export const renderPostListMarkdown = (

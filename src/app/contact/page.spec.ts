@@ -18,7 +18,10 @@ import { metadata } from "./page";
 describe("contact page metadata", () => {
   it("publishes a canonical URL, description, and social image", () => {
     expect(metadata.title).toBe("Contact");
-    expect(String(metadata.description).length).toBeGreaterThanOrEqual(50);
+    expect(metadata.description).toBe(
+      "Get in touch with Jim Drury about speaking, workshops, collaboration, Storyblok, Next.js and agentic engineering, via GitHub, LinkedIn, Twitter or YouTube.",
+    );
+    expect(String(metadata.description).length).toBe(155);
     expect(metadata.alternates).toEqual({
       canonical: "/contact",
       types: { "application/rss+xml": "/blog/rss.xml" },
