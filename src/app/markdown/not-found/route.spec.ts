@@ -1,6 +1,20 @@
 /** @vitest-environment node */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/environment", () => ({
+  environment: {
+    STORYBLOK_ACCESS_TOKEN: "test-token",
+    STORYBLOK_SPACE_ID: "12345",
+    STORYBLOK_WEBHOOK_SECRET: "webhook-secret",
+  },
+}));
+
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+}));
+
 import { GET } from "./route";
 
 describe("markdown not-found route", () => {

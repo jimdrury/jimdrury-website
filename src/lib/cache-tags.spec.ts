@@ -5,6 +5,7 @@ import {
   getBlogVersionTag,
   getHomePageTag,
   getPublishedPagesTag,
+  getSiteSettingsTag,
   getStoryCacheTags,
   getStorySlugVersionTag,
 } from "./cache-tags";
@@ -52,6 +53,10 @@ describe("cache tag helpers", () => {
   it("builds stable home and published-pages tags", () => {
     expect(getHomePageTag()).toBe("content:home-page");
     expect(getPublishedPagesTag()).toBe("content:published-pages");
+    expect(getSiteSettingsTag("published")).toBe(
+      "content:site-settings:published",
+    );
+    expect(getSiteSettingsTag("draft")).toBe("content:site-settings:draft");
   });
 
   it("normalizes slug segments", () => {

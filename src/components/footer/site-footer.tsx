@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { FC } from "react";
-import { FaLinkedinIn } from "react-icons/fa";
+import { FaLinkedinIn, FaYoutube } from "react-icons/fa";
 import { SiGithub, SiX } from "react-icons/si";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
@@ -62,6 +62,10 @@ const iconForSocial = (
 
   if (link.network === "github" || link.href.includes("github.com")) {
     return SiGithub;
+  }
+
+  if (link.network === "youtube" || link.href.includes("youtube.com")) {
+    return FaYoutube;
   }
 
   return undefined;

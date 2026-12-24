@@ -1,11 +1,18 @@
 import "server-only";
 
+import { isUnreleasedPublishedArticle } from "@/lib/article-release";
+import { getArticlePath } from "@/lib/seo";
 import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 import { getStoryblokApi, getStoryblokCv } from "@/storyblok";
+import type { BlogStory } from "@/storyblok/blog-listings-utils";
 
 type LlmsStory = {
   name?: string;
+  slug?: string;
   full_slug?: string;
+  tag_list?: string[];
+  first_published_at?: string | null;
+  published_at?: string | null;
   content?: {
     meta_description?: string;
     excerpt?: string;
@@ -24,8 +31,12 @@ const FALLBACK_SUMMARIES: Record<string, string> = {
     "Get in touch with Jim Drury about speaking, workshops, collaboration, Storyblok, Next.js and agentic engineering, via GitHub, LinkedIn, Twitter or YouTube.",
 };
 
-const toPublicPath = (fullSlug: string): string => {
-  const normalized = fullSlug.replace(/\/$/, "");
+const toPublicPath = (story: LlmsStory): string | null => {
+  if (story.content?.component === "article") {
+    return getArticlePath(story as BlogStory);
+  }
+
+  const normalized = (story.full_slug ?? "").replace(/\/$/, "");
   if (!normalized || normalized === "home") {
     return "/";
   }
@@ -70,12 +81,24 @@ const loadPublishedStories = async (): Promise<LlmsStory[]> => {
       page += 1;
     }
 
-    return stories.filter((story) => {
+    const visible: LlmsStory[] = [];
+    for (const story of stories) {
       const slug = (story.full_slug ?? "").replace(/\/$/, "");
-      return (
-        slug !== "site_settings" && story.content?.component !== "site_settings"
-      );
-    });
+      if (
+        slug === "site_settings" ||
+        story.content?.component === "site_settings"
+      ) {
+        continue;
+      }
+
+      if (await isUnreleasedPublishedArticle(story)) {
+        continue;
+      }
+
+      visible.push(story);
+    }
+
+    return visible;
   } catch {
     return [];
   }
@@ -85,10 +108,16 @@ const GET = async () => {
   const stories = await loadPublishedStories();
   const storyLinks =
     stories.length > 0
-      ? stories.map((story) => {
-          const path = toPublicPath(story.full_slug ?? "");
+      ? stories.flatMap((story) => {
+          const path = toPublicPath(story);
+          if (!path) {
+            return [];
+          }
+
           const name = story.name?.trim() || path;
-          return `- [${name}](${SITE_ORIGIN}${path === "/" ? "/" : path}): ${storySummary(story)}`;
+          return [
+            `- [${name}](${SITE_ORIGIN}${path === "/" ? "/" : path}): ${storySummary(story)}`,
+          ];
         })
       : [
           `- [Home](${SITE_ORIGIN}/): ${FALLBACK_SUMMARIES.home}`,

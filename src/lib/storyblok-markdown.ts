@@ -7,6 +7,7 @@ import {
   renderArticleMarkdown,
   renderPageMarkdown,
 } from "@/lib/article-markdown";
+import { isUnreleasedPublishedArticle } from "@/lib/article-release";
 import { getBlogIndexArchive } from "@/lib/blog";
 import { MARKDOWN_NOT_FOUND_BODY } from "@/lib/markdown-not-found";
 import { getArticlesWithPath } from "@/lib/seo";
@@ -18,6 +19,7 @@ import {
   renderProjectsMarkdown,
 } from "@/lib/static-page-markdown";
 import { fetchStoryBySlug } from "@/lib/storyblok-story";
+import type { BlogStory } from "@/storyblok/blog-listings-utils";
 import type { StoryData } from "@/storyblok/lib";
 
 const markdownHeaders = (isDraft: boolean): HeadersInit => {
@@ -39,6 +41,59 @@ const markdownResponse = (
     status,
     headers: markdownHeaders(isDraft),
   });
+};
+
+const isRecord = (value: unknown): value is Record<string, unknown> => {
+  return typeof value === "object" && value !== null;
+};
+
+const collectRecentPostTitles = (
+  value: unknown,
+  titles: Set<string> = new Set(),
+): Set<string> => {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectRecentPostTitles(item, titles);
+    }
+    return titles;
+  }
+
+  if (!isRecord(value)) {
+    return titles;
+  }
+
+  if (value.component === "recent_posts") {
+    const title =
+      typeof value.title === "string" && value.title.trim().length > 0
+        ? value.title.trim()
+        : "Recent posts";
+    titles.add(title);
+  }
+
+  for (const nested of Object.values(value)) {
+    collectRecentPostTitles(nested, titles);
+  }
+
+  return titles;
+};
+
+const escapeRegExp = (value: string): string => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+const stripRecentPostSections = (
+  markdown: string,
+  titles: Iterable<string>,
+): string => {
+  let next = markdown;
+  for (const title of titles) {
+    next = next.replace(
+      new RegExp(`\\n## ${escapeRegExp(title)}\\n[\\s\\S]*?(?=\\n## |\\n# |$)`),
+      "\n",
+    );
+  }
+
+  return next;
 };
 
 const storyHasComponent = (story: StoryData, component: string): boolean => {
@@ -106,7 +161,7 @@ export const renderStoryMarkdownResponse = async (
   const version = isEnabled ? "draft" : "published";
   const normalized = slug.replace(/^\/+|\/+$/g, "") || "home";
 
-  if (normalized === "not-found") {
+  if (normalized === "not-found" || normalized === "site_settings") {
     return renderMarkdownNotFound();
   }
 
@@ -166,6 +221,21 @@ export const renderStoryMarkdownResponse = async (
     return renderMarkdownNotFound();
   }
 
+  if (!isEnabled && (await isUnreleasedPublishedArticle(story))) {
+    return renderMarkdownNotFound();
+  }
+
+  const component =
+    isRecord(story.content) && typeof story.content.component === "string"
+      ? story.content.component
+      : undefined;
+  if (component === "article") {
+    return markdownResponse(
+      await renderArticleMarkdownResponse(story as BlogStory),
+      isEnabled,
+    );
+  }
+
   if (normalized === "home") {
     const pageMarkdown = await renderPageMarkdown(story);
     const { stories } = await getBlogIndexArchive({ page: 1, version });
@@ -175,10 +245,11 @@ export const renderStoryMarkdownResponse = async (
         title: article.name,
         path,
       }));
-    const withoutRecent = pageMarkdown.replace(
-      /\n## Recent posts\n[\s\S]*?(?=\n## |\n# |$)/,
-      "\n",
-    );
+    const recentTitles = collectRecentPostTitles(story.content);
+    if (recentTitles.size === 0) {
+      recentTitles.add("Recent posts");
+    }
+    const withoutRecent = stripRecentPostSections(pageMarkdown, recentTitles);
     const projects = renderProjectsMarkdown().replace(
       /^# Projects\n+/,
       "## Projects\n\n",

@@ -2,6 +2,19 @@
 
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("@/environment", () => ({
+  environment: {
+    STORYBLOK_ACCESS_TOKEN: "test-token",
+    STORYBLOK_SPACE_ID: "12345",
+    STORYBLOK_WEBHOOK_SECRET: "webhook-secret",
+  },
+}));
+
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
+}));
+
 vi.mock("next/headers", () => ({
   draftMode: vi.fn(async () => ({ isEnabled: false })),
 }));

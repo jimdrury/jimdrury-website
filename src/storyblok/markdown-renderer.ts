@@ -455,9 +455,19 @@ export const blokMarkdown: BlokMarkdownMap = {
   snippet: ({ blok }) => renderSnippet(asBlok(blok)),
   social_link: ({ blok }) => renderSocialLink(asBlok(blok)),
   social_links: async ({ blok, renderChildren }) => {
+    const links = Array.isArray(blok.links)
+      ? blok.links.filter((link) => {
+          return (
+            typeof link === "object" &&
+            link !== null &&
+            (link as { on_contact?: unknown }).on_contact !== false
+          );
+        })
+      : blok.links;
+
     return joinMarkdownBlocks([
       getString(blok.heading) ? `## ${getString(blok.heading)}` : undefined,
-      await renderChildren(blok.links),
+      await renderChildren(links),
     ]);
   },
   stat_item: ({ blok }) => renderStatItem(asBlok(blok)),

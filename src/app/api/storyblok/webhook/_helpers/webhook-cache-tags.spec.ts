@@ -5,6 +5,8 @@ import { getWebhookRevalidationTags } from "./webhook-cache-tags";
 const SHARED_TAGS = [
   "content:home-page",
   "content:published-pages",
+  "content:site-settings:published",
+  "content:site-settings:draft",
   "content:story-page:published:blog",
   "content:story-page:draft:blog",
   "content:blog:articles-by-tag:published",

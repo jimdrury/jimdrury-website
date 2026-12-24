@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife, cacheTag } from "next/cache";
+import { getSiteSettingsTag } from "@/lib/cache-tags";
 import { ARTICLE_END_CTA_MARKDOWN } from "@/lib/site";
 import { fetchStoryBySlug } from "@/lib/storyblok-story";
 
@@ -164,20 +165,11 @@ export const getDefaultSiteSettings = (): SiteSettings => {
   };
 };
 
-export const getSiteSettings = async (
-  version: "draft" | "published" = "published",
+const readSiteSettings = async (
+  version: "draft" | "published",
 ): Promise<SiteSettings> => {
-  "use cache";
-  cacheLife("ultraLong");
-  cacheTag(`content:site-settings:${version}`);
-
   const fallback = getDefaultSiteSettings();
-  let story: Awaited<ReturnType<typeof fetchStoryBySlug>> = null;
-  try {
-    story = await fetchStoryBySlug({ slug: "site_settings", version });
-  } catch {
-    return fallback;
-  }
+  const story = await fetchStoryBySlug({ slug: "site_settings", version });
   if (!story || !isRecord(story.content)) {
     return fallback;
   }
@@ -197,4 +189,26 @@ export const getSiteSettings = async (
     socialLinks: asSocialLinks(story.content.social_links),
     articleEndCta,
   };
+};
+
+const getCachedPublishedSiteSettings = async (): Promise<SiteSettings> => {
+  "use cache";
+  cacheLife("ultraLong");
+  cacheTag(getSiteSettingsTag("published"));
+
+  return readSiteSettings("published");
+};
+
+export const getSiteSettings = async (
+  version: "draft" | "published" = "published",
+): Promise<SiteSettings> => {
+  try {
+    if (version === "draft") {
+      return await readSiteSettings("draft");
+    }
+
+    return await getCachedPublishedSiteSettings();
+  } catch {
+    return getDefaultSiteSettings();
+  }
 };
