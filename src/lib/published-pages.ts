@@ -53,7 +53,7 @@ export const getPublishedPageParams = async (): Promise<
       }
 
       const key = slug.join("/");
-      if (seen.has(key)) {
+      if (key === "site_settings" || seen.has(key)) {
         continue;
       }
 
@@ -79,7 +79,12 @@ export const getPublishedPageParams = async (): Promise<
   return params;
 };
 
-const DEDICATED_APP_SLUGS = new Set(["home", "projects", "contact"]);
+const DEDICATED_APP_SLUGS = new Set([
+  "home",
+  "projects",
+  "contact",
+  "site_settings",
+]);
 
 export const excludeHomeCatchAllParams = (
   params: { slug: string[] }[],

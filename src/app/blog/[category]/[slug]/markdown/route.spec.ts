@@ -24,8 +24,8 @@ vi.mock("@/storyblok/blog-listings", () => ({
   getArticleBySlug: getArticleBySlugMock,
 }));
 
-vi.mock("@/lib/article-markdown", () => ({
-  renderArticleMarkdown: vi.fn(() => "# Released"),
+vi.mock("@/lib/storyblok-markdown", () => ({
+  renderArticleMarkdownResponse: vi.fn(async () => "# Released"),
 }));
 
 import { GET } from "./route";

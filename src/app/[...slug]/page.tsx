@@ -41,6 +41,10 @@ const Page: FC<PageProps<"/[...slug]">> = async ({ params }) => {
   const storySlug = slug.join("/");
   const { isEnabled } = await draftMode();
 
+  if (storySlug === "site_settings") {
+    notFound();
+  }
+
   if (!isEnabled) {
     const story = await fetchStoryBySlug({
       slug: storySlug,

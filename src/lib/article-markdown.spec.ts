@@ -111,8 +111,8 @@ const buildStory = (): BlogStory => {
 };
 
 describe("renderArticleMarkdown", () => {
-  it("renders front matter and article body as markdown", () => {
-    const markdown = renderArticleMarkdown(buildStory());
+  it("renders front matter and article body as markdown", async () => {
+    const markdown = await renderArticleMarkdown(buildStory());
 
     expect(markdown).toContain('title: "Markdown Output Test"');
     expect(markdown).toContain('slug: "markdown-output-test"');
@@ -121,6 +121,9 @@ describe("renderArticleMarkdown", () => {
       'canonical_url: "https://www.jimdrury.co.uk/blog/nextjs/markdown-output-test"',
     );
     expect(markdown).toContain('excerpt: "Test excerpt"');
+    expect(markdown).toContain('title: "Markdown Output Test"');
+    expect(markdown).toContain("url:");
+    expect(markdown).toContain("updated_at:");
     expect(markdown).toContain("tags:");
     expect(markdown).toContain('  - "nextjs"');
     expect(markdown).toContain("## Section title");
@@ -141,7 +144,7 @@ describe("renderArticleMarkdown", () => {
     );
   });
 
-  it("turns escaped snippet newlines into a real markdown code fence", () => {
+  it("turns escaped snippet newlines into a real markdown code fence", async () => {
     const story = buildStory();
     story.content.body = [
       {
@@ -155,7 +158,7 @@ describe("renderArticleMarkdown", () => {
       },
     ];
 
-    const markdown = renderArticleMarkdown(story);
+    const markdown = await renderArticleMarkdown(story);
 
     expect(markdown).toContain(
       "```text\nmy-connector/\n├── package.json\n├── src/\n```",
@@ -163,11 +166,11 @@ describe("renderArticleMarkdown", () => {
     expect(markdown).not.toContain("\\n");
   });
 
-  it("falls back to a heading when no body markdown is available", () => {
+  it("falls back to a heading when no body markdown is available", async () => {
     const story = buildStory();
     story.content.body = [];
 
-    const markdown = renderArticleMarkdown(story);
+    const markdown = await renderArticleMarkdown(story);
 
     expect(markdown).toContain("# Markdown Output Test");
   });
@@ -176,7 +179,7 @@ describe("renderArticleMarkdown", () => {
     const { getDefaultStoryCategory } = await import("@/lib/blog");
     vi.mocked(getDefaultStoryCategory).mockReturnValue(null);
 
-    const markdown = renderArticleMarkdown(buildStory());
+    const markdown = await renderArticleMarkdown(buildStory());
 
     expect(markdown).not.toContain("/blog/null");
     expect(markdown).not.toContain("path:");
@@ -185,8 +188,8 @@ describe("renderArticleMarkdown", () => {
 });
 
 describe("renderPageMarkdown", () => {
-  it("renders a page title and nested body copy", () => {
-    const markdown = renderPageMarkdown({
+  it("renders a page title and nested body copy", async () => {
+    const markdown = await renderPageMarkdown({
       name: "About",
       content: {
         component: "page",
@@ -204,8 +207,8 @@ describe("renderPageMarkdown", () => {
     expect(markdown).toContain("About Jim Drury.");
   });
 
-  it("renders speaking nested in about-page content bands and grids", () => {
-    const markdown = renderPageMarkdown({
+  it("renders speaking nested in about-page content bands and grids", async () => {
+    const markdown = await renderPageMarkdown({
       name: "About Me",
       content: {
         component: "page",
@@ -286,8 +289,8 @@ describe("renderPageMarkdown", () => {
     );
   });
 
-  it("renders speaking, awards, and recognition from homepage bloks", () => {
-    const markdown = renderPageMarkdown({
+  it("renders speaking, awards, and recognition from homepage bloks", async () => {
+    const markdown = await renderPageMarkdown({
       name: "Home",
       content: {
         component: "page",
@@ -340,8 +343,8 @@ describe("renderPageMarkdown", () => {
     expect(markdown).toContain("**MACH X**");
   });
 
-  it("labels Twitter stream CTAs as Twitter", () => {
-    const markdown = renderPageMarkdown({
+  it("labels Twitter stream CTAs as Twitter", async () => {
+    const markdown = await renderPageMarkdown({
       name: "Home",
       content: {
         component: "page",

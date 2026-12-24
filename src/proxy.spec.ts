@@ -277,6 +277,42 @@ describe("proxy article release gate", () => {
     }
   });
 
+  it("forwards POST method and body when replaying negotiated HTML", async () => {
+    stubStory(RELEASED);
+    const fetchMock = vi.mocked(fetch);
+    const body = JSON.stringify([{ story: "preview" }, "/about", 1]);
+
+    const response = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/about", {
+        method: "POST",
+        headers: {
+          "content-type": "text/plain;charset=UTF-8",
+          "next-action": "renderStoryPreview",
+        },
+        body,
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("vary")).toContain("Accept");
+
+    const replayCall = fetchMock.mock.calls.find(([input, init]) => {
+      const url = String(input);
+      return (
+        url === "https://www.jimdrury.co.uk/about" &&
+        typeof init === "object" &&
+        init !== null &&
+        "method" in init
+      );
+    });
+
+    expect(replayCall).toBeDefined();
+    const replayInit = replayCall?.[1] as RequestInit & { duplex?: string };
+    expect(replayInit.method).toBe("POST");
+    expect(replayInit.body).toBeDefined();
+    await expect(new Response(replayInit.body).text()).resolves.toBe(body);
+  });
+
   it("does not replay HTML when the internal Vary header is already set", async () => {
     stubStory(RELEASED);
 

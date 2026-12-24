@@ -7,38 +7,91 @@ import type { ComponentPropsWithoutChildren } from "@/lib/component-props";
 import type { IconReference } from "@/lib/icon-ref";
 import { cn } from "@/lib/utils";
 
+export interface SiteFooterSocialLink {
+  href: string;
+  label: string;
+  network?: "github" | "linkedin" | "twitter" | "youtube";
+}
+
+export interface SiteFooterLink {
+  href: string;
+  label: string;
+}
+
 export interface SiteFooterProps
   extends ComponentPropsWithoutChildren<"footer"> {
   currentYear: number;
+  footerLinks?: ReadonlyArray<SiteFooterLink>;
+  socialLinks?: ReadonlyArray<SiteFooterSocialLink>;
 }
 
-const SOCIAL_LINKS: ReadonlyArray<{
-  href: string;
-  label: string;
-  Icon: IconReference;
-}> = [
+const DEFAULT_FOOTER_LINKS: ReadonlyArray<SiteFooterLink> = [
+  { href: "/projects", label: "Projects" },
+  { href: "/contact", label: "Contact" },
+  { href: "/legal/privacy-policy", label: "Privacy Policy" },
+];
+
+const SOCIAL_LINKS: ReadonlyArray<SiteFooterSocialLink> = [
   {
     href: "https://www.linkedin.com/in/jimdrury",
     label: "LinkedIn",
-    Icon: FaLinkedinIn,
+    network: "linkedin",
   },
   {
     href: "https://x.com/jim_drury",
-    label: "Twitter (@jim_drury)",
-    Icon: SiX,
+    label: "Twitter",
+    network: "twitter",
   },
   {
     href: "https://github.com/jimdrury",
     label: "GitHub",
-    Icon: SiGithub,
+    network: "github",
   },
 ];
+
+const iconForSocial = (
+  link: SiteFooterSocialLink,
+): IconReference | undefined => {
+  if (link.network === "linkedin" || link.href.includes("linkedin.com")) {
+    return FaLinkedinIn;
+  }
+
+  if (link.network === "twitter" || link.href.includes("x.com/jim_drury")) {
+    return SiX;
+  }
+
+  if (link.network === "github" || link.href.includes("github.com")) {
+    return SiGithub;
+  }
+
+  return undefined;
+};
+
+const socialAriaLabel = (link: SiteFooterSocialLink): string => {
+  if (link.network === "twitter" || link.href.includes("x.com/jim_drury")) {
+    return "Twitter (@jim_drury)";
+  }
+
+  return link.label;
+};
 
 export const SiteFooter: FC<SiteFooterProps> = ({
   className,
   currentYear,
+  footerLinks = DEFAULT_FOOTER_LINKS,
+  socialLinks,
   ...props
 }) => {
+  const resolvedSocials = (
+    socialLinks?.length ? socialLinks : SOCIAL_LINKS
+  ).flatMap((link) => {
+    const Icon = iconForSocial(link);
+    if (!Icon) {
+      return [];
+    }
+
+    return [{ ...link, Icon }];
+  });
   return (
     <footer
       className={cn("relative bg-[var(--bg-void)] py-10 md:py-12", className)}
@@ -67,41 +120,35 @@ export const SiteFooter: FC<SiteFooterProps> = ({
             <span aria-hidden className="px-1">
               /
             </span>{" "}
-            <Link
-              href="/projects"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
-            >
-              Projects
-            </Link>{" "}
-            <span aria-hidden className="px-1">
-              /
-            </span>{" "}
-            <Link
-              href="/contact"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
-            >
-              Contact
-            </Link>{" "}
-            <span aria-hidden className="px-1">
-              /
-            </span>{" "}
-            <Link
-              href="/legal/privacy-policy"
-              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
-            >
-              Privacy Policy
-            </Link>
+            {footerLinks.map((link, index) => (
+              <span key={link.href}>
+                {index > 0 ? (
+                  <>
+                    {" "}
+                    <span aria-hidden className="px-1">
+                      /
+                    </span>{" "}
+                  </>
+                ) : null}
+                <Link
+                  href={link.href}
+                  className="text-[var(--text-muted)] hover:text-[var(--text-primary)] focus-visible:focus-ring-sm"
+                >
+                  {link.label}
+                </Link>
+              </span>
+            ))}
           </p>
         </div>
         <nav aria-label="Social links">
           <ul className="flex flex-wrap items-center gap-4">
-            {SOCIAL_LINKS.map(({ href, label, Icon }) => (
+            {resolvedSocials.map(({ href, label, Icon }) => (
               <li key={href} className="list-none">
                 <a
                   href={href}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={label}
+                  aria-label={socialAriaLabel({ href, label })}
                   className="inline-flex size-9 items-center justify-center text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
                 >
                   <Icon className="size-5" aria-hidden />

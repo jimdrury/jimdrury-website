@@ -12,7 +12,7 @@ export default defineConfig({
     },
   },
   test: {
-    pool: "vmThreads",
+    pool: "forks",
     environment: "happy-dom",
     include: ["src/**/*.spec.{ts,tsx}"],
     setupFiles: ["./vitest.setup.ts"],

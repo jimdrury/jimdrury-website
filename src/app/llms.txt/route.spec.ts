@@ -1,6 +1,24 @@
 /** @vitest-environment node */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/storyblok", () => ({
+  getStoryblokApi: () => ({
+    get: vi.fn(async () => ({
+      data: {
+        stories: [
+          {
+            name: "Home",
+            full_slug: "home",
+            content: { component: "page" },
+          },
+        ],
+      },
+    })),
+  }),
+  getStoryblokCv: () => 1,
+}));
+
 import { GET } from "./route";
 
 describe("llms.txt route", () => {

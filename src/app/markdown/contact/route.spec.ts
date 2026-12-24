@@ -1,6 +1,15 @@
 /** @vitest-environment node */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("next/headers", () => ({
+  draftMode: vi.fn(async () => ({ isEnabled: false })),
+}));
+
+vi.mock("@/lib/storyblok-story", () => ({
+  fetchStoryBySlug: vi.fn(async () => null),
+}));
+
 import { GET } from "./route";
 
 describe("contact markdown route", () => {
