@@ -1,17 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchStoryBySlugMock, notFoundMock, createSocialImageResponseMock } =
-  vi.hoisted(() => ({
-    fetchStoryBySlugMock: vi.fn(),
-    notFoundMock: vi.fn(() => {
-      throw new Error("NOT_FOUND");
+const {
+  fetchStoryBySlugMock,
+  notFoundMock,
+  createSocialImageResponseMock,
+  readCurrentUtcDayMock,
+} = vi.hoisted(() => ({
+  fetchStoryBySlugMock: vi.fn(),
+  notFoundMock: vi.fn(() => {
+    throw new Error("NOT_FOUND");
+  }),
+  createSocialImageResponseMock: vi.fn(
+    async ({ title }: { title: string }) => ({
+      title,
     }),
-    createSocialImageResponseMock: vi.fn(
-      async ({ title }: { title: string }) => ({
-        title,
-      }),
-    ),
-  }));
+  ),
+  readCurrentUtcDayMock: vi.fn(async () => "2026-12-24"),
+}));
 
 vi.mock("next/cache", () => ({
   cacheLife: vi.fn(),
@@ -30,6 +35,10 @@ vi.mock("@/lib/storyblok-story", () => ({
   fetchStoryBySlug: fetchStoryBySlugMock,
 }));
 
+vi.mock("@/lib/article-release", () => ({
+  readCurrentUtcDay: readCurrentUtcDayMock,
+}));
+
 vi.mock("./create-social-image-response", () => ({
   createSocialImageResponse: createSocialImageResponseMock,
 }));
@@ -42,6 +51,8 @@ describe("renderCmsSocialImage", () => {
     fetchStoryBySlugMock.mockReset();
     notFoundMock.mockClear();
     createSocialImageResponseMock.mockClear();
+    readCurrentUtcDayMock.mockReset();
+    readCurrentUtcDayMock.mockResolvedValue("2026-12-24");
   });
 
   it("uses About Me from the CMS story", async () => {
@@ -82,5 +93,35 @@ describe("renderCmsSocialImage", () => {
       title: "About",
     });
     expect(notFoundMock).not.toHaveBeenCalled();
+  });
+
+  it("hides unreleased article titles", async () => {
+    fetchStoryBySlugMock.mockResolvedValue({
+      name: "Embargoed title",
+      content: { component: "article" },
+      first_published_at: "2099-01-01T00:00:00.000Z",
+    });
+
+    await expect(renderCmsSocialImage("blog/embargoed-title")).rejects.toThrow(
+      "NOT_FOUND",
+    );
+    expect(createSocialImageResponseMock).not.toHaveBeenCalled();
+  });
+
+  it("does not invent an article title when Storyblok is unavailable", async () => {
+    fetchStoryBySlugMock.mockRejectedValue(
+      new StoryblokUnavailableError({
+        message: "unavailable",
+        status: 503,
+        slug: "blog/embargoed-title",
+        version: "published",
+        cause: new Error("network"),
+      }),
+    );
+
+    await expect(renderCmsSocialImage("blog/embargoed-title")).rejects.toThrow(
+      "NOT_FOUND",
+    );
+    expect(createSocialImageResponseMock).not.toHaveBeenCalled();
   });
 });
