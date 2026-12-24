@@ -5,7 +5,14 @@ import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";
 import type { IconReference } from "@/lib/icon-ref";
-import { CONTACT_PAGE_DESCRIPTION, CONTACT_PAGE_TITLE } from "@/lib/site";
+import {
+  CONTACT_PAGE_FIND_COPY,
+  CONTACT_PAGE_FIND_HEADING,
+  CONTACT_PAGE_INTRO,
+  CONTACT_PAGE_TITLE,
+  CONTACT_PAGE_TOPICS,
+  CONTACT_PAGE_TOPICS_HEADING,
+} from "@/lib/site";
 
 const CONTACT_LINKS: ReadonlyArray<{
   href: string;
@@ -37,30 +44,45 @@ const CONTACT_LINKS: ReadonlyArray<{
 export const ContactPage: FC = () => {
   return (
     <main id="main">
-      <PageHeader
-        eyebrow="CONTACT"
-        title={CONTACT_PAGE_TITLE}
-        subtitle={CONTACT_PAGE_DESCRIPTION}
-      />
+      <PageHeader eyebrow="CONTACT" title={CONTACT_PAGE_TITLE} />
       <section className="w-full bg-[var(--bg-deep)] py-12">
-        <div className={HERO_CONTENT_INNER_CLASS}>
-          <ul className="flex flex-col gap-4">
-            {CONTACT_LINKS.map(({ href, label, Icon }) => (
-              <li key={href}>
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-11 items-center gap-3 text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
-                >
-                  <Icon className="size-5" aria-hidden />
-                  <Typography asChild size="lg">
-                    <span>{label}</span>
-                  </Typography>
-                </a>
-              </li>
-            ))}
-          </ul>
+        <div className={`${HERO_CONTENT_INNER_CLASS} flex flex-col gap-10`}>
+          <Typography size="lg">{CONTACT_PAGE_INTRO}</Typography>
+          <div className="flex flex-col gap-4">
+            <Typography asChild size="2xl">
+              <h2>{CONTACT_PAGE_TOPICS_HEADING}</h2>
+            </Typography>
+            <ul className="flex list-disc flex-col gap-2 pl-5">
+              {CONTACT_PAGE_TOPICS.map((topic) => (
+                <li key={topic}>
+                  <Typography size="lg">{topic}</Typography>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-4">
+            <Typography asChild size="2xl">
+              <h2>{CONTACT_PAGE_FIND_HEADING}</h2>
+            </Typography>
+            <Typography size="lg">{CONTACT_PAGE_FIND_COPY}</Typography>
+            <ul className="flex flex-col gap-4">
+              {CONTACT_LINKS.map(({ href, label, Icon }) => (
+                <li key={href}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-11 items-center gap-3 text-[var(--text-primary)] hover:text-[var(--text-accent-aa)] focus-visible:focus-ring-sm"
+                  >
+                    <Icon className="size-5" aria-hidden />
+                    <Typography asChild size="lg">
+                      <span>{label}</span>
+                    </Typography>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
     </main>

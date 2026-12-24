@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CONTACT_PAGE_MARKDOWN } from "./site";
 import {
   renderBlogIndexMarkdown,
   renderContactMarkdown,
@@ -18,8 +19,11 @@ describe("static page markdown", () => {
   it("lists contact profiles and labels Twitter", () => {
     const markdown = renderContactMarkdown();
 
-    expect(markdown).toContain("https://github.com/jimdrury");
-    expect(markdown).toContain("Twitter: https://x.com/jim_drury");
+    expect(markdown).toBe(CONTACT_PAGE_MARKDOWN);
+    expect(markdown).toContain("# Contact");
+    expect(markdown).toContain("[GitHub](https://github.com/jimdrury)");
+    expect(markdown).toContain("[Twitter](https://x.com/jim_drury)");
+    expect(markdown).toContain("It's still Twitter, by the way");
     expect(markdown).not.toMatch(/mailto:|@jimdrury\.co\.uk|tel:/i);
     expect(markdown).not.toMatch(/\bX\b/);
   });

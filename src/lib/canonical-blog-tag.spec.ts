@@ -28,6 +28,11 @@ describe("getCanonicalBlogTagRedirect", () => {
     expect(getCanonicalBlogTagRedirect("nextjs")).toBeNull();
     expect(getCanonicalBlogTagRedirect("ai")).toBeNull();
   });
+
+  it("returns the lowercase slug for noncanonical casing", () => {
+    expect(getCanonicalBlogTagRedirect("AI")).toBe("ai");
+    expect(getCanonicalBlogTagRedirect("Next.js")).toBe("nextjs");
+  });
 });
 
 describe("isIndexableTagArchive", () => {

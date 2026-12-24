@@ -17,6 +17,38 @@ vi.mock("@/lib/storyblok-story", () => ({
           component: "typography",
           content: "Speaker, Creator, Strategist and Technologist.",
         },
+        {
+          _uid: "band-1",
+          component: "content_band",
+          body: [
+            {
+              _uid: "grid-1",
+              component: "grid",
+              items: [
+                {
+                  _uid: "item-1",
+                  component: "grid_item",
+                  body: [
+                    {
+                      _uid: "events-1",
+                      component: "public_events",
+                      events: [
+                        {
+                          _uid: "event-1",
+                          component: "public_event",
+                          title: "MACH X Amsterdam",
+                          description: "Talk on agentic engineering.",
+                          event_date: "2026-09-29",
+                          organizer: "MACH Alliance",
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   })),
@@ -36,6 +68,9 @@ describe("about markdown route", () => {
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("text/markdown");
-    await expect(response.text()).resolves.toContain("# About");
+    const body = await response.text();
+    expect(body).toContain("# About");
+    expect(body).toContain("## Speaking");
+    expect(body).toContain("**MACH X Amsterdam**");
   });
 });

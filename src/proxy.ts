@@ -9,6 +9,11 @@ import {
   getArticleRoute,
   resolveArticleProxyAction,
 } from "@/lib/article-request-gate";
+import {
+  INTERNAL_HTML_VARY_HEADER,
+  isInternalHtmlVaryPass,
+  isNegotiatedHtmlPath,
+} from "@/lib/html-vary";
 import { MARKDOWN_NOT_FOUND_BODY } from "@/lib/markdown-not-found";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
 
@@ -154,6 +159,54 @@ const rewriteMarkdown = (
   return withVary(NextResponse.rewrite(url));
 };
 
+const HOP_BY_HOP_HEADERS = [
+  "connection",
+  "content-encoding",
+  "content-length",
+  "keep-alive",
+  "proxy-authenticate",
+  "proxy-authorization",
+  "te",
+  "trailers",
+  "transfer-encoding",
+  "upgrade",
+] as const;
+
+const finalizeNegotiatedHtml = async (
+  request: NextRequest,
+): Promise<NextResponse> => {
+  const pathname = request.nextUrl.pathname;
+  if (
+    isInternalHtmlVaryPass(request.headers) ||
+    !isNegotiatedHtmlPath(pathname)
+  ) {
+    return withVary(NextResponse.next());
+  }
+
+  const headers = new Headers(request.headers);
+  headers.set(INTERNAL_HTML_VARY_HEADER, "1");
+
+  try {
+    const upstream = await fetch(request.url, {
+      headers,
+      redirect: "manual",
+    });
+    const responseHeaders = new Headers(upstream.headers);
+    for (const name of HOP_BY_HOP_HEADERS) {
+      responseHeaders.delete(name);
+    }
+    appendAcceptVary(responseHeaders);
+
+    return new NextResponse(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: responseHeaders,
+    });
+  } catch {
+    return withVary(NextResponse.next());
+  }
+};
+
 const isStaticAssetPath = (pathname: string): boolean => {
   return (
     pathname.startsWith("/_next/") ||
@@ -192,7 +245,7 @@ export const proxy = async (request: NextRequest) => {
   const wantsMarkdown = prefersMarkdown(request.headers.get("accept"));
 
   if (request.cookies.has(DRAFT_COOKIE_NAME)) {
-    return withVary(NextResponse.next());
+    return finalizeNegotiatedHtml(request);
   }
 
   const route = getArticleRoute(pathname);
@@ -226,7 +279,7 @@ export const proxy = async (request: NextRequest) => {
       return withVary(NextResponse.rewrite(url));
     }
 
-    return withVary(NextResponse.next());
+    return finalizeNegotiatedHtml(request);
   }
 
   if (wantsMarkdown) {
@@ -261,7 +314,7 @@ export const proxy = async (request: NextRequest) => {
     }
   }
 
-  return withVary(NextResponse.next());
+  return finalizeNegotiatedHtml(request);
 };
 
 export const config = {

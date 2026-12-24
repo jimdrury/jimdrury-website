@@ -1,5 +1,6 @@
 export * from "./accolades";
 export * from "./article-author";
+export * from "./article-end-cta";
 export * from "./article-hero";
 export * from "./article-navigation";
 export * from "./article-share";

@@ -436,6 +436,19 @@ describe("static page descriptions", () => {
     ).toBe("Custom home summary.");
   });
 
+  it("uses the privacy policy meta description without changing other pages", async () => {
+    const { buildStaticPageMetadata } = await import("@/lib/seo");
+
+    expect(
+      buildStaticPageMetadata({
+        story: { name: "Privacy Policy", content: { component: "page" } },
+        slug: "legal/privacy-policy",
+      }).description,
+    ).toBe(
+      "How jimdrury.co.uk collects, uses and protects your information, including what Vercel Analytics records and the rights you have under the UK GDPR.",
+    );
+  });
+
   it("uses the projects page description", async () => {
     const { buildStaticPageMetadata } = await import("@/lib/seo");
 
@@ -486,6 +499,11 @@ describe("buildBlogCategoryMetadata", () => {
 
     expect(buildBlogCategoryMetadata({ category: "ai", page: 1 }).title).toBe(
       "Blog category: AI",
+    );
+    expect(
+      buildBlogCategoryMetadata({ category: "ai", page: 1 }).description,
+    ).toBe(
+      "My honest take on building with AI, covering coding agents, MCP, Claude Code, evals and the platforms worth your time, with the hype gently punctured.",
     );
     expect(
       buildBlogCategoryMetadata({ category: "nextjs", page: 2 }).title,

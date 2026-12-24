@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { draftMode } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import type { FC } from "react";
 import { getBlogCategoryPaginationStaticParams, getBlogTags } from "@/lib/blog";
 import {
   canonicalizeBlogTag,
+  getCanonicalBlogTagRedirect,
   shouldIndexTagArchive,
 } from "@/lib/canonical-blog-tag";
 import { buildBlogCategoryMetadata } from "@/lib/seo";
@@ -19,6 +20,14 @@ export const generateMetadata = async ({
   params,
 }: PageProps<"/blog/[category]/page/[page]">): Promise<Metadata> => {
   const { category, page } = await params;
+  const canonical = getCanonicalBlogTagRedirect(category);
+  if (canonical) {
+    return {
+      title: "Redirecting",
+      robots: { index: false, follow: true },
+    };
+  }
+
   const resolved = await resolveCategoryPaginationPage({ category, page });
 
   if (!resolved.isValid) {
@@ -41,6 +50,16 @@ const Page: FC<PageProps<"/blog/[category]/page/[page]">> = async ({
   params,
 }) => {
   const { category, page } = await params;
+  const canonical = getCanonicalBlogTagRedirect(category);
+  if (canonical) {
+    const pageNumber = Number.parseInt(page, 10);
+    return permanentRedirect(
+      Number.isFinite(pageNumber) && pageNumber > 1
+        ? `/blog/${canonical}/page/${pageNumber}`
+        : `/blog/${canonical}`,
+    );
+  }
+
   const resolved = await resolveCategoryPaginationPage({ category, page });
 
   if (!resolved.isValid) {

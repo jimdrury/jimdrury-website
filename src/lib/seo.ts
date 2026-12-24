@@ -6,11 +6,13 @@ import { estimateWordCount } from "@/lib/read-time";
 import {
   CONTACT_PAGE_DESCRIPTION,
   CONTACT_PAGE_TITLE,
+  PRIVACY_POLICY_DESCRIPTION,
   PROJECTS_PAGE_DESCRIPTION,
   PROJECTS_PAGE_TITLE,
   SITE_NAME,
   SITE_ORIGIN,
 } from "@/lib/site";
+import { getTagArchiveDescription } from "@/lib/tag-descriptions";
 import {
   type BlogStory,
   getFeaturedImageAsset,
@@ -76,6 +78,7 @@ const STATIC_PAGE_DESCRIPTIONS: Record<string, string> = {
   blog: BLOG_INDEX_DESCRIPTION,
   projects: PROJECTS_PAGE_DESCRIPTION,
   contact: CONTACT_PAGE_DESCRIPTION,
+  "legal/privacy-policy": PRIVACY_POLICY_DESCRIPTION,
 };
 const ORGANIZATION_LOGO_URL = `${SITE_ORIGIN}/logo.png`;
 export const DEFAULT_SOCIAL_IMAGE = {
@@ -321,9 +324,10 @@ export const buildBlogCategoryMetadata = ({
       ? `Blog category: ${categoryLabel} - Page ${normalizedPage}`
       : `Blog category: ${categoryLabel}`;
   const description =
-    normalizedPage > 1
+    getTagArchiveDescription(normalizedCategory) ??
+    (normalizedPage > 1
       ? `Page ${normalizedPage} of ${SITE_NAME} posts in the ${categoryLabel} category.`
-      : `Posts from ${SITE_NAME} in the ${categoryLabel} category.`;
+      : `Posts from ${SITE_NAME} in the ${categoryLabel} category.`);
   const keywords = [...BLOG_INDEX_KEYWORDS, normalizedCategory];
 
   return {
@@ -391,9 +395,10 @@ export const buildBlogCategoryJsonLd = ({
     "@type": "CollectionPage",
     name: pageName,
     description:
-      normalizedPage > 1
+      getTagArchiveDescription(normalizedCategory) ??
+      (normalizedPage > 1
         ? `Page ${normalizedPage} of ${SITE_NAME} posts in the ${categoryLabel} category.`
-        : `Posts from ${SITE_NAME} in the ${categoryLabel} category.`,
+        : `Posts from ${SITE_NAME} in the ${categoryLabel} category.`),
     inLanguage: SITE_LANGUAGE,
     url: canonicalUrl,
     isPartOf: {
@@ -701,6 +706,11 @@ const getKnownPageDescription = (slug: string): string | undefined => {
 };
 
 const getStaticPageDescription = (story: StoryData, slug: string): string => {
+  const normalizedSlug = slug.replace(/^\/+|\/+$/g, "");
+  if (normalizedSlug === "legal/privacy-policy") {
+    return PRIVACY_POLICY_DESCRIPTION;
+  }
+
   if (isRecord(story.content)) {
     const metaDescription = normalizeText(
       typeof story.content.meta_description === "string"

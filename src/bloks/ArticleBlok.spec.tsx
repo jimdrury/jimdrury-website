@@ -140,6 +140,13 @@ describe("ArticleBlok", () => {
     expect(screen.getAllByText("Jim Drury").length).toBeGreaterThan(0);
     expect(screen.getAllByText("SHARE POST").length).toBeGreaterThan(0);
     expect(screen.getAllByTestId("fallback-similar")).toHaveLength(1);
+    expect(
+      screen.getByRole("link", { name: "Invite me to speak" }),
+    ).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: "Twitter" })).toHaveAttribute(
+      "href",
+      "https://x.com/jim_drury",
+    );
     expect(screen.getByRole("heading", { name: "No sidebar" })).toHaveAttribute(
       "itemProp",
       "headline",

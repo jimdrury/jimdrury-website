@@ -25,5 +25,17 @@ describe("ContactPage", () => {
     expect(screen.queryByRole("link", { name: /@/ })).toBeNull();
     expect(document.body.textContent).not.toMatch(/mailto:|@jimdrury\.co\.uk/);
     expect(screen.getByRole("main")).toHaveAttribute("id", "main");
+    expect(
+      screen.getByText(/If you're organising a conference/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "What I'm happy to hear about" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/It's still Twitter, by the way/),
+    ).toBeInTheDocument();
+    expect((document.body.textContent ?? "").length).toBeGreaterThanOrEqual(
+      500,
+    );
   });
 });

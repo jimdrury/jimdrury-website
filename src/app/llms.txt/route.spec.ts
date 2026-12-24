@@ -13,13 +13,23 @@ describe("llms.txt route", () => {
     expect(body).toContain("Next.js, TypeScript, Storyblok, design systems");
     expect(body).toContain("agentic engineering");
     expect(body).toContain(
-      "Accept: text/markdown on https://www.jimdrury.co.uk/projects",
+      "[Projects](https://www.jimdrury.co.uk/projects): Accept: text/markdown",
     );
     expect(body).toContain(
-      "Accept: text/markdown on https://www.jimdrury.co.uk/contact",
+      "[Contact](https://www.jimdrury.co.uk/contact): Accept: text/markdown",
     );
     expect(body).toContain(
-      "Accept: text/markdown on https://www.jimdrury.co.uk/blog",
+      "[Blog](https://www.jimdrury.co.uk/blog): Accept: text/markdown",
     );
+    expect(body).toContain(
+      "[Sitemap index](https://www.jimdrury.co.uk/sitemap.xml)",
+    );
+    expect(body).toContain("[Twitter](https://x.com/jim_drury)");
+    expect(body.length).toBeLessThan(30_000);
+    const withoutMarkdownLinks = body.replace(
+      /\[[^\]]+\]\(https?:\/\/[^)]+\)/g,
+      "",
+    );
+    expect(withoutMarkdownLinks).not.toMatch(/https?:\/\//);
   });
 });

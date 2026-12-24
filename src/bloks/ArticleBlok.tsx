@@ -2,6 +2,7 @@ import "server-only";
 import { draftMode } from "next/headers";
 import type { FC, ReactNode } from "react";
 import { ArticleAuthor } from "@/components/article-author";
+import { ArticleEndCta } from "@/components/article-end-cta";
 import { ArticleHero } from "@/components/article-hero";
 import { ArticleNavigation } from "@/components/article-navigation";
 import { ArticleShare } from "@/components/article-share";
@@ -300,6 +301,7 @@ export const ArticleBlok: FC<ArticleBlokProps> = async ({
       {currentStory ? (
         <ArticleNavigation currentStory={currentStory} version={version} />
       ) : null}
+      <ArticleEndCta />
       {hasPostContent ? (
         renderRail(postContent, null, { pathname, story })
       ) : (

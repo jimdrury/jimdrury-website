@@ -3,11 +3,8 @@ import { draftMode } from "next/headers";
 import type { FC } from "react";
 import { Render } from "@/app/[...slug]/_components/render/render";
 import { fetchStoryBySlug } from "@/app/[...slug]/_helpers/story";
-import {
-  buildStaticPageMetadata,
-  MISSING_STORY_METADATA,
-  SITE_NAME,
-} from "@/lib/seo";
+import { buildStaticPageMetadata, MISSING_STORY_METADATA } from "@/lib/seo";
+import { HOME_PAGE_TITLE } from "@/lib/site";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const { isEnabled } = await draftMode();
@@ -22,19 +19,19 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
   return {
     ...metadata,
-    title: { absolute: SITE_NAME },
+    title: { absolute: HOME_PAGE_TITLE },
     alternates: {
       ...metadata.alternates,
       canonical: "/",
     },
     openGraph: {
       ...metadata.openGraph,
-      title: SITE_NAME,
+      title: HOME_PAGE_TITLE,
       url: "/",
     },
     twitter: {
       ...metadata.twitter,
-      title: SITE_NAME,
+      title: HOME_PAGE_TITLE,
     },
   };
 };

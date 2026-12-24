@@ -1,19 +1,27 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { resolveCategoryPaginationPageMock, notFoundMock, redirectMock } =
-  vi.hoisted(() => ({
-    resolveCategoryPaginationPageMock: vi.fn(),
-    notFoundMock: vi.fn(() => {
-      throw new Error("NOT_FOUND");
-    }),
-    redirectMock: vi.fn((href: string) => {
-      throw new Error(`REDIRECT:${href}`);
-    }),
-  }));
+const {
+  resolveCategoryPaginationPageMock,
+  notFoundMock,
+  redirectMock,
+  permanentRedirectMock,
+} = vi.hoisted(() => ({
+  resolveCategoryPaginationPageMock: vi.fn(),
+  notFoundMock: vi.fn(() => {
+    throw new Error("NOT_FOUND");
+  }),
+  redirectMock: vi.fn((href: string) => {
+    throw new Error(`REDIRECT:${href}`);
+  }),
+  permanentRedirectMock: vi.fn((href: string) => {
+    throw new Error(`PERMANENT_REDIRECT:${href}`);
+  }),
+}));
 
 vi.mock("next/navigation", () => ({
   notFound: notFoundMock,
   redirect: redirectMock,
+  permanentRedirect: permanentRedirectMock,
 }));
 
 vi.mock("./_helpers/resolve-category-pagination-page", () => ({
@@ -46,6 +54,7 @@ describe("/blog/[category]/page/[page] route", () => {
     resolveCategoryPaginationPageMock.mockReset();
     notFoundMock.mockClear();
     redirectMock.mockClear();
+    permanentRedirectMock.mockClear();
   });
 
   it("renders a valid later category page", async () => {
@@ -69,6 +78,14 @@ describe("/blog/[category]/page/[page] route", () => {
       "REDIRECT:/blog/ai",
     );
     expect(redirectMock).toHaveBeenCalledWith("/blog/ai");
+  });
+
+  it("permanently redirects noncanonical tag casing to the lowercase page", async () => {
+    await expect(Page(pageProps("AI", "2"))).rejects.toThrow(
+      "PERMANENT_REDIRECT:/blog/ai/page/2",
+    );
+    expect(permanentRedirectMock).toHaveBeenCalledWith("/blog/ai/page/2");
+    expect(resolveCategoryPaginationPageMock).not.toHaveBeenCalled();
   });
 
   it("returns not found for a page past the last category page", async () => {
