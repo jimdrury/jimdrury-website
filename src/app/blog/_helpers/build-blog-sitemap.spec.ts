@@ -79,4 +79,32 @@ describe("buildBlogSitemap", () => {
 
     expect(entry?.lastModified).toBe("2026-09-07T09:00:00.000Z");
   });
+
+  it("omits single-post archives and aliases next-js onto nextjs", () => {
+    const entries = buildBlogSitemap([
+      {
+        id: 1,
+        name: "Next.js post",
+        slug: "nextjs-post",
+        full_slug: "blog/nextjs-post",
+        tag_list: ["next-js", "ui"],
+        first_published_at: "2026-09-07T09:00:00.000Z",
+        content: { component: "article" },
+      },
+      {
+        id: 2,
+        name: "Second Next.js post",
+        slug: "second-nextjs-post",
+        full_slug: "blog/second-nextjs-post",
+        tag_list: ["nextjs"],
+        first_published_at: "2026-09-08T09:00:00.000Z",
+        content: { component: "article" },
+      },
+    ]);
+
+    const urls = entries.map((entry) => entry.url);
+    expect(urls).toContain("https://www.jimdrury.co.uk/blog/nextjs");
+    expect(urls).not.toContain("https://www.jimdrury.co.uk/blog/next-js");
+    expect(urls).not.toContain("https://www.jimdrury.co.uk/blog/ui");
+  });
 });

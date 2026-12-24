@@ -205,6 +205,44 @@ describe("proxy article release gate", () => {
     expect(home.headers.get("vary")).toContain("Accept");
   });
 
+  it("rewrites projects, contact, and blog markdown Accept requests", async () => {
+    stubStory(RELEASED);
+
+    const projects = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/projects", {
+        headers: { accept: "text/markdown" },
+      }),
+    );
+    const contact = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/contact", {
+        headers: { accept: "text/markdown" },
+      }),
+    );
+    const blog = await proxy(
+      new NextRequest("https://www.jimdrury.co.uk/blog", {
+        headers: { accept: "text/markdown" },
+      }),
+    );
+
+    expect(projects.headers.get("x-middleware-rewrite")).toContain(
+      "/markdown/projects",
+    );
+    expect(contact.headers.get("x-middleware-rewrite")).toContain(
+      "/markdown/contact",
+    );
+    expect(blog.headers.get("x-middleware-rewrite")).toContain(
+      "/markdown/blog",
+    );
+  });
+
+  it("adds Accept to Vary on negotiated HTML responses", async () => {
+    stubStory(RELEASED);
+
+    const response = await proxy(requestFor("/"));
+
+    expect(response.headers.get("vary")).toContain("Accept");
+  });
+
   it("returns a markdown 404 for an unknown path", async () => {
     stubStory(FUTURE, 404);
 

@@ -68,7 +68,7 @@ export const RecentPostsBlok: FC<RecentPostsBlokProps> = async ({ blok }) => {
         className={`flex flex-col gap-12 duo:flex-row duo:gap-12 lg:gap-[60px] ${HERO_CONTENT_INNER_CLASS}`}
       >
         <BlogCard
-          className="duo:min-w-0 duo:flex-1 lg:w-[816px] lg:flex-none"
+          className="duo:min-w-0 duo:flex-1 lg:min-w-0 lg:flex-1"
           density="magazine"
           href={lead.path}
           title={lead.story.name}

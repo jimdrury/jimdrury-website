@@ -12,5 +12,14 @@ describe("llms.txt route", () => {
     expect(body).toContain("## When to use");
     expect(body).toContain("Next.js, TypeScript, Storyblok, design systems");
     expect(body).toContain("agentic engineering");
+    expect(body).toContain(
+      "Accept: text/markdown on https://www.jimdrury.co.uk/projects",
+    );
+    expect(body).toContain(
+      "Accept: text/markdown on https://www.jimdrury.co.uk/contact",
+    );
+    expect(body).toContain(
+      "Accept: text/markdown on https://www.jimdrury.co.uk/blog",
+    );
   });
 });

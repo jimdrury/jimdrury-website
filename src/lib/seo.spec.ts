@@ -498,6 +498,21 @@ describe("buildBlogCategoryMetadata", () => {
     });
   });
 
+  it("noindexes thin category archives when asked", async () => {
+    const { buildBlogCategoryMetadata } = await import("@/lib/seo");
+    const metadata = buildBlogCategoryMetadata({
+      category: "ui",
+      page: 1,
+      indexable: false,
+    });
+
+    expect(metadata.robots).toMatchObject({
+      index: false,
+      follow: true,
+    });
+    expect(metadata.title).toBe("Blog category: UI");
+  });
+
   it("includes default social images on category archives", async () => {
     const { buildBlogCategoryMetadata } = await import("@/lib/seo");
     const metadata = buildBlogCategoryMetadata({ category: "ai", page: 1 });

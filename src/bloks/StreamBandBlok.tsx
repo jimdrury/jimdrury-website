@@ -23,7 +23,10 @@ export const StreamBandBlok: FC<StreamBandBlokProps> = ({ blok }) => {
   }
 
   const href = getSafeHref(blok.cta_url) ?? "https://x.com/jim_drury";
-  const label = blok.cta_label?.trim() || "View stream kit →";
+  const rawLabel = blok.cta_label?.trim() || "View stream kit →";
+  const label = href.includes("x.com/jim_drury")
+    ? rawLabel.replace(/\bX\b/g, "Twitter")
+    : rawLabel;
   const external = href.startsWith("http");
 
   return (

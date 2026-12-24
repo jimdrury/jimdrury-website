@@ -32,11 +32,19 @@ const nextConfig: NextConfig = {
       value:
         "Accept, Accept-Encoding, rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch",
     };
+    const portraitCacheHeader = {
+      key: "Cache-Control",
+      value: "public, max-age=31536000, immutable",
+    };
 
     return [
       {
         source: "/",
         headers: [contentSecurityPolicyHeader, varyHeader],
+      },
+      {
+        source: "/jim-portrait.jpg",
+        headers: [contentSecurityPolicyHeader, portraitCacheHeader],
       },
       {
         source: "/:path*",
@@ -51,6 +59,16 @@ const nextConfig: NextConfig = {
         source: "/home",
         destination: "/",
         statusCode: 301,
+      },
+      {
+        source: "/blog/next-js",
+        destination: "/blog/nextjs",
+        statusCode: 308,
+      },
+      {
+        source: "/blog/next-js/:path*",
+        destination: "/blog/nextjs/:path*",
+        statusCode: 308,
       },
     ];
   },
@@ -84,6 +102,8 @@ const nextConfig: NextConfig = {
   },
   images: {
     minimumCacheTTL: 31536000,
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
     remotePatterns: [
       {
         protocol: "https",

@@ -10,6 +10,7 @@ import {
   getBlogIndexPageTag,
   getBlogVersionTag,
 } from "@/lib/cache-tags";
+import { canonicalizeBlogTag } from "@/lib/canonical-blog-tag";
 import { formatCategoryLabel } from "@/lib/format-category-label";
 import {
   applySnapshotCacheLife,
@@ -47,13 +48,7 @@ export type BlogCategoryLink = {
 };
 
 const normalizeCategory = (value: string): string => {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[_\s]+/g, "-")
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-")
-    .replace(/^-|-$/g, "");
+  return canonicalizeBlogTag(value);
 };
 
 const CANONICAL_CATEGORY_PRIORITY = [
@@ -411,10 +406,10 @@ export const getBlogCategoryArchive = async ({
   const snapshot = await getBlogStoriesSnapshot(version);
   applySnapshotCacheLife(snapshot);
 
-  const normalizedCategory = category.trim();
+  const normalizedCategory = canonicalizeBlogTag(category);
   const taggedStories = snapshot.visibleStories.filter((story) => {
     return (story.tag_list ?? []).some((storyTag) => {
-      return storyTag.trim() === normalizedCategory;
+      return canonicalizeBlogTag(storyTag) === normalizedCategory;
     });
   });
   const total = taggedStories.length;

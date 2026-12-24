@@ -1,14 +1,11 @@
 import type { MetadataRoute } from "next";
+import {
+  canonicalizeBlogTag,
+  REQUIRED_TAG_ARCHIVES,
+  shouldIndexTagArchive,
+} from "@/lib/canonical-blog-tag";
 import { getArticleCanonicalUrl, SITE_ORIGIN } from "@/lib/seo";
 import type { BlogStory } from "@/storyblok/blog-listings-utils";
-
-const REQUIRED_TAG_ARCHIVES = [
-  "agents",
-  "mcp",
-  "typescript",
-  "ai",
-  "nextjs",
-] as const;
 
 const storyLastModified = (story: BlogStory): string | undefined => {
   const contentUpdated =
@@ -43,6 +40,7 @@ export const buildBlogSitemap = (
 ): MetadataRoute.Sitemap => {
   const entries: MetadataRoute.Sitemap = [];
   const tagLastModified = new Map<string, string | undefined>();
+  const tagCounts = new Map<string, number>();
 
   for (const tag of REQUIRED_TAG_ARCHIVES) {
     tagLastModified.set(tag, undefined);
@@ -61,11 +59,14 @@ export const buildBlogSitemap = (
       });
     }
 
+    const seen = new Set<string>();
     for (const rawTag of story.tag_list ?? []) {
-      const tag = rawTag.trim().toLowerCase();
-      if (!tag) {
+      const tag = canonicalizeBlogTag(rawTag);
+      if (!tag || seen.has(tag)) {
         continue;
       }
+      seen.add(tag);
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
       tagLastModified.set(
         tag,
         laterDate(tagLastModified.get(tag), lastModified),
@@ -74,6 +75,11 @@ export const buildBlogSitemap = (
   }
 
   for (const [tag, lastModified] of tagLastModified) {
+    const count = tagCounts.get(tag) ?? 0;
+    if (!shouldIndexTagArchive(tag, count)) {
+      continue;
+    }
+
     entries.push({
       url: `${SITE_ORIGIN}/blog/${encodeURIComponent(tag)}`,
       lastModified,

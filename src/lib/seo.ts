@@ -304,9 +304,11 @@ export const buildBlogIndexJsonLd = ({
 export const buildBlogCategoryMetadata = ({
   category,
   page,
+  indexable = true,
 }: {
   category: string;
   page: number;
+  indexable?: boolean;
 }): Metadata => {
   const normalizedPage = Number.isFinite(page)
     ? Math.max(1, Math.trunc(page))
@@ -334,10 +336,10 @@ export const buildBlogCategoryMetadata = ({
       types: rssAlternateTypes,
     },
     robots: {
-      index: true,
+      index: indexable,
       follow: true,
       googleBot: {
-        index: true,
+        index: indexable,
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,

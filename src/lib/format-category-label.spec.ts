@@ -7,6 +7,16 @@ describe("formatCategoryLabel", () => {
     expect(formatCategoryLabel("mcp")).toBe("MCP");
     expect(formatCategoryLabel("nextjs")).toBe("Next.js");
     expect(formatCategoryLabel("typescript")).toBe("TypeScript");
+    expect(formatCategoryLabel("xstate")).toBe("XState");
+    expect(formatCategoryLabel("agents-md")).toBe("AGENTS.md");
+    expect(formatCategoryLabel("webmcp")).toBe("WebMCP");
+    expect(formatCategoryLabel("ui")).toBe("UI");
+    expect(formatCategoryLabel("okf")).toBe("OKF");
+    expect(formatCategoryLabel("rag")).toBe("RAG");
+    expect(formatCategoryLabel("ci")).toBe("CI");
+    expect(formatCategoryLabel("devops")).toBe("DevOps");
+    expect(formatCategoryLabel("dx")).toBe("DX");
+    expect(formatCategoryLabel("next-js")).toBe("Next.js");
   });
 
   it("title-cases ordinary category slugs", () => {

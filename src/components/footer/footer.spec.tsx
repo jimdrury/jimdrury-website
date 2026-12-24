@@ -16,7 +16,7 @@ describe("SiteFooter", () => {
       "https://www.linkedin.com/in/jimdrury",
     );
     expect(
-      screen.getByRole("link", { name: "X (@jim_drury)" }),
+      screen.getByRole("link", { name: "Twitter (@jim_drury)" }),
     ).toHaveAttribute("href", "https://x.com/jim_drury");
     expect(screen.getByRole("link", { name: "GitHub" })).toHaveAttribute(
       "href",

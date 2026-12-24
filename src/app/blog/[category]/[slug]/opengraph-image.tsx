@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
 import { readCurrentUtcDay } from "@/lib/article-release";
 import { canRenderArticleImage } from "@/lib/article-request-gate";
+import { encodeSocialImageJpeg } from "@/lib/encode-social-image";
 import { getArticleExcerpt } from "@/lib/seo";
 import { sanitizeStoryblokFocusValue } from "@/storyblok/asset-focus";
 import { getArticleBySlug } from "@/storyblok/blog-listings";
@@ -21,7 +22,7 @@ export const size = socialImageSize;
 export const contentType = socialImageContentType;
 
 type OpenGraphImageProps = Pick<PageProps<"/blog/[category]/[slug]">, "params">;
-type OpenGraphImageFn = (props: OpenGraphImageProps) => Promise<ImageResponse>;
+type OpenGraphImageFn = (props: OpenGraphImageProps) => Promise<Response>;
 
 const OpenGraphImage: OpenGraphImageFn = async ({ params }) => {
   const { slug } = await params;
@@ -52,9 +53,11 @@ const OpenGraphImage: OpenGraphImageFn = async ({ params }) => {
     featuredImageUrl: optimizedFeaturedImageUrl,
   });
 
-  return new ImageResponse(<SocialImage {...payload} />, {
-    ...size,
-  });
+  return encodeSocialImageJpeg(
+    new ImageResponse(<SocialImage {...payload} />, {
+      ...size,
+    }),
+  );
 };
 
 export default OpenGraphImage;

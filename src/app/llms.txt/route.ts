@@ -38,6 +38,9 @@ const LLMSTXT_CONTENT = [
   `- Preferred: ${SITE_ORIGIN}/blog/<category>/<slug>.md`,
   `- Homepage: Accept: text/markdown on ${SITE_ORIGIN}/`,
   `- About: Accept: text/markdown on ${SITE_ORIGIN}/about`,
+  `- Projects: Accept: text/markdown on ${SITE_ORIGIN}/projects`,
+  `- Contact: Accept: text/markdown on ${SITE_ORIGIN}/contact`,
+  `- Blog: Accept: text/markdown on ${SITE_ORIGIN}/blog`,
   "",
   "## When to use",
   "Use this site for Jim Drury's writing on Next.js, TypeScript, Storyblok, design systems, and agentic engineering.",
@@ -49,7 +52,7 @@ const LLMSTXT_CONTENT = [
   "- Jim Drury",
   "- Head of Platform Innovation, Virgin Media O2",
   "- https://www.linkedin.com/in/jimdrury",
-  "- https://x.com/jim_drury",
+  "- Twitter: https://x.com/jim_drury",
   "- https://github.com/jimdrury",
   "",
 ].join("\n");

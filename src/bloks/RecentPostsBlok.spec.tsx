@@ -108,6 +108,11 @@ describe("RecentPostsBlok", () => {
     expect(container.querySelector("section")).toHaveClass(
       "bg-[var(--bg-deep)]",
     );
+    expect(container.querySelector("article")).toHaveClass(
+      "lg:min-w-0",
+      "lg:flex-1",
+    );
+    expect(container.querySelector("article")).not.toHaveClass("lg:w-[816px]");
     expect(screen.getAllByRole("img", { name: "Cover" })).toHaveLength(2);
     expect(screen.getAllByRole("img", { name: "Cover" })[0]).toHaveAttribute(
       "src",

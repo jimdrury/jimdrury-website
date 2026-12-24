@@ -31,13 +31,18 @@ describe("buildContentSecurityPolicy", () => {
     const headers = await nextConfig.headers?.();
     const sources = headers?.map((entry) => entry.source);
 
-    expect(sources).toEqual(["/", "/:path*"]);
+    expect(sources).toEqual(["/", "/jim-portrait.jpg", "/:path*"]);
 
     const csp = headers
       ?.flatMap((entry) => entry.headers)
       .find((header) => header.key === "Content-Security-Policy");
 
     expect(csp?.value).toBe(productionPolicy);
+
+    const portraitCache = headers
+      ?.find((entry) => entry.source === "/jim-portrait.jpg")
+      ?.headers.find((header) => header.key === "Cache-Control");
+    expect(portraitCache?.value).toBe("public, max-age=31536000, immutable");
   });
 
   it("does not let vercel.json replace the Next.js CSP", () => {

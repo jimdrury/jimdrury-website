@@ -200,4 +200,81 @@ describe("renderPageMarkdown", () => {
     expect(markdown).toContain("# About");
     expect(markdown).toContain("About Jim Drury.");
   });
+
+  it("renders speaking, awards, and recognition from homepage bloks", () => {
+    const markdown = renderPageMarkdown({
+      name: "Home",
+      content: {
+        component: "page",
+        body: [
+          {
+            _uid: "trio-1",
+            component: "summary_trio",
+            recognition: "Storyblok MVP\nInnovation Trailblazer",
+            speaking: "MACH X Amsterdam (2026)",
+            career: "Virgin Media O2",
+          },
+          {
+            _uid: "awards-1",
+            component: "accolades",
+            title: "Awards",
+            awards: [
+              {
+                _uid: "award-1",
+                component: "award",
+                year: "2024",
+                title: "Storyblok MVP",
+                company: "Storyblok",
+              },
+            ],
+          },
+          {
+            _uid: "events-1",
+            component: "public_events",
+            events: [
+              {
+                _uid: "event-1",
+                component: "public_event",
+                event_date: "2026-03-01",
+                title: "MACH X",
+                description: "Talk on agentic engineering.",
+                organizer: "MACH Alliance",
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    expect(markdown).toContain("## Recognition");
+    expect(markdown).toContain("- Storyblok MVP");
+    expect(markdown).toContain("## Speaking");
+    expect(markdown).toContain("MACH X Amsterdam (2026)");
+    expect(markdown).toContain("## Awards");
+    expect(markdown).toContain("Storyblok MVP");
+    expect(markdown).toContain("**MACH X**");
+  });
+
+  it("labels Twitter stream CTAs as Twitter", () => {
+    const markdown = renderPageMarkdown({
+      name: "Home",
+      content: {
+        component: "page",
+        body: [
+          {
+            _uid: "stream-1",
+            component: "stream_band",
+            title: "Watch the latest build sessions",
+            cta_label: "Follow on X →",
+            cta_url: "https://x.com/jim_drury",
+          },
+        ],
+      },
+    });
+
+    expect(markdown).toContain(
+      "[Follow on Twitter →](https://x.com/jim_drury)",
+    );
+    expect(markdown).not.toContain("Follow on X");
+  });
 });

@@ -103,7 +103,7 @@ export const Hero: FC<HeroProps> = ({
                   alt={portraitAlt ?? ""}
                   width={portraitWidth ?? 640}
                   height={portraitHeight ?? 552}
-                  sizes="(min-width: 1024px) 640px, (min-width: 951px) 420px, (min-width: 768px) 90vw, 100vw"
+                  sizes="(min-width: 1024px) 640px, (min-width: 951px) 420px, (min-width: 768px) calc(90vw - 5rem), calc(100vw - 2.5rem)"
                   quality={75}
                   className={cn(
                     "h-auto w-full object-cover",

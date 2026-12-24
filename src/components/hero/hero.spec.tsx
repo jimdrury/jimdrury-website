@@ -27,6 +27,12 @@ describe("Hero", () => {
     expect(
       screen.getByRole("img", { name: "Jim Drury speaking on stage" }),
     ).toHaveClass("aspect-[1280/1104]", "h-auto", "w-full", "object-cover");
+    expect(
+      screen.getByRole("img", { name: "Jim Drury speaking on stage" }),
+    ).toHaveAttribute(
+      "sizes",
+      "(min-width: 1024px) 640px, (min-width: 951px) 420px, (min-width: 768px) calc(90vw - 5rem), calc(100vw - 2.5rem)",
+    );
   });
 
   it("keeps the compact portrait on the compact crop aspect ratio", () => {

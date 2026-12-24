@@ -237,6 +237,18 @@ export const proxy = async (request: NextRequest) => {
     if (pathname === "/about") {
       return rewriteMarkdown(request, "/markdown/about");
     }
+
+    if (pathname === "/projects") {
+      return rewriteMarkdown(request, "/markdown/projects");
+    }
+
+    if (pathname === "/contact") {
+      return rewriteMarkdown(request, "/markdown/contact");
+    }
+
+    if (pathname === "/blog") {
+      return rewriteMarkdown(request, "/markdown/blog");
+    }
   }
 
   if (!isKnownHtmlPath(pathname) && !isStaticAssetPath(pathname)) {

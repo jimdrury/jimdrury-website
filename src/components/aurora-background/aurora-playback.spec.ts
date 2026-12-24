@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
+  AURORA_MAX_DPR,
+  getAuroraCanvasDpr,
   shouldPauseAuroraLoop,
   shouldUseStaticAuroraFrame,
 } from "./aurora-playback";
@@ -42,5 +44,12 @@ describe("aurora playback", () => {
         offscreen: false,
       }),
     ).toBe(true);
+  });
+
+  it("caps canvas DPR without freezing playback", () => {
+    expect(AURORA_MAX_DPR).toBe(1.5);
+    expect(getAuroraCanvasDpr(3)).toBe(1.5);
+    expect(getAuroraCanvasDpr(1)).toBe(1);
+    expect(getAuroraCanvasDpr(Number.NaN)).toBe(1);
   });
 });

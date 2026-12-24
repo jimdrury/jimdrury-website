@@ -34,6 +34,7 @@ export const ArticleAuthor: FC<ArticleAuthorProps> = ({
           alt=""
           width={isRail ? 50 : 44}
           height={isRail ? 50 : 44}
+          sizes={isRail ? "52px" : "44px"}
           className={cn(
             "size-full object-cover",
             isRail ? "rounded-full" : undefined,

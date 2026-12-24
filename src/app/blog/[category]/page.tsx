@@ -3,6 +3,10 @@ import { draftMode } from "next/headers";
 import { notFound, permanentRedirect } from "next/navigation";
 import type { FC } from "react";
 import { getBlogTags } from "@/lib/blog";
+import {
+  canonicalizeBlogTag,
+  shouldIndexTagArchive,
+} from "@/lib/canonical-blog-tag";
 import { buildArticleMetadata, buildBlogCategoryMetadata } from "@/lib/seo";
 import { getArticleBySlug } from "@/storyblok/blog-listings";
 import { Render } from "./_components/render/render";
@@ -28,8 +32,16 @@ export const generateMetadata = async ({
   });
 
   switch (decision.type) {
-    case "archive":
-      return buildBlogCategoryMetadata({ category, page: 1 });
+    case "archive": {
+      const tags = await getBlogTags(isEnabled ? "draft" : "published");
+      const slug = canonicalizeBlogTag(category);
+      const count = tags.find((tag) => tag.slug === slug)?.count ?? 0;
+      return buildBlogCategoryMetadata({
+        category: slug,
+        page: 1,
+        indexable: shouldIndexTagArchive(slug, count),
+      });
+    }
     case "redirect": {
       const story = await getArticleBySlug({
         slug: category,
@@ -37,6 +49,11 @@ export const generateMetadata = async ({
       });
       return story ? buildArticleMetadata(story) : {};
     }
+    case "alias-redirect":
+      return {
+        title: "Redirecting",
+        robots: { index: false, follow: true },
+      };
     case "not-found":
       return {
         title: "Page not found",
@@ -61,6 +78,7 @@ const Page: FC<PageProps<"/blog/[category]">> = async ({ params }) => {
     case "archive":
       return <Render category={category} />;
     case "redirect":
+    case "alias-redirect":
       return permanentRedirect(decision.href);
     case "not-found":
       return notFound();
