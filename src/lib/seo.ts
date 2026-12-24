@@ -4,14 +4,29 @@ import { getDefaultStoryCategory } from "@/lib/blog";
 import { formatCategoryLabel } from "@/lib/format-category-label";
 import { estimateWordCount } from "@/lib/read-time";
 import {
+  CONTACT_PAGE_DESCRIPTION,
+  CONTACT_PAGE_TITLE,
+  PROJECTS_PAGE_DESCRIPTION,
+  PROJECTS_PAGE_TITLE,
+  SITE_NAME,
+  SITE_ORIGIN,
+} from "@/lib/site";
+import {
   type BlogStory,
   getFeaturedImageAsset,
   parseStoryblokImageDimensions,
 } from "@/storyblok/blog-listings-utils";
 import type { StoryData } from "@/storyblok/lib";
 
-export const SITE_ORIGIN = "https://www.jimdrury.co.uk";
-export const SITE_NAME = "Jim Drury";
+export {
+  CONTACT_PAGE_DESCRIPTION,
+  CONTACT_PAGE_TITLE,
+  PROJECTS_PAGE_DESCRIPTION,
+  PROJECTS_PAGE_TITLE,
+  SITE_NAME,
+  SITE_ORIGIN,
+};
+
 const RSS_FEED_PATH = "/blog/rss.xml";
 const rssAlternateTypes = {
   "application/rss+xml": RSS_FEED_PATH,
@@ -55,10 +70,6 @@ const HOME_PAGE_DESCRIPTION =
   "Jim Drury is Head of Platform Innovation at Virgin Media O2. He writes about Next.js, TypeScript, and agentic engineering with people still in the loop.";
 const ABOUT_PAGE_DESCRIPTION =
   "About Jim Drury, Head of Platform Innovation at Virgin Media O2, including talks, awards, and the work behind composable platforms and AI agents.";
-const PROJECTS_PAGE_DESCRIPTION =
-  "Terraform-style TypeScript DSL for managing Storyblok components as code, plus other public Storyblok repositories.";
-const CONTACT_PAGE_DESCRIPTION =
-  "GitHub, LinkedIn, Twitter, and YouTube profiles for Jim Drury.";
 const STATIC_PAGE_DESCRIPTIONS: Record<string, string> = {
   home: HOME_PAGE_DESCRIPTION,
   about: ABOUT_PAGE_DESCRIPTION,
@@ -1025,10 +1036,6 @@ export const buildPersonJsonLd = (): Record<string, unknown> => {
     ],
   };
 };
-
-export const PROJECTS_PAGE_TITLE = "Projects";
-export const CONTACT_PAGE_TITLE = "Contact";
-export { CONTACT_PAGE_DESCRIPTION, PROJECTS_PAGE_DESCRIPTION };
 
 export const buildProjectsPageJsonLd = (): Record<string, unknown> => {
   return {

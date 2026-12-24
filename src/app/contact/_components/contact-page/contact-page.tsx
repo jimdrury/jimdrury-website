@@ -5,7 +5,7 @@ import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";
 import type { IconReference } from "@/lib/icon-ref";
-import { CONTACT_PAGE_DESCRIPTION, CONTACT_PAGE_TITLE } from "@/lib/seo";
+import { CONTACT_PAGE_DESCRIPTION, CONTACT_PAGE_TITLE } from "@/lib/site";
 
 const CONTACT_LINKS: ReadonlyArray<{
   href: string;

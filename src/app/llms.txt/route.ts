@@ -1,6 +1,6 @@
 import "server-only";
 
-import { SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
+import { SITE_NAME, SITE_ORIGIN } from "@/lib/site";
 
 const LLMSTXT_CONTENT = [
   `# ${SITE_NAME}`,

@@ -1,4 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/blog", () => ({
+  getDefaultStoryCategory: vi.fn(() => undefined),
+}));
+
+vi.mock("@/lib/read-time", () => ({
+  estimateWordCount: () => 0,
+}));
+
+vi.mock("@/storyblok/blog-listings-utils", () => ({
+  getFeaturedImageAsset: vi.fn(() => null),
+  parseStoryblokImageDimensions: vi.fn(() => null),
+}));
+
 import { metadata } from "./page";
 
 describe("projects page metadata", () => {

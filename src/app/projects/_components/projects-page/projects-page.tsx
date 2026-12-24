@@ -2,7 +2,7 @@ import type { FC } from "react";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";
-import { PROJECTS_PAGE_DESCRIPTION, PROJECTS_PAGE_TITLE } from "@/lib/seo";
+import { PROJECTS_PAGE_DESCRIPTION, PROJECTS_PAGE_TITLE } from "@/lib/site";
 
 const FLAGSHIP_GITHUB = "https://github.com/jimdrury/jimdrury-component-schema";
 const FLAGSHIP_NPM =
