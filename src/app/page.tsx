@@ -16,22 +16,30 @@ export const generateMetadata = async (): Promise<Metadata> => {
   }
 
   const metadata = buildStaticPageMetadata({ story, slug: "home" });
+  const metaTitle =
+    typeof story.content === "object" &&
+    story.content !== null &&
+    "meta_title" in story.content &&
+    typeof story.content.meta_title === "string" &&
+    story.content.meta_title.trim().length > 0
+      ? story.content.meta_title.trim()
+      : HOME_PAGE_TITLE;
 
   return {
     ...metadata,
-    title: { absolute: HOME_PAGE_TITLE },
+    title: { absolute: metaTitle },
     alternates: {
       ...metadata.alternates,
       canonical: "/",
     },
     openGraph: {
       ...metadata.openGraph,
-      title: HOME_PAGE_TITLE,
+      title: metaTitle,
       url: "/",
     },
     twitter: {
       ...metadata.twitter,
-      title: HOME_PAGE_TITLE,
+      title: metaTitle,
     },
   };
 };

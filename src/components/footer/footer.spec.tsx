@@ -33,6 +33,29 @@ describe("SiteFooter", () => {
     expect(
       screen.getByRole("link", { name: "Privacy Policy" }),
     ).toHaveAttribute("href", "/legal/privacy-policy");
+    expect(
+      screen.queryByRole("link", { name: "YouTube" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renders a YouTube social link when one is provided", () => {
+    render(
+      <SiteFooter
+        currentYear={2026}
+        socialLinks={[
+          {
+            href: "https://www.youtube.com/@jim_drury",
+            label: "YouTube",
+            network: "youtube",
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("link", { name: "YouTube" })).toHaveAttribute(
+      "href",
+      "https://www.youtube.com/@jim_drury",
+    );
   });
 
   it("constrains footer content to the standard max container", () => {

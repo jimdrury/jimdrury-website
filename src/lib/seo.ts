@@ -837,9 +837,17 @@ export const buildStaticPageMetadata = ({
     return buildArticleMetadata(story as BlogStory);
   }
 
-  const title = normalizeText(story.name ?? undefined) ?? "Page";
+  const metaTitle = isRecord(story.content)
+    ? normalizeText(
+        typeof story.content.meta_title === "string"
+          ? story.content.meta_title
+          : undefined,
+      )
+    : undefined;
+  const title = metaTitle ?? normalizeText(story.name ?? undefined) ?? "Page";
   const description = getStaticPageDescription(story, slug);
   const canonicalPath = getStaticPagePath(slug);
+  const noindex = isRecord(story.content) && story.content.noindex === true;
 
   return {
     title,
@@ -849,10 +857,10 @@ export const buildStaticPageMetadata = ({
       types: rssAlternateTypes,
     },
     robots: {
-      index: true,
+      index: !noindex,
       follow: true,
       googleBot: {
-        index: true,
+        index: !noindex,
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,
@@ -1075,7 +1083,16 @@ export const buildProjectsPageJsonLd = (): Record<string, unknown> => {
   };
 };
 
-export const buildContactPageJsonLd = (): Record<string, unknown> => {
+const CONTACT_SAME_AS = [
+  "https://github.com/jimdrury",
+  "https://www.linkedin.com/in/jimdrury",
+  "https://x.com/jim_drury",
+  "https://www.youtube.com/@jim_drury",
+] as const;
+
+export const buildContactPageJsonLd = (
+  sameAs: readonly string[] = CONTACT_SAME_AS,
+): Record<string, unknown> => {
   return {
     "@context": "https://schema.org",
     "@type": "ContactPage",
@@ -1092,17 +1109,14 @@ export const buildContactPageJsonLd = (): Record<string, unknown> => {
       "@type": "Person",
       name: SITE_NAME,
       url: AUTHOR_ABOUT_URL,
-      sameAs: [
-        "https://github.com/jimdrury",
-        "https://www.linkedin.com/in/jimdrury",
-        "https://x.com/jim_drury",
-        "https://www.youtube.com/@jim_drury",
-      ],
+      sameAs: [...sameAs],
     },
   };
 };
 
-export const buildOrganizationJsonLd = (): Record<string, unknown> => {
+export const buildOrganizationJsonLd = (
+  sameAs: readonly string[] = AUTHOR_PROFILE_URLS,
+): Record<string, unknown> => {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -1110,7 +1124,7 @@ export const buildOrganizationJsonLd = (): Record<string, unknown> => {
     url: SITE_ORIGIN,
     logo: ORGANIZATION_LOGO_URL,
     description: ORGANIZATION_DESCRIPTION,
-    sameAs: [...AUTHOR_PROFILE_URLS],
+    sameAs: [...sameAs],
   };
 };
 

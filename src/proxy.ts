@@ -185,12 +185,23 @@ const finalizeNegotiatedHtml = async (
 
   const headers = new Headers(request.headers);
   headers.set(INTERNAL_HTML_VARY_HEADER, "1");
+  headers.delete("content-length");
+
+  const method = request.method.toUpperCase();
+  const shouldForwardBody = method !== "GET" && method !== "HEAD";
 
   try {
     const upstream = await fetch(request.url, {
+      method,
       headers,
       redirect: "manual",
-    });
+      ...(shouldForwardBody
+        ? {
+            body: request.body,
+            duplex: "half",
+          }
+        : {}),
+    } as RequestInit);
     const responseHeaders = new Headers(upstream.headers);
     for (const name of HOP_BY_HOP_HEADERS) {
       responseHeaders.delete(name);

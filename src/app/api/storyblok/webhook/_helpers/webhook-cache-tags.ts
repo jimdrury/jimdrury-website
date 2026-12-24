@@ -3,6 +3,7 @@ import {
   getBlogListingVersionTags,
   getHomePageTag,
   getPublishedPagesTag,
+  getSiteSettingsTag,
   getStorySlugVersionTag,
 } from "@/lib/cache-tags";
 import { BLOG_PREFIX } from "@/storyblok/blog-listings-utils";
@@ -15,6 +16,8 @@ const getSharedWebhookTags = (): string[] => {
   return [
     getHomePageTag(),
     getPublishedPagesTag(),
+    getSiteSettingsTag(PUBLISHED),
+    getSiteSettingsTag(DRAFT),
     getStorySlugVersionTag({
       slug: BLOG_LISTING_STORY_SLUG,
       version: PUBLISHED,

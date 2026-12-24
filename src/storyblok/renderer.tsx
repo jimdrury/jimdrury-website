@@ -16,8 +16,11 @@ import { HeroBlok } from "@/bloks/HeroBlok";
 import { ImageBlok } from "@/bloks/ImageBlok";
 import { MediaVideoLinkBlok } from "@/bloks/MediaVideoLinkBlok";
 import { MermaidBlok } from "@/bloks/MermaidBlok";
+import { NavLinkBlok } from "@/bloks/NavLinkBlok";
 import { PageBlok } from "@/bloks/PageBlok";
 import { PageHeaderBlok } from "@/bloks/PageHeaderBlok";
+import { ProjectItemBlok } from "@/bloks/ProjectItemBlok";
+import { ProjectsListBlok } from "@/bloks/ProjectsListBlok";
 import { PromptBlok } from "@/bloks/PromptBlok";
 import { ProofItemBlok } from "@/bloks/ProofItemBlok";
 import { PublicEventBlok } from "@/bloks/PublicEventBlok";
@@ -26,7 +29,10 @@ import { RecentPostsBlok } from "@/bloks/RecentPostsBlok";
 import { RichTextBlok } from "@/bloks/RichTextBlok";
 import { SectionBlok } from "@/bloks/SectionBlok";
 import { SimilarArticlesBlok } from "@/bloks/SimilarArticlesBlok";
+import { SiteSettingsBlok } from "@/bloks/SiteSettingsBlok";
 import { SnippetBlok } from "@/bloks/SnippetBlok";
+import { SocialLinkBlok } from "@/bloks/SocialLinkBlok";
+import { SocialLinksBlok } from "@/bloks/SocialLinksBlok";
 import { StatItemBlok } from "@/bloks/StatItemBlok";
 import { StatStripBlok } from "@/bloks/StatStripBlok";
 import { StreamBandBlok } from "@/bloks/StreamBandBlok";
@@ -40,7 +46,7 @@ import {
   createStoryContent,
 } from "@/storyblok/lib";
 
-const blokComponents = {
+export const blokComponents = {
   article: ArticleBlok,
   accolades: AccoladesBlok,
   award: AwardBlok,
@@ -58,8 +64,11 @@ const blokComponents = {
   image: ImageBlok,
   media_video_link: MediaVideoLinkBlok,
   mermaid: MermaidBlok,
+  nav_link: NavLinkBlok,
   page: PageBlok,
   page_header: PageHeaderBlok,
+  project_item: ProjectItemBlok,
+  projects_list: ProjectsListBlok,
   recent_posts: RecentPostsBlok,
   prompt: PromptBlok,
   proof_item: ProofItemBlok,
@@ -68,7 +77,10 @@ const blokComponents = {
   rich_text: RichTextBlok,
   section: SectionBlok,
   similar_articles: SimilarArticlesBlok,
+  site_settings: SiteSettingsBlok,
   snippet: SnippetBlok,
+  social_link: SocialLinkBlok,
+  social_links: SocialLinksBlok,
   stat_item: StatItemBlok,
   stat_strip: StatStripBlok,
   stream_band: StreamBandBlok,

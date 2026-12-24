@@ -21,5 +21,9 @@ export default nestable({
       name: "citation_context",
       description: "Optional source, role, or publication.",
     }),
+    text({
+      name: "href",
+      description: "Optional URL for the citation.",
+    }),
   ],
 });

@@ -2,6 +2,9 @@ import {
   blocks,
   boolean,
   contentType,
+  tab,
+  text,
+  textarea,
 } from "@jimdrury/storyblok-component-schema";
 
 export default contentType({
@@ -19,6 +22,29 @@ export default contentType({
     blocks({
       name: "body",
       allowed_folders: ["layout", "components"],
+    }),
+    tab({
+      name: "seo",
+      display_name: "SEO",
+      fields: [
+        text({
+          name: "meta_title",
+          description:
+            "Optional SEO title. Falls back to the current page title until this field is populated.",
+        }),
+        textarea({
+          name: "meta_description",
+          max_length: 160,
+          description:
+            "Optional SEO description. Falls back to the current page description until this field is populated.",
+        }),
+        boolean({
+          name: "noindex",
+          default_value: false,
+          description:
+            "Hide this page from search engines. Leave off to keep the current indexable behaviour.",
+        }),
+      ],
     }),
   ],
 });

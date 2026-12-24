@@ -2,12 +2,11 @@ import "server-only";
 
 import { draftMode } from "next/headers";
 import { NextResponse } from "next/server";
-
-import { renderArticleMarkdown } from "@/lib/article-markdown";
 import { readCurrentUtcDay } from "@/lib/article-release";
 import { decideMarkdownVisitorAccess } from "@/lib/article-request-gate";
 import { getDefaultStoryCategory } from "@/lib/blog";
 import { StoryblokUnavailableError } from "@/lib/storyblok-errors";
+import { renderArticleMarkdownResponse } from "@/lib/storyblok-markdown";
 import { getArticleBySlug } from "@/storyblok/blog-listings";
 
 const GET = async (
@@ -62,7 +61,7 @@ const GET = async (
         return new Response("Not Found", { status: 404 });
       }
 
-      const markdown = renderArticleMarkdown(story);
+      const markdown = await renderArticleMarkdownResponse(story);
 
       return new Response(markdown, {
         headers: {

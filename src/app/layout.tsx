@@ -22,6 +22,7 @@ import {
 } from "@/components/header";
 import { RSS_PATH } from "@/lib/rss";
 import { DEFAULT_SOCIAL_IMAGE, SITE_NAME, SITE_ORIGIN } from "@/lib/seo";
+import { getSiteSettings } from "@/lib/site-settings";
 import { DraftModeRefresh } from "./_components/draft-mode-refresh/draft-mode-refresh";
 import { HeaderHeight } from "./_components/header-height/header-height";
 import { SkipLink } from "./_components/skip-link/skip-link";
@@ -80,6 +81,16 @@ const Layout: FC<RootLayoutProps> = async ({ children, jsonLd }) => {
     getCurrentYear(),
   ]);
   const { isEnabled } = draftState;
+  const settings = await getSiteSettings(isEnabled ? "draft" : "published");
+  const headerLinks = settings.headerLinks.map(({ href, label }) => ({
+    href,
+    label,
+  }));
+  const footerLinks = settings.footerLinks.map(({ href, label }) => ({
+    href,
+    label,
+  }));
+  const footerSocials = settings.socialLinks.filter((link) => link.inFooter);
 
   return (
     <html
@@ -107,13 +118,17 @@ const Layout: FC<RootLayoutProps> = async ({ children, jsonLd }) => {
             </HeaderLogo>
             <HeaderNav>
               <Suspense>
-                <HeaderNavLinks />
+                <HeaderNavLinks links={headerLinks} />
               </Suspense>
             </HeaderNav>
           </Header>
           <HeaderHeight />
           <div className="flex-1">{children}</div>
-          <SiteFooter currentYear={currentYear} />
+          <SiteFooter
+            currentYear={currentYear}
+            footerLinks={footerLinks}
+            socialLinks={footerSocials}
+          />
           <DraftModeRefresh isEnabled={isEnabled} />
           <Analytics />
           <SpeedInsights />

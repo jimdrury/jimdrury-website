@@ -21,6 +21,10 @@ export const getHomePageTag = (): string => "content:home-page";
 
 export const getPublishedPagesTag = (): string => "content:published-pages";
 
+export const getSiteSettingsTag = (version: ContentVersion): string => {
+  return `content:site-settings:${version}`;
+};
+
 export const getStorySlugVersionTag = ({
   slug,
   version,
@@ -158,6 +162,7 @@ export const getBlogArticleSlugTag = ({
 export const ALL_CONTENT_CACHE_TAGS: readonly string[] = Object.freeze([
   getHomePageTag(),
   getPublishedPagesTag(),
+  ...ALL_CONTENT_VERSIONS.map((version) => getSiteSettingsTag(version)),
   ...ALL_CONTENT_VERSIONS.flatMap((version) => {
     return getBlogListingVersionTags(version);
   }),
