@@ -9,6 +9,9 @@ import { cn } from "@/lib/utils";
 
 type HeaderMockTone = "dark" | "inverse";
 
+const FLAT_GRAIN_IMAGE =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='80' height='80' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")";
+
 export interface HeaderMockProps {
   eyebrow: string;
   title: string;
@@ -48,7 +51,8 @@ export const HeaderMock: FC<HeaderMockProps> = ({
           />
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2280%22 height=%2280%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%222%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%2280%22 height=%2280%22 filter=%22url(%23n)%22 opacity=%220.55%22/%3E%3C/svg%3E')]"
+            className="pointer-events-none absolute inset-0 opacity-[0.18]"
+            style={{ backgroundImage: FLAT_GRAIN_IMAGE }}
           />
           <div
             aria-hidden
@@ -61,7 +65,7 @@ export const HeaderMock: FC<HeaderMockProps> = ({
       {scrim ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#fe6700_0%,#fe6700_58%,rgba(254,103,0,0.82)_72%,rgba(254,103,0,0)_100%)] max-md:bg-[linear-gradient(180deg,#fe6700_0%,#fe6700_78%,rgba(254,103,0,0.55)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,#fe6700_0,#fe6700_max(58%,calc(4.5rem+42rem+1rem)),rgba(254,103,0,0.75)_max(72%,calc(4.5rem+42rem+7rem)),transparent_100%)] max-md:bg-[linear-gradient(180deg,#fe6700_0%,#fe6700_78%,rgba(254,103,0,0.55)_100%)]"
         />
       ) : null}
       <div

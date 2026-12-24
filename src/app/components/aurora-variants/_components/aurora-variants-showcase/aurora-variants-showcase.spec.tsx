@@ -17,7 +17,12 @@ describe("AuroraVariantsShowcase", () => {
     expect(document.getElementById("variant-a")).not.toBeNull();
     expect(document.getElementById("variant-b")).not.toBeNull();
     expect(document.getElementById("variant-c")).not.toBeNull();
+    expect(document.getElementById("variant-c-projects")).not.toBeNull();
+    expect(document.getElementById("variant-c-contact")).not.toBeNull();
     expect(document.getElementById("variant-d")).not.toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Variant B" }),
+    ).toBeInTheDocument();
 
     const twitterLinks = screen.getAllByRole("link", { name: "Twitter" });
     expect(twitterLinks.length).toBeGreaterThan(0);
