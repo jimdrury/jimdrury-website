@@ -1,8 +1,22 @@
 import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { StoryblokUnavailableError } from "@/lib/storyblok-errors";
 
 const mocks = vi.hoisted(() => ({
   fetchStoryBySlug: vi.fn(),
+}));
+
+vi.mock("@/environment", () => ({
+  environment: {
+    STORYBLOK_ACCESS_TOKEN: "test-token",
+    STORYBLOK_SPACE_ID: "12345",
+    STORYBLOK_WEBHOOK_SECRET: "webhook-secret",
+  },
+}));
+
+vi.mock("next/cache", () => ({
+  cacheLife: vi.fn(),
+  cacheTag: vi.fn(),
 }));
 
 vi.mock("next/headers", () => ({
@@ -11,6 +25,14 @@ vi.mock("next/headers", () => ({
 
 vi.mock("@/app/[...slug]/_helpers/story", () => ({
   fetchStoryBySlug: mocks.fetchStoryBySlug,
+}));
+
+vi.mock("@/lib/blog", () => ({
+  getBlogIndexArchive: vi.fn(async () => ({
+    categories: [],
+    pagination: { total: 0 },
+  })),
+  getFeaturedBlogCategories: vi.fn(() => []),
 }));
 
 vi.mock("@/components/aurora-background", () => ({
@@ -97,5 +119,28 @@ describe("ContactPage", () => {
     );
     expect(screen.getByRole("link", { name: "Twitter" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^X$/ })).toBeNull();
+  });
+
+  it("keeps the local indigoCopper header when Storyblok is unavailable", async () => {
+    mocks.fetchStoryBySlug.mockRejectedValue(
+      new StoryblokUnavailableError({
+        message: "Storyblok request failed for contact (published)",
+        status: 503,
+        slug: "contact",
+        version: "published",
+        cause: new Error("unavailable"),
+      }),
+    );
+
+    render(await ContactPage({}));
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Contact" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("aurora-background")).toHaveAttribute(
+      "data-variant",
+      "indigoCopper",
+    );
+    expect(screen.getByRole("link", { name: "Twitter" })).toBeInTheDocument();
   });
 });

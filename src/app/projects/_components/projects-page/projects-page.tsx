@@ -12,6 +12,8 @@ import {
   hasRenderablePageHeader,
 } from "@/lib/find-page-header-blok";
 import { PROJECTS_PAGE_DESCRIPTION, PROJECTS_PAGE_TITLE } from "@/lib/site";
+import { StoryblokUnavailableError } from "@/lib/storyblok-errors";
+import type { StoryData } from "@/storyblok/lib";
 
 const FLAGSHIP_GITHUB = "https://github.com/jimdrury/jimdrury-component-schema";
 const FLAGSHIP_NPM =
@@ -33,12 +35,25 @@ const SECONDARY_PROJECTS = [
   },
 ] as const;
 
-export const ProjectsPage: FC = async () => {
+const fetchProjectsStory = async (): Promise<StoryData | null> => {
   const { isEnabled } = await draftMode();
-  const story = await fetchStoryBySlug({
-    slug: "projects",
-    version: isEnabled ? "draft" : "published",
-  });
+
+  try {
+    return await fetchStoryBySlug({
+      slug: "projects",
+      version: isEnabled ? "draft" : "published",
+    });
+  } catch (error) {
+    if (error instanceof StoryblokUnavailableError) {
+      return null;
+    }
+
+    throw error;
+  }
+};
+
+export const ProjectsPage: FC = async () => {
+  const story = await fetchProjectsStory();
   const pageHeader = findPageHeaderBlok(story);
   const header =
     hasRenderablePageHeader(pageHeader) && story ? (

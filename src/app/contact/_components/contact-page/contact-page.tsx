@@ -22,6 +22,8 @@ import {
   CONTACT_PAGE_TOPICS,
   CONTACT_PAGE_TOPICS_HEADING,
 } from "@/lib/site";
+import { StoryblokUnavailableError } from "@/lib/storyblok-errors";
+import type { StoryData } from "@/storyblok/lib";
 
 const CONTACT_LINKS: ReadonlyArray<{
   href: string;
@@ -50,12 +52,25 @@ const CONTACT_LINKS: ReadonlyArray<{
   },
 ];
 
-export const ContactPage: FC = async () => {
+const fetchContactStory = async (): Promise<StoryData | null> => {
   const { isEnabled } = await draftMode();
-  const story = await fetchStoryBySlug({
-    slug: "contact",
-    version: isEnabled ? "draft" : "published",
-  });
+
+  try {
+    return await fetchStoryBySlug({
+      slug: "contact",
+      version: isEnabled ? "draft" : "published",
+    });
+  } catch (error) {
+    if (error instanceof StoryblokUnavailableError) {
+      return null;
+    }
+
+    throw error;
+  }
+};
+
+export const ContactPage: FC = async () => {
+  const story = await fetchContactStory();
   const pageHeader = findPageHeaderBlok(story);
   const header =
     hasRenderablePageHeader(pageHeader) && story ? (
