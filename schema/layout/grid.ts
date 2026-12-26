@@ -1,5 +1,4 @@
 import { blocks, nestable, option } from "@jimdrury/storyblok-component-schema";
-import gridItem from "./grid_item";
 
 export default nestable({
   name: "grid",
@@ -8,7 +7,7 @@ export default nestable({
   schema: [
     blocks({
       name: "items",
-      allowed_components: [gridItem],
+      allowed_folders: ["layout", "components"],
       required: true,
       minimum: 1,
     }),

@@ -43,7 +43,10 @@ export const GridItemBlok: FC<GridItemBlokProps> = ({
       <style>
         {`.${scopeClass}{grid-column:${toGridColumn(mobileSpan)}}@media(min-width:768px){.${scopeClass}{grid-column:${toGridColumn(tabletSpan)}}}@media(min-width:1024px){.${scopeClass}{grid-column:${toGridColumn(desktopSpan)}}}`}
       </style>
-      <div {...storyblokEditable(blok)} className={scopeClass}>
+      <div
+        {...storyblokEditable(blok)}
+        className={`${scopeClass} flex h-full min-w-0 flex-col [&>*:only-child]:mb-0 [&>*:only-child]:h-full`}
+      >
         {body.map((nestedBlok) => (
           <BlokRenderer
             blok={nestedBlok}
