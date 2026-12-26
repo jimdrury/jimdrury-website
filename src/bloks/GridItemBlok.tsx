@@ -33,6 +33,7 @@ export const GridItemBlok: FC<GridItemBlokProps> = ({
   const desktopSpan = blok.col_span_desktop ?? "4";
   const body = blok.body ?? [];
   const scopeClass = `gi-${blok._uid}`;
+  const fillsBox = body.length === 1 && body[0]?.component === "box";
 
   if (body.length === 0) {
     return null;
@@ -45,7 +46,11 @@ export const GridItemBlok: FC<GridItemBlokProps> = ({
       </style>
       <div
         {...storyblokEditable(blok)}
-        className={`${scopeClass} flex h-full min-w-0 flex-col [&>*:only-child]:mb-0 [&>*:only-child]:h-full`}
+        className={
+          fillsBox
+            ? `${scopeClass} h-full min-w-0 [&>*:only-child]:mb-0 [&>*:only-child]:h-full`
+            : scopeClass
+        }
       >
         {body.map((nestedBlok) => (
           <BlokRenderer

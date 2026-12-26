@@ -31,7 +31,7 @@ describe("GridItemBlok", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("stretches a single nested child to the column height", () => {
+  it("stretches a single nested box to the column height", () => {
     const { container } = renderItem({
       _uid: "item-box",
       component: "grid_item",
@@ -43,7 +43,22 @@ describe("GridItemBlok", () => {
 
     const column = container.querySelector(".gi-item-box");
     expect(column).toHaveClass("h-full", "[&>*:only-child]:h-full");
+    expect(column).not.toHaveClass("flex");
     expect(screen.getByTestId("nested-box")).toHaveTextContent("box-1");
+  });
+
+  it("does not stretch a single non-box child", () => {
+    const { container } = renderItem({
+      _uid: "item-badge",
+      component: "grid_item",
+      body: [{ _uid: "badge-1", component: "badge" }],
+    });
+
+    const column = container.querySelector(".gi-item-badge");
+    expect(column).not.toHaveClass("flex");
+    expect(column).not.toHaveClass("h-full");
+    expect(column).not.toHaveClass("[&>*:only-child]:h-full");
+    expect(screen.getByTestId("nested-badge")).toHaveTextContent("badge-1");
   });
 
   it("keeps stacked body content for multi-child columns", () => {
@@ -62,5 +77,8 @@ describe("GridItemBlok", () => {
     expect(screen.getByTestId("nested-public_events")).toHaveTextContent(
       "events-1",
     );
+    const column = screen.getByTestId("nested-typography").parentElement;
+    expect(column).not.toHaveClass("flex");
+    expect(column).not.toHaveClass("h-full");
   });
 });
