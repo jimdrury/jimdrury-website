@@ -27,6 +27,9 @@ const gapValues: Record<GridGap, string> = {
   xl: "2rem",
 };
 
+const stretchColumnClassName = "col-span-12 min-w-0 empty:hidden md:col-span-6";
+const fillBoxClassName = "h-full [&>*:only-child]:mb-0 [&>*:only-child]:h-full";
+
 export const GridBlok: FC<GridBlokProps> = ({ blok, pathname, story }) => {
   const items = blok.items ?? blok.columns ?? [];
   const gap = blok.gap ?? "md";
@@ -38,17 +41,34 @@ export const GridBlok: FC<GridBlokProps> = ({ blok, pathname, story }) => {
   return (
     <div
       {...storyblokEditable(blok)}
-      className="grid grid-cols-12"
+      className="grid grid-cols-12 items-stretch"
       style={{ gap: gapValues[gap] }}
     >
-      {items.map((nestedBlok) => (
-        <BlokRenderer
-          blok={nestedBlok}
-          key={nestedBlok._uid}
-          pathname={pathname}
-          story={story}
-        />
-      ))}
+      {items.map((nestedBlok) => {
+        if (nestedBlok.component === "grid_item") {
+          return (
+            <BlokRenderer
+              blok={nestedBlok}
+              key={nestedBlok._uid}
+              pathname={pathname}
+              story={story}
+            />
+          );
+        }
+
+        return (
+          <div
+            className={
+              nestedBlok.component === "box"
+                ? `${stretchColumnClassName} ${fillBoxClassName}`
+                : stretchColumnClassName
+            }
+            key={nestedBlok._uid}
+          >
+            <BlokRenderer blok={nestedBlok} pathname={pathname} story={story} />
+          </div>
+        );
+      })}
     </div>
   );
 };
