@@ -17,7 +17,7 @@ import type {
   StoryRenderProps,
 } from "./types";
 
-type RichTextProps = {
+export type RichTextProps = {
   doc: StoryblokRichTextNode;
 } & StoryRenderProps;
 

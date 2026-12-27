@@ -3,6 +3,7 @@ import { type FC, type ReactElement, use } from "react";
 import { CitedQuote } from "@/components/cited-quote";
 import { HeroQuote } from "@/components/hero-quote";
 import { getSafeHref } from "@/lib/assert-safe-href";
+import { RichText } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
@@ -27,8 +28,6 @@ const getCachedQuote = async (
   story: CitedQuoteBlokProps["story"],
 ): Promise<ReactElement> => {
   "use cache";
-  // Dynamic import breaks the circular dep: renderer.tsx → CitedQuoteBlok → renderer.tsx
-  const { RichText } = await import("@/storyblok/renderer");
   return <RichText doc={quote} pathname={pathname} story={story} />;
 };
 

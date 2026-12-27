@@ -41,6 +41,11 @@ vi.mock("@/components/aurora-background", () => ({
   ),
 }));
 
+vi.mock("@/storyblok/blok-runtime", () => ({
+  BlokRenderer: () => null,
+  RichText: () => null,
+}));
+
 vi.mock("@/storyblok/renderer", () => ({
   BlokRenderer: () => null,
   RichText: () => null,

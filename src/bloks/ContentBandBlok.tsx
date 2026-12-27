@@ -9,12 +9,12 @@ import {
   ContentBandInner,
   ContentBandSurface,
 } from "@/components/content-band";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type Background =
   | "none"

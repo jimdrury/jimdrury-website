@@ -17,13 +17,13 @@ import { getSimilarArticleItems } from "@/lib/similar-articles";
 import { asBlogStory } from "@/lib/story-render-context";
 import { cn } from "@/lib/utils";
 import { sanitizeStoryblokFocusValue } from "@/storyblok/asset-focus";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import { transformStoryblokImage } from "@/storyblok/image-transform";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 import type { StoryblokAsset } from "@/storyblok/types";
 
 const HERO_WIDTH = 2592;

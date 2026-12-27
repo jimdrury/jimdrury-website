@@ -6,12 +6,12 @@ import {
   type SectionMaxWidth,
   type SectionPadding,
 } from "@/components/section";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type SectionBlokData = SbBlokData & {
   max_width?: SectionMaxWidth;

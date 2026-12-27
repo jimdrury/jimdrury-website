@@ -1,12 +1,12 @@
 import "server-only";
 import type { FC } from "react";
 import { PublicEvent } from "@/components/public-event";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type PublicEventBlokData = SbBlokData & {
   event_date?: string;

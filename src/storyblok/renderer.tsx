@@ -40,6 +40,7 @@ import { SummaryTrioBlok } from "@/bloks/SummaryTrioBlok";
 import { TableOfContentsBlok } from "@/bloks/TableOfContentsBlok";
 import { TypographyBlok } from "@/bloks/TypographyBlok";
 import { VerticalSpacingBlok } from "@/bloks/VerticalSpacingBlok";
+import { registerBlokRuntime } from "@/storyblok/blok-runtime";
 import {
   createBlokRenderer,
   createRichText,
@@ -96,3 +97,5 @@ export const BlokRenderer = createBlokRenderer(blokComponents);
 
 export const StoryContent = createStoryContent(BlokRenderer);
 export const RichText = createRichText(BlokRenderer);
+
+registerBlokRuntime({ BlokRenderer, RichText });

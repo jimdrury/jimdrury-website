@@ -2,12 +2,12 @@ import "server-only";
 import type { FC } from "react";
 import { PageHeader } from "@/components/page-header";
 import { getStoryName, getStoryUpdatedAt } from "@/lib/story-render-context";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type PageBlokData = SbBlokData & {
   header?: boolean;

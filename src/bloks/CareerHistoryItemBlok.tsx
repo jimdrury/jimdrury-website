@@ -2,13 +2,13 @@ import "server-only";
 import type { FC } from "react";
 import type { CareerHistoryColour } from "@/components/career-history";
 import { CareerHistoryItem } from "@/components/career-history";
+import { RichText } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { RichText } from "@/storyblok/renderer";
 
 type CareerHistoryItemBlokData = SbBlokData & {
   from?: string;

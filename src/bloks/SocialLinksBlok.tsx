@@ -1,11 +1,11 @@
 import "server-only";
 import type { FC } from "react";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type SocialLinksBlokData = SbBlokData & {
   heading?: string;

@@ -6,12 +6,12 @@ import {
   type BoxSpacing,
   type BoxTextColour,
 } from "@/components/box";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type BoxBlokData = SbBlokData & {
   body?: SbBlokData[];
