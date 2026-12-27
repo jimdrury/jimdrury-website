@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { SbBlokData, StoryData } from "@/storyblok/lib";
 import { ContentBandBlok } from "./ContentBandBlok";
 
-vi.mock("@/storyblok/renderer", () => ({
+vi.mock("@/storyblok/blok-runtime", () => ({
   BlokRenderer: ({ blok }: { blok: SbBlokData }) => (
     <div data-testid={`nested-${blok.component}`}>{String(blok._uid)}</div>
   ),

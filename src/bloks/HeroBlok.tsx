@@ -14,6 +14,7 @@ import {
   sanitizeStoryblokFocusValue,
   storyblokFocusToObjectPositionPercent,
 } from "@/storyblok/asset-focus";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import { parseStoryblokImageDimensions } from "@/storyblok/image-dimensions";
 import {
   isStoryblokImageServiceUrl,
@@ -24,7 +25,6 @@ import {
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 import type { StoryblokAsset } from "@/storyblok/types";
 
 const HERO_PORTRAIT_QUALITY = 75;

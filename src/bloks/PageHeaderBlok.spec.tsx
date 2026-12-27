@@ -16,7 +16,7 @@ vi.mock("@/lib/blog", () => ({
   getFeaturedBlogCategories: vi.fn(() => []),
 }));
 
-vi.mock("@/storyblok/renderer", () => ({
+vi.mock("@/storyblok/blok-runtime", () => ({
   BlokRenderer: () => null,
   RichText: () => null,
 }));

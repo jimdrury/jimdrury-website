@@ -29,7 +29,7 @@ vi.mock("@/lib/similar-articles", () => ({
   getSimilarArticleItems: mocks.getSimilarArticleItems,
 }));
 
-vi.mock("@/storyblok/renderer", () => ({
+vi.mock("@/storyblok/blok-runtime", () => ({
   BlokRenderer: ({ blok }: { blok: SbBlokData }) => (
     <div data-testid={`nested-${blok.component}`}>{String(blok._uid)}</div>
   ),

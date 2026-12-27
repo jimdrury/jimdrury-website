@@ -4,6 +4,7 @@ import { draftMode } from "next/headers";
 import type { FC } from "react";
 import { fetchStoryBySlug } from "@/app/[...slug]/_helpers/story";
 import { PageHeaderBlok } from "@/bloks/PageHeaderBlok";
+import "@/storyblok/renderer";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
 import { PageHeader } from "@/components/page-header";
 import { Typography } from "@/components/typography";

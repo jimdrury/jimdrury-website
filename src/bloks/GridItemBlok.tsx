@@ -1,11 +1,11 @@
 import "server-only";
 import type { FC } from "react";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type GridSpan =
   "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12";

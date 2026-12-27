@@ -1,12 +1,12 @@
 import "server-only";
 import type { FC } from "react";
 import { PaginatedList } from "@/components/paginated-list";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type PublicEventChildBlokData = SbBlokData & {
   event_date?: string;

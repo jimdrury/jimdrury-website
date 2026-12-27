@@ -1,13 +1,13 @@
 import "server-only";
 import type { FC } from "react";
 import { Award } from "@/components/award";
+import { RichText } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { RichText } from "@/storyblok/renderer";
 
 type AwardBlokData = SbBlokData & {
   year?: string;

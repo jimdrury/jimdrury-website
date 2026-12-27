@@ -1,13 +1,13 @@
 import "server-only";
 import type { FC } from "react";
 import { Prompt } from "@/components/prompt";
+import { RichText } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { RichText } from "@/storyblok/renderer";
 import { richTextToPlainText } from "@/storyblok/richtext-to-plain-text";
 
 type PromptBlokData = SbBlokData & {

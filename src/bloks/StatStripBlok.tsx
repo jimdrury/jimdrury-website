@@ -1,12 +1,12 @@
 import "server-only";
 import type { FC } from "react";
 import { HERO_CONTENT_INNER_CLASS } from "@/components/hero";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type StatStripBlokData = SbBlokData & {
   items?: SbBlokData[];

@@ -14,7 +14,7 @@ vi.mock("next/image", () => ({
   ),
 }));
 
-vi.mock("@/storyblok/renderer", () => ({
+vi.mock("@/storyblok/blok-runtime", () => ({
   BlokRenderer: ({ blok }: { blok: SbBlokData }) => (
     <span>{String(blok._uid)}</span>
   ),

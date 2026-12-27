@@ -1,12 +1,12 @@
 import "server-only";
 import { type FC, type ReactElement, use } from "react";
+import { RichText } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { RichText } from "@/storyblok/renderer";
 
 type RichTextBlokData = SbBlokData & {
   content?: StoryblokRichTextNode;

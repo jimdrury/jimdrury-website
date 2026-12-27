@@ -6,7 +6,7 @@ export {
   createBlokMarkdownRenderer,
 } from "./create-markdown-renderer";
 export { createBlokRenderer } from "./create-renderer";
-export { createRichText } from "./create-richtext";
+export { createRichText, type RichTextProps } from "./create-richtext";
 export { createRichTextToMarkdown } from "./create-richtext-to-markdown";
 export { createStoryContent } from "./create-story-content";
 export { storyblokEditable } from "./editable";

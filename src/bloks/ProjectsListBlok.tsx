@@ -1,12 +1,12 @@
 import "server-only";
 import type { FC } from "react";
 import { Typography } from "@/components/typography";
+import { BlokRenderer } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer } from "@/storyblok/renderer";
 
 type ProjectsListBlokData = SbBlokData & {
   heading?: string;

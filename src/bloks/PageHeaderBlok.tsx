@@ -7,13 +7,13 @@ import { BlogFilters } from "@/components/blog-filters";
 import { PageHeader } from "@/components/page-header";
 import { withArchivePostCount } from "@/lib/archive-eyebrow";
 import { getBlogIndexArchive, getFeaturedBlogCategories } from "@/lib/blog";
+import { BlokRenderer, RichText } from "@/storyblok/blok-runtime";
 import {
   type SbBlokData,
   type StoryblokRichTextNode,
   type StoryRenderProps,
   storyblokEditable,
 } from "@/storyblok/lib";
-import { BlokRenderer, RichText } from "@/storyblok/renderer";
 
 export type PageHeaderBlokData = SbBlokData & {
   eyebrow?: string;
